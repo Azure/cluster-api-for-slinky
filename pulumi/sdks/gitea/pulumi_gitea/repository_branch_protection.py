@@ -1159,6 +1159,68 @@ class RepositoryBranchProtection(pulumi.CustomResource):
         __props__.__dict__["username"] = username
         return RepositoryBranchProtection(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            approval_whitelist_teams: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            approval_whitelist_users: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            block_admin_merge_override: pulumi.Input[Optional[_builtins.bool]] = None,
+            block_merge_on_official_review_requests: pulumi.Input[Optional[_builtins.bool]] = None,
+            block_merge_on_outdated_branch: pulumi.Input[Optional[_builtins.bool]] = None,
+            block_merge_on_rejected_reviews: pulumi.Input[Optional[_builtins.bool]] = None,
+            created_at: pulumi.Input[Optional[_builtins.str]] = None,
+            dismiss_stale_approvals: pulumi.Input[Optional[_builtins.bool]] = None,
+            enable_approval_whitelist: pulumi.Input[Optional[_builtins.bool]] = None,
+            enable_merge_whitelist: pulumi.Input[Optional[_builtins.bool]] = None,
+            enable_push: pulumi.Input[Optional[_builtins.bool]] = None,
+            enable_push_whitelist: pulumi.Input[Optional[_builtins.bool]] = None,
+            enable_status_check: pulumi.Input[Optional[_builtins.bool]] = None,
+            merge_whitelist_teams: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            merge_whitelist_users: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            protected_file_patterns: pulumi.Input[Optional[_builtins.str]] = None,
+            push_whitelist_deploy_keys: pulumi.Input[Optional[_builtins.bool]] = None,
+            push_whitelist_teams: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            push_whitelist_users: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            repository_branch_protection_id: pulumi.Input[Optional[_builtins.str]] = None,
+            require_signed_commits: pulumi.Input[Optional[_builtins.bool]] = None,
+            required_approvals: pulumi.Input[Optional[_builtins.float]] = None,
+            rule_name: pulumi.Input[Optional[_builtins.str]] = None,
+            status_check_patterns: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            unprotected_file_patterns: pulumi.Input[Optional[_builtins.str]] = None,
+            updated_at: pulumi.Input[Optional[_builtins.str]] = None,
+            username: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["approvalWhitelistTeams"] = approval_whitelist_teams
+        __props__["approvalWhitelistUsers"] = approval_whitelist_users
+        __props__["blockAdminMergeOverride"] = block_admin_merge_override
+        __props__["blockMergeOnOfficialReviewRequests"] = block_merge_on_official_review_requests
+        __props__["blockMergeOnOutdatedBranch"] = block_merge_on_outdated_branch
+        __props__["blockMergeOnRejectedReviews"] = block_merge_on_rejected_reviews
+        __props__["createdAt"] = created_at
+        __props__["dismissStaleApprovals"] = dismiss_stale_approvals
+        __props__["enableApprovalWhitelist"] = enable_approval_whitelist
+        __props__["enableMergeWhitelist"] = enable_merge_whitelist
+        __props__["enablePush"] = enable_push
+        __props__["enablePushWhitelist"] = enable_push_whitelist
+        __props__["enableStatusCheck"] = enable_status_check
+        __props__["mergeWhitelistTeams"] = merge_whitelist_teams
+        __props__["mergeWhitelistUsers"] = merge_whitelist_users
+        __props__["name"] = name
+        __props__["protectedFilePatterns"] = protected_file_patterns
+        __props__["pushWhitelistDeployKeys"] = push_whitelist_deploy_keys
+        __props__["pushWhitelistTeams"] = push_whitelist_teams
+        __props__["pushWhitelistUsers"] = push_whitelist_users
+        __props__["repositoryBranchProtectionId"] = repository_branch_protection_id
+        __props__["requireSignedCommits"] = require_signed_commits
+        __props__["requiredApprovals"] = required_approvals
+        __props__["ruleName"] = rule_name
+        __props__["statusCheckPatterns"] = status_check_patterns
+        __props__["unprotectedFilePatterns"] = unprotected_file_patterns
+        __props__["updatedAt"] = updated_at
+        __props__["username"] = username
+        return pulumi.runtime.exists_resource(None, 'gitea:index/repositoryBranchProtection:RepositoryBranchProtection', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="approvalWhitelistTeams")
     def approval_whitelist_teams(self) -> pulumi.Output[Optional[Sequence[_builtins.str]]]:

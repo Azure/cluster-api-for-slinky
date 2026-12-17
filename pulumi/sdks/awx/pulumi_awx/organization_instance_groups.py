@@ -192,6 +192,18 @@ class OrganizationInstanceGroups(pulumi.CustomResource):
         __props__.__dict__["organization_instance_groups_id"] = organization_instance_groups_id
         return OrganizationInstanceGroups(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            instance_groups_id: pulumi.Input[Optional[_builtins.float]] = None,
+            organization_id: pulumi.Input[Optional[_builtins.float]] = None,
+            organization_instance_groups_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["instanceGroupsId"] = instance_groups_id
+        __props__["organizationId"] = organization_id
+        __props__["organizationInstanceGroupsId"] = organization_instance_groups_id
+        return pulumi.runtime.exists_resource(None, 'awx:index/organizationInstanceGroups:OrganizationInstanceGroups', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="instanceGroupsId")
     def instance_groups_id(self) -> pulumi.Output[_builtins.float]:

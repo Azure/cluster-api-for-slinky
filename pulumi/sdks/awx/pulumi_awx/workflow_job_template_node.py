@@ -634,6 +634,40 @@ class WorkflowJobTemplateNode(pulumi.CustomResource):
         __props__.__dict__["workflow_job_template_node_id"] = workflow_job_template_node_id
         return WorkflowJobTemplateNode(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            all_parents_must_converge: pulumi.Input[Optional[_builtins.bool]] = None,
+            diff_mode: pulumi.Input[Optional[_builtins.bool]] = None,
+            extra_data: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
+            identifier: pulumi.Input[Optional[_builtins.str]] = None,
+            inventory_id: pulumi.Input[Optional[_builtins.float]] = None,
+            job_tags: pulumi.Input[Optional[_builtins.str]] = None,
+            job_type: pulumi.Input[Optional[_builtins.str]] = None,
+            limit: pulumi.Input[Optional[_builtins.str]] = None,
+            scm_branch: pulumi.Input[Optional[_builtins.str]] = None,
+            skip_tags: pulumi.Input[Optional[_builtins.str]] = None,
+            unified_job_template_id: pulumi.Input[Optional[_builtins.float]] = None,
+            verbosity: pulumi.Input[Optional[_builtins.float]] = None,
+            workflow_job_template_id: pulumi.Input[Optional[_builtins.float]] = None,
+            workflow_job_template_node_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["allParentsMustConverge"] = all_parents_must_converge
+        __props__["diffMode"] = diff_mode
+        __props__["extraData"] = extra_data
+        __props__["identifier"] = identifier
+        __props__["inventoryId"] = inventory_id
+        __props__["jobTags"] = job_tags
+        __props__["jobType"] = job_type
+        __props__["limit"] = limit
+        __props__["scmBranch"] = scm_branch
+        __props__["skipTags"] = skip_tags
+        __props__["unifiedJobTemplateId"] = unified_job_template_id
+        __props__["verbosity"] = verbosity
+        __props__["workflowJobTemplateId"] = workflow_job_template_id
+        __props__["workflowJobTemplateNodeId"] = workflow_job_template_node_id
+        return pulumi.runtime.exists_resource(None, 'awx:index/workflowJobTemplateNode:WorkflowJobTemplateNode', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="allParentsMustConverge")
     def all_parents_must_converge(self) -> pulumi.Output[Optional[_builtins.bool]]:

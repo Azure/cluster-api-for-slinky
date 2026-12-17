@@ -529,6 +529,38 @@ class RepositoryFile(pulumi.CustomResource):
         __props__.__dict__["username"] = username
         return RepositoryFile(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            branch: pulumi.Input[Optional[_builtins.str]] = None,
+            commit_message: pulumi.Input[Optional[_builtins.str]] = None,
+            content: pulumi.Input[Optional[_builtins.str]] = None,
+            created_at: pulumi.Input[Optional[_builtins.str]] = None,
+            encoding: pulumi.Input[Optional[_builtins.str]] = None,
+            file_path: pulumi.Input[Optional[_builtins.str]] = None,
+            file_sha: pulumi.Input[Optional[_builtins.str]] = None,
+            last_commit_sha: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            overwrite: pulumi.Input[Optional[_builtins.bool]] = None,
+            repository_file_id: pulumi.Input[Optional[_builtins.str]] = None,
+            size: pulumi.Input[Optional[_builtins.float]] = None,
+            username: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["branch"] = branch
+        __props__["commitMessage"] = commit_message
+        __props__["content"] = content
+        __props__["createdAt"] = created_at
+        __props__["encoding"] = encoding
+        __props__["filePath"] = file_path
+        __props__["fileSha"] = file_sha
+        __props__["lastCommitSha"] = last_commit_sha
+        __props__["name"] = name
+        __props__["overwrite"] = overwrite
+        __props__["repositoryFileId"] = repository_file_id
+        __props__["size"] = size
+        __props__["username"] = username
+        return pulumi.runtime.exists_resource(None, 'gitea:index/repositoryFile:RepositoryFile', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def branch(self) -> pulumi.Output[Optional[_builtins.str]]:

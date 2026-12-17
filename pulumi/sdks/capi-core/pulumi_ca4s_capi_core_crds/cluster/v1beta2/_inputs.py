@@ -44656,6 +44656,11 @@ class MachineStatusArgsDict(TypedDict):
     """
     phase represents the current phase of machine actuation.
     """
+    version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    version is the Kubernetes version of the Machine.
+    It is identical to the Node's status.nodeInfo.kubeletVersion field.
+    """
 
 @pulumi.input_type
 class MachineStatusArgs:
@@ -44671,7 +44676,8 @@ class MachineStatusArgs:
                  node_info: pulumi.Input[Optional['MachineStatusNodeInfoArgs']] = None,
                  node_ref: pulumi.Input[Optional['MachineStatusNodeRefArgs']] = None,
                  observed_generation: pulumi.Input[Optional[_builtins.int]] = None,
-                 phase: pulumi.Input[Optional[_builtins.str]] = None):
+                 phase: pulumi.Input[Optional[_builtins.str]] = None,
+                 version: pulumi.Input[Optional[_builtins.str]] = None):
         """
         status is the observed state of Machine.
 
@@ -44689,6 +44695,8 @@ class MachineStatusArgs:
         :param pulumi.Input[_builtins.str] last_updated: lastUpdated identifies when the phase of the Machine last transitioned.
         :param pulumi.Input[_builtins.int] observed_generation: observedGeneration is the latest generation observed by the controller.
         :param pulumi.Input[_builtins.str] phase: phase represents the current phase of machine actuation.
+        :param pulumi.Input[_builtins.str] version: version is the Kubernetes version of the Machine.
+               It is identical to the Node's status.nodeInfo.kubeletVersion field.
         """
         if addresses is not None:
             pulumi.set(__self__, "addresses", addresses)
@@ -44714,6 +44722,8 @@ class MachineStatusArgs:
             pulumi.set(__self__, "observed_generation", observed_generation)
         if phase is not None:
             pulumi.set(__self__, "phase", phase)
+        if version is not None:
+            pulumi.set(__self__, "version", version)
 
     @_builtins.property
     @pulumi.getter
@@ -44850,6 +44860,19 @@ class MachineStatusArgs:
     @phase.setter
     def phase(self, value: pulumi.Input[Optional[_builtins.str]]):
         pulumi.set(self, "phase", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        version is the Kubernetes version of the Machine.
+        It is identical to the Node's status.nodeInfo.kubeletVersion field.
+        """
+        return pulumi.get(self, "version")
+
+    @version.setter
+    def version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "version", value)
 
 
 class MachineArgsDict(TypedDict):

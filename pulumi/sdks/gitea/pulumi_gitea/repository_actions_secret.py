@@ -316,6 +316,24 @@ class RepositoryActionsSecret(pulumi.CustomResource):
         __props__.__dict__["secret_value"] = secret_value
         return RepositoryActionsSecret(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            created_at: pulumi.Input[Optional[_builtins.str]] = None,
+            repository: pulumi.Input[Optional[_builtins.str]] = None,
+            repository_actions_secret_id: pulumi.Input[Optional[_builtins.str]] = None,
+            repository_owner: pulumi.Input[Optional[_builtins.str]] = None,
+            secret_name: pulumi.Input[Optional[_builtins.str]] = None,
+            secret_value: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["createdAt"] = created_at
+        __props__["repository"] = repository
+        __props__["repositoryActionsSecretId"] = repository_actions_secret_id
+        __props__["repositoryOwner"] = repository_owner
+        __props__["secretName"] = secret_name
+        __props__["secretValue"] = secret_value
+        return pulumi.runtime.exists_resource(None, 'gitea:index/repositoryActionsSecret:RepositoryActionsSecret', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="createdAt")
     def created_at(self) -> pulumi.Output[_builtins.str]:

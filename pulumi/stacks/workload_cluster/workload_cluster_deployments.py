@@ -42,7 +42,7 @@ _PROMETHEUS_NAMESPACE = "prometheus"
 
 _KEDA_CHART_REPO = "https://kedacore.github.io/charts"
 _KEDA_CHART_NAME = "keda"
-_KEDA_CHART_VERSION = "2.21.0"
+_KEDA_CHART_VERSION = "2.21.2"
 _KEDA_SCALED_OBJECT_API_VERSION = "keda.sh/v1alpha1"
 _SLURM_NODESET_API_VERSION = "slinky.slurm.net/v1beta1"
 _PROMETHEUS_PORT = 9090
@@ -340,7 +340,7 @@ def _slurm_nodeset_values(node_set: SlurmNodeSetSpec) -> dict[str, object]:
         "logfile": {
             "image": {
                 "repository": "public.ecr.aws/docker/library/alpine",
-                "tag": "3.24.3",
+                "tag": "3.25.1",
             },
         },
         "partition": {"enabled": True, "configMap": {}},
@@ -373,7 +373,7 @@ def _slurm_values(
             "logfile": {
                 "image": {
                     "repository": "public.ecr.aws/docker/library/alpine",
-                    "tag": "3.24.3",
+                    "tag": "3.25.1",
                 },
             },
             "metrics": {
@@ -388,7 +388,7 @@ def _slurm_values(
                 "initconf": {
                     "image": {
                         "repository": "public.ecr.aws/docker/library/alpine",
-                        "tag": "3.24.3",
+                        "tag": "3.25.1",
                     },
                 },
                 "sssdConf": """[sssd]

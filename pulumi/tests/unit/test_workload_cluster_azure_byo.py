@@ -69,7 +69,7 @@ def test_default_kubernetes_patch_matches_published_capz_gallery() -> None:
         subscription_id=_SUBSCRIPTION_ID,
         location="westus2",
     )
-    assert parameters.kubernetes_version == "v1.36.6"
+    assert parameters.kubernetes_version == "v1.36.8"
 
 
 def _controller_node() -> AzureBYONodePoolSpec:
@@ -861,7 +861,7 @@ def test_acr_provider_is_installed_before_kubeadm_for_all_nodes(control_plane):
         assert flags["image-credential-provider-bin-dir"] == "/var/lib/kubelet/credential-provider"
         assert flags["cloud-provider"] == "external"
     installer = spec["preKubeadmCommands"][-1]
-    assert "v1.36.5/azure-acr-credential-provider-linux-$arch" in installer
+    assert "v1.36.12/azure-acr-credential-provider-linux-$arch" in installer
     assert "sha256sum -c -" in installer
     assert installer.index("sha256sum") < installer.index("install -D")
     assert "arch=amd64" in installer and "arch=arm64" in installer

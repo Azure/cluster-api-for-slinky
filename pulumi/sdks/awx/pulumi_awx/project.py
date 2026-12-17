@@ -624,6 +624,42 @@ class Project(pulumi.CustomResource):
         __props__.__dict__["timeouts"] = timeouts
         return Project(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            allow_override: pulumi.Input[Optional[_builtins.bool]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            local_path: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            organization_id: pulumi.Input[Optional[_builtins.float]] = None,
+            project_id: pulumi.Input[Optional[_builtins.str]] = None,
+            scm_branch: pulumi.Input[Optional[_builtins.str]] = None,
+            scm_clean: pulumi.Input[Optional[_builtins.bool]] = None,
+            scm_credential_id: pulumi.Input[Optional[_builtins.float]] = None,
+            scm_delete_on_update: pulumi.Input[Optional[_builtins.bool]] = None,
+            scm_type: pulumi.Input[Optional[_builtins.str]] = None,
+            scm_update_cache_timeout: pulumi.Input[Optional[_builtins.float]] = None,
+            scm_update_on_launch: pulumi.Input[Optional[_builtins.bool]] = None,
+            scm_url: pulumi.Input[Optional[_builtins.str]] = None,
+            timeouts: pulumi.Input[Optional[Union['ProjectTimeoutsArgs', 'ProjectTimeoutsArgsDict', 'outputs.ProjectTimeouts']]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["allowOverride"] = allow_override
+        __props__["description"] = description
+        __props__["localPath"] = local_path
+        __props__["name"] = name
+        __props__["organizationId"] = organization_id
+        __props__["projectId"] = project_id
+        __props__["scmBranch"] = scm_branch
+        __props__["scmClean"] = scm_clean
+        __props__["scmCredentialId"] = scm_credential_id
+        __props__["scmDeleteOnUpdate"] = scm_delete_on_update
+        __props__["scmType"] = scm_type
+        __props__["scmUpdateCacheTimeout"] = scm_update_cache_timeout
+        __props__["scmUpdateOnLaunch"] = scm_update_on_launch
+        __props__["scmUrl"] = scm_url
+        __props__["timeouts"] = timeouts
+        return pulumi.runtime.exists_resource(None, 'awx:index/project:Project', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="allowOverride")
     def allow_override(self) -> pulumi.Output[Optional[_builtins.bool]]:

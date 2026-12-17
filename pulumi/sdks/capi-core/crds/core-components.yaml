@@ -17660,6 +17660,13 @@ spec:
                     - type
                     x-kubernetes-list-type: map
                 type: object
+              version:
+                description: |-
+                  version is the Kubernetes version of the Machine.
+                  It is identical to the Node's status.nodeInfo.kubeletVersion field.
+                maxLength: 256
+                minLength: 1
+                type: string
             type: object
         type: object
     served: true
@@ -18410,6 +18417,13 @@ spec:
                 - Deleted
                 - Failed
                 - Unknown
+                type: string
+              version:
+                description: |-
+                  version is the Kubernetes version of the Machine.
+                  It is identical to the Node's status.nodeInfo.kubeletVersion field.
+                maxLength: 256
+                minLength: 1
                 type: string
             type: object
         required:
@@ -20272,7 +20286,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        image: registry.k8s.io/cluster-api/cluster-api-controller:v1.14.3
+        image: registry.k8s.io/cluster-api/cluster-api-controller:v1.14.5
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:

@@ -293,6 +293,22 @@ class RepositoryKey(pulumi.CustomResource):
         __props__.__dict__["title"] = title
         return RepositoryKey(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            key: pulumi.Input[Optional[_builtins.str]] = None,
+            read_only: pulumi.Input[Optional[_builtins.bool]] = None,
+            repository: pulumi.Input[Optional[_builtins.float]] = None,
+            repository_key_id: pulumi.Input[Optional[_builtins.str]] = None,
+            title: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["key"] = key
+        __props__["readOnly"] = read_only
+        __props__["repository"] = repository
+        __props__["repositoryKeyId"] = repository_key_id
+        __props__["title"] = title
+        return pulumi.runtime.exists_resource(None, 'gitea:index/repositoryKey:RepositoryKey', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def key(self) -> pulumi.Output[_builtins.str]:

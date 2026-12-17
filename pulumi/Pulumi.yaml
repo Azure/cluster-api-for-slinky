@@ -45,19 +45,19 @@ main: __main__.py
 packages:
   awx:
     source: terraform-provider
-    version: 1.5.0
+    version: 1.5.1
     parameters:
       - registry.terraform.io/josh-silvas/awx
       - 1.11.0
   gitea:
     source: terraform-provider
-    version: 1.5.0
+    version: 1.5.1
     parameters:
       - registry.opentofu.org/go-gitea/gitea
       - 0.8.1
   local:
     source: terraform-provider
-    version: 1.5.0
+    version: 1.5.1
     parameters:
       - registry.opentofu.org/hashicorp/local
       - 2.9.1

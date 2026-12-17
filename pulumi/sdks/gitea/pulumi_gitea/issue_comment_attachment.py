@@ -453,6 +453,36 @@ class IssueCommentAttachment(pulumi.CustomResource):
         __props__.__dict__["uuid"] = uuid
         return IssueCommentAttachment(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            attachment_id: pulumi.Input[Optional[_builtins.float]] = None,
+            comment_id: pulumi.Input[Optional[_builtins.float]] = None,
+            created_at: pulumi.Input[Optional[_builtins.str]] = None,
+            download_count: pulumi.Input[Optional[_builtins.float]] = None,
+            download_url: pulumi.Input[Optional[_builtins.str]] = None,
+            issue_comment_attachment_id: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            repository: pulumi.Input[Optional[_builtins.str]] = None,
+            repository_owner: pulumi.Input[Optional[_builtins.str]] = None,
+            size: pulumi.Input[Optional[_builtins.float]] = None,
+            source_path: pulumi.Input[Optional[_builtins.str]] = None,
+            uuid: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["attachmentId"] = attachment_id
+        __props__["commentId"] = comment_id
+        __props__["createdAt"] = created_at
+        __props__["downloadCount"] = download_count
+        __props__["downloadUrl"] = download_url
+        __props__["issueCommentAttachmentId"] = issue_comment_attachment_id
+        __props__["name"] = name
+        __props__["repository"] = repository
+        __props__["repositoryOwner"] = repository_owner
+        __props__["size"] = size
+        __props__["sourcePath"] = source_path
+        __props__["uuid"] = uuid
+        return pulumi.runtime.exists_resource(None, 'gitea:index/issueCommentAttachment:IssueCommentAttachment', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="attachmentId")
     def attachment_id(self) -> pulumi.Output[_builtins.float]:

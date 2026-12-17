@@ -253,6 +253,20 @@ class UserActionsVariable(pulumi.CustomResource):
         __props__.__dict__["variable_name"] = variable_name
         return UserActionsVariable(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            user_actions_variable_id: pulumi.Input[Optional[_builtins.str]] = None,
+            value: pulumi.Input[Optional[_builtins.str]] = None,
+            variable_name: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["description"] = description
+        __props__["userActionsVariableId"] = user_actions_variable_id
+        __props__["value"] = value
+        __props__["variableName"] = variable_name
+        return pulumi.runtime.exists_resource(None, 'gitea:index/userActionsVariable:UserActionsVariable', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def description(self) -> pulumi.Output[Optional[_builtins.str]]:

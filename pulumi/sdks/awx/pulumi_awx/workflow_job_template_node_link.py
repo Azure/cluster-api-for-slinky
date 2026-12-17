@@ -254,6 +254,20 @@ class WorkflowJobTemplateNodeLink(pulumi.CustomResource):
         __props__.__dict__["workflow_job_template_node_link_id"] = workflow_job_template_node_link_id
         return WorkflowJobTemplateNodeLink(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            next_node_id: pulumi.Input[Optional[_builtins.float]] = None,
+            origin_node_id: pulumi.Input[Optional[_builtins.float]] = None,
+            type: pulumi.Input[Optional[_builtins.str]] = None,
+            workflow_job_template_node_link_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["nextNodeId"] = next_node_id
+        __props__["originNodeId"] = origin_node_id
+        __props__["type"] = type
+        __props__["workflowJobTemplateNodeLinkId"] = workflow_job_template_node_link_id
+        return pulumi.runtime.exists_resource(None, 'awx:index/workflowJobTemplateNodeLink:WorkflowJobTemplateNodeLink', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="nextNodeId")
     def next_node_id(self) -> pulumi.Output[_builtins.float]:

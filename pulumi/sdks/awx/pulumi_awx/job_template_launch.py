@@ -361,6 +361,26 @@ class JobTemplateLaunch(pulumi.CustomResource):
         __props__.__dict__["wait_for_completion"] = wait_for_completion
         return JobTemplateLaunch(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            extra_vars: pulumi.Input[Optional[_builtins.str]] = None,
+            inventory_id: pulumi.Input[Optional[_builtins.float]] = None,
+            job_template_id: pulumi.Input[Optional[_builtins.float]] = None,
+            job_template_launch_id: pulumi.Input[Optional[_builtins.str]] = None,
+            limit: pulumi.Input[Optional[_builtins.str]] = None,
+            timeouts: pulumi.Input[Optional[Union['JobTemplateLaunchTimeoutsArgs', 'JobTemplateLaunchTimeoutsArgsDict', 'outputs.JobTemplateLaunchTimeouts']]] = None,
+            wait_for_completion: pulumi.Input[Optional[_builtins.bool]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["extraVars"] = extra_vars
+        __props__["inventoryId"] = inventory_id
+        __props__["jobTemplateId"] = job_template_id
+        __props__["jobTemplateLaunchId"] = job_template_launch_id
+        __props__["limit"] = limit
+        __props__["timeouts"] = timeouts
+        __props__["waitForCompletion"] = wait_for_completion
+        return pulumi.runtime.exists_resource(None, 'awx:index/jobTemplateLaunch:JobTemplateLaunch', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="extraVars")
     def extra_vars(self) -> pulumi.Output[Optional[_builtins.str]]:

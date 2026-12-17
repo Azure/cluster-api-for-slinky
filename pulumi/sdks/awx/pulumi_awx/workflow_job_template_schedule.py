@@ -487,6 +487,32 @@ class WorkflowJobTemplateSchedule(pulumi.CustomResource):
         __props__.__dict__["workflow_job_template_schedule_id"] = workflow_job_template_schedule_id
         return WorkflowJobTemplateSchedule(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+            extra_data: pulumi.Input[Optional[_builtins.str]] = None,
+            inventory: pulumi.Input[Optional[_builtins.str]] = None,
+            limit: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            rrule: pulumi.Input[Optional[_builtins.str]] = None,
+            unified_job_template_id: pulumi.Input[Optional[_builtins.float]] = None,
+            workflow_job_template_id: pulumi.Input[Optional[_builtins.float]] = None,
+            workflow_job_template_schedule_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["description"] = description
+        __props__["enabled"] = enabled
+        __props__["extraData"] = extra_data
+        __props__["inventory"] = inventory
+        __props__["limit"] = limit
+        __props__["name"] = name
+        __props__["rrule"] = rrule
+        __props__["unifiedJobTemplateId"] = unified_job_template_id
+        __props__["workflowJobTemplateId"] = workflow_job_template_id
+        __props__["workflowJobTemplateScheduleId"] = workflow_job_template_schedule_id
+        return pulumi.runtime.exists_resource(None, 'awx:index/workflowJobTemplateSchedule:WorkflowJobTemplateSchedule', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def description(self) -> pulumi.Output[Optional[_builtins.str]]:

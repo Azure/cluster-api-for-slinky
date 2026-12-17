@@ -611,6 +611,38 @@ class File(pulumi.CustomResource):
         __props__.__dict__["source"] = source
         return File(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            content: pulumi.Input[Optional[_builtins.str]] = None,
+            content_base64: pulumi.Input[Optional[_builtins.str]] = None,
+            content_base64sha256: pulumi.Input[Optional[_builtins.str]] = None,
+            content_base64sha512: pulumi.Input[Optional[_builtins.str]] = None,
+            content_md5: pulumi.Input[Optional[_builtins.str]] = None,
+            content_sha1: pulumi.Input[Optional[_builtins.str]] = None,
+            content_sha256: pulumi.Input[Optional[_builtins.str]] = None,
+            content_sha512: pulumi.Input[Optional[_builtins.str]] = None,
+            directory_permission: pulumi.Input[Optional[_builtins.str]] = None,
+            file_permission: pulumi.Input[Optional[_builtins.str]] = None,
+            filename: pulumi.Input[Optional[_builtins.str]] = None,
+            sensitive_content: pulumi.Input[Optional[_builtins.str]] = None,
+            source: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["content"] = content
+        __props__["contentBase64"] = content_base64
+        __props__["contentBase64sha256"] = content_base64sha256
+        __props__["contentBase64sha512"] = content_base64sha512
+        __props__["contentMd5"] = content_md5
+        __props__["contentSha1"] = content_sha1
+        __props__["contentSha256"] = content_sha256
+        __props__["contentSha512"] = content_sha512
+        __props__["directoryPermission"] = directory_permission
+        __props__["filePermission"] = file_permission
+        __props__["filename"] = filename
+        __props__["sensitiveContent"] = sensitive_content
+        __props__["source"] = source
+        return pulumi.runtime.exists_resource(None, 'local:index/file:File', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def content(self) -> pulumi.Output[Optional[_builtins.str]]:

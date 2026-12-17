@@ -1,28 +1,28 @@
 # Python dependencies for cluster-api-for-slinky Pulumi stacks and tests
 
 # Pulumi Python SDK (used by the umbrella stack at pulumi/)
-pulumi>=3.272.0,<4.0
+pulumi>=3.281.0,<4.0
 
 # Pulumi providers used by the gitops phase of pulumi/__main__.py
-pulumi-kubernetes>=4.34.2,<5.0
-pulumi-random>=4.21.4,<5.0
+pulumi-kubernetes>=4.35.2,<5.0
+pulumi-random>=4.21.6,<5.0
 # Azure resources owned directly by PKO workload classes (for example the
 # empty Flexible VMSS consumed by the CAPZ BYO attachment path).
-pulumi-azure-native>=3.29.0,<4.0
+pulumi-azure-native>=3.32.2,<4.0
 
-oras>=0.2.43,<0.3
+oras>=0.2.44,<0.3
 tomli-w>=1.2,<2.0
 
 # Runtime validation for JSON-like Pulumi config payloads.
-pydantic>=2.0,<3.0
+pydantic>=2.14.4,<3.0
 
 # Azure identity discovery for local Azure-enabled management stacks.
-azure-identity>=1.27.0,<2.0
+azure-identity>=1.27.1,<2.0
 azure-containerregistry>=1.2,<2.0
 azure-mgmt-core>=1.5,<2.0
 # Keep the Azure identity/MSAL cryptography dependency above known vulnerable
-# releases. MSAL currently supports cryptography versions below 51.
-cryptography>=50.0.2,<51.0
+# releases. MSAL 1.40+ supports cryptography versions below 54.
+cryptography>=51.0.1,<54.0
 
 # Generated Pulumi local-provider SDK used by the workload-cluster inner stack
 # to build an explicit management-cluster provider from projected kubeconfig files.
@@ -57,7 +57,7 @@ requests>=2.31,<3.0
 # ---------------------------------------------------------------------------
 
 # Test runner + plugins.
-pytest>=9.1.1,<10.0
+pytest>=9.2.0,<10.0
 pytest-mock>=3.10,<4.0
 
 # HTTP mocking for the Gitea API wrappers in pulumi/gitrepo/gitea_*.py.

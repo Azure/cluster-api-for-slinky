@@ -915,6 +915,54 @@ class InventorySource(pulumi.CustomResource):
         __props__.__dict__["verbosity"] = verbosity
         return InventorySource(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            credential_id: pulumi.Input[Optional[_builtins.float]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            enabled_value: pulumi.Input[Optional[_builtins.str]] = None,
+            enabled_var: pulumi.Input[Optional[_builtins.str]] = None,
+            execution_environment: pulumi.Input[Optional[_builtins.float]] = None,
+            group_by: pulumi.Input[Optional[_builtins.str]] = None,
+            host_filter: pulumi.Input[Optional[_builtins.str]] = None,
+            instance_filters: pulumi.Input[Optional[_builtins.str]] = None,
+            inventory_id: pulumi.Input[Optional[_builtins.float]] = None,
+            inventory_source_id: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            overwrite: pulumi.Input[Optional[_builtins.bool]] = None,
+            overwrite_vars: pulumi.Input[Optional[_builtins.bool]] = None,
+            source: pulumi.Input[Optional[_builtins.str]] = None,
+            source_path: pulumi.Input[Optional[_builtins.str]] = None,
+            source_project_id: pulumi.Input[Optional[_builtins.float]] = None,
+            source_regions: pulumi.Input[Optional[_builtins.str]] = None,
+            source_vars: pulumi.Input[Optional[_builtins.str]] = None,
+            update_cache_timeout: pulumi.Input[Optional[_builtins.float]] = None,
+            update_on_launch: pulumi.Input[Optional[_builtins.bool]] = None,
+            verbosity: pulumi.Input[Optional[_builtins.float]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["credentialId"] = credential_id
+        __props__["description"] = description
+        __props__["enabledValue"] = enabled_value
+        __props__["enabledVar"] = enabled_var
+        __props__["executionEnvironment"] = execution_environment
+        __props__["groupBy"] = group_by
+        __props__["hostFilter"] = host_filter
+        __props__["instanceFilters"] = instance_filters
+        __props__["inventoryId"] = inventory_id
+        __props__["inventorySourceId"] = inventory_source_id
+        __props__["name"] = name
+        __props__["overwrite"] = overwrite
+        __props__["overwriteVars"] = overwrite_vars
+        __props__["source"] = source
+        __props__["sourcePath"] = source_path
+        __props__["sourceProjectId"] = source_project_id
+        __props__["sourceRegions"] = source_regions
+        __props__["sourceVars"] = source_vars
+        __props__["updateCacheTimeout"] = update_cache_timeout
+        __props__["updateOnLaunch"] = update_on_launch
+        __props__["verbosity"] = verbosity
+        return pulumi.runtime.exists_resource(None, 'awx:index/inventorySource:InventorySource', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="credentialId")
     def credential_id(self) -> pulumi.Output[Optional[_builtins.float]]:

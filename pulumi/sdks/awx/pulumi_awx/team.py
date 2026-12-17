@@ -322,6 +322,24 @@ class Team(pulumi.CustomResource):
         __props__.__dict__["timeouts"] = timeouts
         return Team(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            organization_id: pulumi.Input[Optional[_builtins.float]] = None,
+            role_entitlements: pulumi.Input[Optional[Sequence[pulumi.Input[Union['TeamRoleEntitlementArgs', 'TeamRoleEntitlementArgsDict', 'outputs.TeamRoleEntitlement']]]]] = None,
+            team_id: pulumi.Input[Optional[_builtins.str]] = None,
+            timeouts: pulumi.Input[Optional[Union['TeamTimeoutsArgs', 'TeamTimeoutsArgsDict', 'outputs.TeamTimeouts']]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["description"] = description
+        __props__["name"] = name
+        __props__["organizationId"] = organization_id
+        __props__["roleEntitlements"] = role_entitlements
+        __props__["teamId"] = team_id
+        __props__["timeouts"] = timeouts
+        return pulumi.runtime.exists_resource(None, 'awx:index/team:Team', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def description(self) -> pulumi.Output[Optional[_builtins.str]]:

@@ -535,6 +535,34 @@ class User(pulumi.CustomResource):
         __props__.__dict__["username"] = username
         return User(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            email: pulumi.Input[Optional[_builtins.str]] = None,
+            first_name: pulumi.Input[Optional[_builtins.str]] = None,
+            is_superuser: pulumi.Input[Optional[_builtins.bool]] = None,
+            is_system_auditor: pulumi.Input[Optional[_builtins.bool]] = None,
+            last_name: pulumi.Input[Optional[_builtins.str]] = None,
+            password: pulumi.Input[Optional[_builtins.str]] = None,
+            password_wo: pulumi.Input[Optional[_builtins.str]] = None,
+            password_wo_version: pulumi.Input[Optional[_builtins.float]] = None,
+            role_entitlements: pulumi.Input[Optional[Sequence[pulumi.Input[Union['UserRoleEntitlementArgs', 'UserRoleEntitlementArgsDict', 'outputs.UserRoleEntitlement']]]]] = None,
+            user_id: pulumi.Input[Optional[_builtins.str]] = None,
+            username: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["email"] = email
+        __props__["firstName"] = first_name
+        __props__["isSuperuser"] = is_superuser
+        __props__["isSystemAuditor"] = is_system_auditor
+        __props__["lastName"] = last_name
+        __props__["password"] = password
+        __props__["passwordWo"] = password_wo
+        __props__["passwordWoVersion"] = password_wo_version
+        __props__["roleEntitlements"] = role_entitlements
+        __props__["userId"] = user_id
+        __props__["username"] = username
+        return pulumi.runtime.exists_resource(None, 'awx:index/user:User', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def email(self) -> pulumi.Output[Optional[_builtins.str]]:

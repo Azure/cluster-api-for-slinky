@@ -69,7 +69,7 @@ def _azure_cloud_provider_values(
     return {
         "infra": {"clusterName": cluster_name},
         "cloudControllerManager": {
-            "imageTag": "v1.36.8",
+            "imageTag": "v1.36.12",
             "clusterCIDR": pod_cidr,
             "configureCloudRoutes": "true",
             "logVerbosity": "4",
@@ -96,7 +96,7 @@ def _azure_cloud_provider_values(
                 },
             ],
         },
-        "cloudNodeManager": {"imageTag": "v1.36.8"},
+        "cloudNodeManager": {"imageTag": "v1.36.12"},
     }
 
 

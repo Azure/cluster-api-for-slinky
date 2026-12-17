@@ -322,6 +322,24 @@ class SettingsLdapTeamMap(pulumi.CustomResource):
         __props__.__dict__["users"] = users
         return SettingsLdapTeamMap(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            organization: pulumi.Input[Optional[_builtins.str]] = None,
+            remove: pulumi.Input[Optional[_builtins.bool]] = None,
+            settings_ldap_team_map_id: pulumi.Input[Optional[_builtins.str]] = None,
+            timeouts: pulumi.Input[Optional[Union['SettingsLdapTeamMapTimeoutsArgs', 'SettingsLdapTeamMapTimeoutsArgsDict', 'outputs.SettingsLdapTeamMapTimeouts']]] = None,
+            users: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["name"] = name
+        __props__["organization"] = organization
+        __props__["remove"] = remove
+        __props__["settingsLdapTeamMapId"] = settings_ldap_team_map_id
+        __props__["timeouts"] = timeouts
+        __props__["users"] = users
+        return pulumi.runtime.exists_resource(None, 'awx:index/settingsLdapTeamMap:SettingsLdapTeamMap', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def name(self) -> pulumi.Output[_builtins.str]:

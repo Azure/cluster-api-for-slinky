@@ -495,6 +495,32 @@ class CredentialContainerRegistry(pulumi.CustomResource):
         __props__.__dict__["verify_ssl"] = verify_ssl
         return CredentialContainerRegistry(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            credential_container_registry_id: pulumi.Input[Optional[_builtins.str]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            host: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            organization_id: pulumi.Input[Optional[_builtins.float]] = None,
+            password: pulumi.Input[Optional[_builtins.str]] = None,
+            password_wo: pulumi.Input[Optional[_builtins.str]] = None,
+            password_wo_version: pulumi.Input[Optional[_builtins.float]] = None,
+            username: pulumi.Input[Optional[_builtins.str]] = None,
+            verify_ssl: pulumi.Input[Optional[_builtins.bool]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["credentialContainerRegistryId"] = credential_container_registry_id
+        __props__["description"] = description
+        __props__["host"] = host
+        __props__["name"] = name
+        __props__["organizationId"] = organization_id
+        __props__["password"] = password
+        __props__["passwordWo"] = password_wo
+        __props__["passwordWoVersion"] = password_wo_version
+        __props__["username"] = username
+        __props__["verifySsl"] = verify_ssl
+        return pulumi.runtime.exists_resource(None, 'awx:index/credentialContainerRegistry:CredentialContainerRegistry', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="credentialContainerRegistryId")
     def credential_container_registry_id(self) -> pulumi.Output[_builtins.str]:

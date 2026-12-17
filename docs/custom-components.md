@@ -9,28 +9,28 @@ The refreshed defaults use the following compatible component versions:
 
 | Component | Version |
 | --- | --- |
-| Pulumi CLI, Python SDK minimum, PKO Python workspace | `3.272.0` |
-| Pulumi Kubernetes SDK | `4.34.2`, including both generated CRD SDK dependencies |
-| PKO / Flux chart | `2.10.0` / `2.19.1` (Flux `2.9.5`) |
+| Pulumi CLI, Python SDK minimum, PKO Python workspace | `3.281.0` |
+| Pulumi Kubernetes SDK | `4.35.2`, including both generated CRD SDK dependencies |
+| PKO / Flux chart | `2.11.1` / `2.20.0` (Flux `2.10.0`) |
 | Gitea chart / application | `12.7.0` / `1.27.0` |
-| External Secrets / cert-manager | `2.14.0` / `1.21.3` |
-| CAPI Operator / core, kubeadm providers and CAPD | `0.30.0` / `1.14.3` |
-| CAPZ | `1.27.0`, including its bundled ASO |
-| Local Kubernetes / Azure BYO Kubernetes / Calico | `1.36.4` / `1.36.6` / `3.32.2` |
-| Cluster Autoscaler chart / image | `9.59.0` / `1.36.1` |
-| Azure CCM chart / CCM and cloud-node-manager images | `1.36.0` / `1.36.8` |
-| KEDA / kube-prometheus-stack | `2.21.0` / `92.14.1` |
+| External Secrets / cert-manager | `2.15.0` / `1.21.3` |
+| CAPI Operator / core, kubeadm providers and CAPD | `0.30.1` / `1.14.5` |
+| CAPZ | `1.28.1`, including its bundled ASO (`2.20.0`) |
+| Local Kubernetes / Azure BYO Kubernetes / Calico | `1.36.4` / `1.36.8` / `3.32.2` |
+| Cluster Autoscaler chart / image | `9.61.0` / `1.36.2` |
+| Azure CCM chart / CCM and cloud-node-manager images | `1.36.0` / `1.36.12` |
+| KEDA / kube-prometheus-stack | `2.21.2` / `92.14.1` |
 | Slurm Bridge / released Slurm chart fallback | `1.2.3` / `1.2.3` |
-| Workload local-path-provisioner / Alpine sidecars | `0.0.37` / `3.24.3` |
+| Workload local-path-provisioner / Alpine sidecars | `0.0.39` / `3.25.1` |
 
 Autoscaler and Azure cloud-provider **image** tags are explicit: their Helm
-chart defaults otherwise select older Kubernetes minors. CAPZ source builds
-pin the `1.27.0` release commit for both controller and provider bundle.
+chart defaults otherwise select different Kubernetes minors. CAPZ source builds
+pin the `1.28.1` release commit for both controller and provider bundle.
 Slinky source builds pin the aligned naming branch revision
 `c6837713bceb4b0c488f01cf56023e27453f05ad` for operator, webhook and all charts.
 
 Azure BYO uses the CAPZ community-gallery image matching its Kubernetes patch.
-Its `1.36.6` default is published in `westus2`; the local Kind `1.36.4` image is
+Its `1.36.8` default is published in `westus2`; the local Kind `1.36.4` image is
 not available there as a CAPZ gallery image. Check regional gallery replication
 before choosing a different BYO patch or region.
 

@@ -68,8 +68,8 @@ def test_azure_cloud_provider_values_cover_bootstrap_taints() -> None:
 
     assert values["infra"] == {"clusterName": "caps-self"}
     ccm = values["cloudControllerManager"]
-    assert ccm["imageTag"] == "v1.36.8"
-    assert values["cloudNodeManager"]["imageTag"] == "v1.36.8"
+    assert ccm["imageTag"] == "v1.36.12"
+    assert values["cloudNodeManager"]["imageTag"] == "v1.36.12"
     assert ccm["clusterCIDR"] == "192.168.0.0/16"
     assert ccm["configureCloudRoutes"] == "true"
     assert {

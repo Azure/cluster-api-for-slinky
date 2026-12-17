@@ -39347,7 +39347,8 @@ class MachineStatus(dict):
                  node_ref: Optional['outputs.MachineStatusNodeRef'] = None,
                  observed_generation: Optional[_builtins.int] = None,
                  phase: Optional[_builtins.str] = None,
-                 v1beta2: Optional['outputs.MachineStatusV1beta2'] = None):
+                 v1beta2: Optional['outputs.MachineStatusV1beta2'] = None,
+                 version: Optional[_builtins.str] = None):
         """
         status is the observed state of Machine.
 
@@ -39397,6 +39398,8 @@ class MachineStatus(dict):
         :param _builtins.str last_updated: lastUpdated identifies when the phase of the Machine last transitioned.
         :param _builtins.int observed_generation: observedGeneration is the latest generation observed by the controller.
         :param _builtins.str phase: phase represents the current phase of machine actuation.
+        :param _builtins.str version: version is the Kubernetes version of the Machine.
+               It is identical to the Node's status.nodeInfo.kubeletVersion field.
         """
         if addresses is not None:
             pulumi.set(__self__, "addresses", addresses)
@@ -39426,6 +39429,8 @@ class MachineStatus(dict):
             pulumi.set(__self__, "phase", phase)
         if v1beta2 is not None:
             pulumi.set(__self__, "v1beta2", v1beta2)
+        if version is not None:
+            pulumi.set(__self__, "version", version)
 
     @_builtins.property
     @pulumi.getter
@@ -39562,6 +39567,15 @@ class MachineStatus(dict):
     @pulumi.getter
     def v1beta2(self) -> Optional['outputs.MachineStatusV1beta2']:
         return pulumi.get(self, "v1beta2")
+
+    @_builtins.property
+    @pulumi.getter
+    def version(self) -> Optional[_builtins.str]:
+        """
+        version is the Kubernetes version of the Machine.
+        It is identical to the Node's status.nodeInfo.kubeletVersion field.
+        """
+        return pulumi.get(self, "version")
 
 
 @pulumi.output_type
@@ -40828,7 +40842,8 @@ class MachineStatusPatch(dict):
                  node_ref: Optional['outputs.MachineStatusNodeRefPatch'] = None,
                  observed_generation: Optional[_builtins.int] = None,
                  phase: Optional[_builtins.str] = None,
-                 v1beta2: Optional['outputs.MachineStatusV1beta2Patch'] = None):
+                 v1beta2: Optional['outputs.MachineStatusV1beta2Patch'] = None,
+                 version: Optional[_builtins.str] = None):
         """
         status is the observed state of Machine.
 
@@ -40878,6 +40893,8 @@ class MachineStatusPatch(dict):
         :param _builtins.str last_updated: lastUpdated identifies when the phase of the Machine last transitioned.
         :param _builtins.int observed_generation: observedGeneration is the latest generation observed by the controller.
         :param _builtins.str phase: phase represents the current phase of machine actuation.
+        :param _builtins.str version: version is the Kubernetes version of the Machine.
+               It is identical to the Node's status.nodeInfo.kubeletVersion field.
         """
         if addresses is not None:
             pulumi.set(__self__, "addresses", addresses)
@@ -40907,6 +40924,8 @@ class MachineStatusPatch(dict):
             pulumi.set(__self__, "phase", phase)
         if v1beta2 is not None:
             pulumi.set(__self__, "v1beta2", v1beta2)
+        if version is not None:
+            pulumi.set(__self__, "version", version)
 
     @_builtins.property
     @pulumi.getter
@@ -41043,6 +41062,15 @@ class MachineStatusPatch(dict):
     @pulumi.getter
     def v1beta2(self) -> Optional['outputs.MachineStatusV1beta2Patch']:
         return pulumi.get(self, "v1beta2")
+
+    @_builtins.property
+    @pulumi.getter
+    def version(self) -> Optional[_builtins.str]:
+        """
+        version is the Kubernetes version of the Machine.
+        It is identical to the Node's status.nodeInfo.kubeletVersion field.
+        """
+        return pulumi.get(self, "version")
 
 
 @pulumi.output_type

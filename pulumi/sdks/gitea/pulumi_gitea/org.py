@@ -422,6 +422,32 @@ class Org(pulumi.CustomResource):
         __props__.__dict__["website"] = website
         return Org(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            avatar_url: pulumi.Input[Optional[_builtins.str]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            full_name: pulumi.Input[Optional[_builtins.str]] = None,
+            location: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            org_id: pulumi.Input[Optional[_builtins.str]] = None,
+            repo_admin_change_team_access: pulumi.Input[Optional[_builtins.bool]] = None,
+            repos: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            visibility: pulumi.Input[Optional[_builtins.str]] = None,
+            website: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["avatarUrl"] = avatar_url
+        __props__["description"] = description
+        __props__["fullName"] = full_name
+        __props__["location"] = location
+        __props__["name"] = name
+        __props__["orgId"] = org_id
+        __props__["repoAdminChangeTeamAccess"] = repo_admin_change_team_access
+        __props__["repos"] = repos
+        __props__["visibility"] = visibility
+        __props__["website"] = website
+        return pulumi.runtime.exists_resource(None, 'gitea:index/org:Org', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="avatarUrl")
     def avatar_url(self) -> pulumi.Output[_builtins.str]:

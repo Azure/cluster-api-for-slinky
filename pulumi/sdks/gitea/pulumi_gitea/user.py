@@ -821,6 +821,52 @@ class User(pulumi.CustomResource):
         __props__.__dict__["visibility"] = visibility
         return User(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            active: pulumi.Input[Optional[_builtins.bool]] = None,
+            admin: pulumi.Input[Optional[_builtins.bool]] = None,
+            allow_create_organization: pulumi.Input[Optional[_builtins.bool]] = None,
+            allow_git_hook: pulumi.Input[Optional[_builtins.bool]] = None,
+            allow_import_local: pulumi.Input[Optional[_builtins.bool]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            email: pulumi.Input[Optional[_builtins.str]] = None,
+            force_password_change: pulumi.Input[Optional[_builtins.bool]] = None,
+            full_name: pulumi.Input[Optional[_builtins.str]] = None,
+            location: pulumi.Input[Optional[_builtins.str]] = None,
+            login_name: pulumi.Input[Optional[_builtins.str]] = None,
+            max_repo_creation: pulumi.Input[Optional[_builtins.float]] = None,
+            must_change_password: pulumi.Input[Optional[_builtins.bool]] = None,
+            password: pulumi.Input[Optional[_builtins.str]] = None,
+            prohibit_login: pulumi.Input[Optional[_builtins.bool]] = None,
+            restricted: pulumi.Input[Optional[_builtins.bool]] = None,
+            send_notification: pulumi.Input[Optional[_builtins.bool]] = None,
+            user_id: pulumi.Input[Optional[_builtins.str]] = None,
+            username: pulumi.Input[Optional[_builtins.str]] = None,
+            visibility: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["active"] = active
+        __props__["admin"] = admin
+        __props__["allowCreateOrganization"] = allow_create_organization
+        __props__["allowGitHook"] = allow_git_hook
+        __props__["allowImportLocal"] = allow_import_local
+        __props__["description"] = description
+        __props__["email"] = email
+        __props__["forcePasswordChange"] = force_password_change
+        __props__["fullName"] = full_name
+        __props__["location"] = location
+        __props__["loginName"] = login_name
+        __props__["maxRepoCreation"] = max_repo_creation
+        __props__["mustChangePassword"] = must_change_password
+        __props__["password"] = password
+        __props__["prohibitLogin"] = prohibit_login
+        __props__["restricted"] = restricted
+        __props__["sendNotification"] = send_notification
+        __props__["userId"] = user_id
+        __props__["username"] = username
+        __props__["visibility"] = visibility
+        return pulumi.runtime.exists_resource(None, 'gitea:index/user:User', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def active(self) -> pulumi.Output[Optional[_builtins.bool]]:

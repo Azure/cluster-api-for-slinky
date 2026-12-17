@@ -330,7 +330,7 @@ def get_version():
 async def get_package() -> str:
     return await pulumi.runtime.register_package(
         base_provider_name="terraform-provider",
-        base_provider_version="1.5.0",
+        base_provider_version="1.5.1",
         base_provider_download_url=get_plugin_download_url() or "",
         package_name="gitea",
         package_version=get_version(),

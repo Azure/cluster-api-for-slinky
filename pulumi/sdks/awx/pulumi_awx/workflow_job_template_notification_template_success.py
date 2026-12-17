@@ -214,6 +214,18 @@ class WorkflowJobTemplateNotificationTemplateSuccess(pulumi.CustomResource):
         __props__.__dict__["workflow_job_template_notification_template_success_id"] = workflow_job_template_notification_template_success_id
         return WorkflowJobTemplateNotificationTemplateSuccess(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            notification_template_id: pulumi.Input[Optional[_builtins.float]] = None,
+            workflow_job_template_id: pulumi.Input[Optional[_builtins.float]] = None,
+            workflow_job_template_notification_template_success_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["notificationTemplateId"] = notification_template_id
+        __props__["workflowJobTemplateId"] = workflow_job_template_id
+        __props__["workflowJobTemplateNotificationTemplateSuccessId"] = workflow_job_template_notification_template_success_id
+        return pulumi.runtime.exists_resource(None, 'awx:index/workflowJobTemplateNotificationTemplateSuccess:WorkflowJobTemplateNotificationTemplateSuccess', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="notificationTemplateId")
     def notification_template_id(self) -> pulumi.Output[_builtins.float]:

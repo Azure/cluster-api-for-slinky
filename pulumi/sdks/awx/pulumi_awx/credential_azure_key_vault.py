@@ -497,6 +497,32 @@ class CredentialAzureKeyVault(pulumi.CustomResource):
         __props__.__dict__["url"] = url
         return CredentialAzureKeyVault(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            client: pulumi.Input[Optional[_builtins.str]] = None,
+            credential_azure_key_vault_id: pulumi.Input[Optional[_builtins.str]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            organization_id: pulumi.Input[Optional[_builtins.float]] = None,
+            secret: pulumi.Input[Optional[_builtins.str]] = None,
+            secret_wo: pulumi.Input[Optional[_builtins.str]] = None,
+            secret_wo_version: pulumi.Input[Optional[_builtins.float]] = None,
+            tenant: pulumi.Input[Optional[_builtins.str]] = None,
+            url: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["client"] = client
+        __props__["credentialAzureKeyVaultId"] = credential_azure_key_vault_id
+        __props__["description"] = description
+        __props__["name"] = name
+        __props__["organizationId"] = organization_id
+        __props__["secret"] = secret
+        __props__["secretWo"] = secret_wo
+        __props__["secretWoVersion"] = secret_wo_version
+        __props__["tenant"] = tenant
+        __props__["url"] = url
+        return pulumi.runtime.exists_resource(None, 'awx:index/credentialAzureKeyVault:CredentialAzureKeyVault', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def client(self) -> pulumi.Output[_builtins.str]:

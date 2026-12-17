@@ -294,6 +294,22 @@ class RepositoryActionsVariable(pulumi.CustomResource):
         __props__.__dict__["variable_name"] = variable_name
         return RepositoryActionsVariable(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            repository: pulumi.Input[Optional[_builtins.str]] = None,
+            repository_actions_variable_id: pulumi.Input[Optional[_builtins.str]] = None,
+            repository_owner: pulumi.Input[Optional[_builtins.str]] = None,
+            value: pulumi.Input[Optional[_builtins.str]] = None,
+            variable_name: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["repository"] = repository
+        __props__["repositoryActionsVariableId"] = repository_actions_variable_id
+        __props__["repositoryOwner"] = repository_owner
+        __props__["value"] = value
+        __props__["variableName"] = variable_name
+        return pulumi.runtime.exists_resource(None, 'gitea:index/repositoryActionsVariable:RepositoryActionsVariable', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def repository(self) -> pulumi.Output[_builtins.str]:

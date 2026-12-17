@@ -7,7 +7,7 @@
     },
     "terraformBridge": {
       "package": "terraform-provider",
-      "version": "1.5.0"
+      "version": "1.5.1"
     }
   },
   "sdks": {
@@ -42,25 +42,25 @@
       "kind": "crd",
       "output": "pulumi/sdks/capi-core",
       "source": "pulumi/sdks/capi-core/crds/core-components.yaml",
-      "sourceUrl": "https://github.com/kubernetes-sigs/cluster-api/releases/download/v1.14.3/core-components.yaml",
-      "sha256": "f70be959af4aba061b91cb264b3b1961ae38ca49e2eb542ccf2640146f5221a7",
+      "sourceUrl": "https://github.com/kubernetes-sigs/cluster-api/releases/download/v1.14.5/core-components.yaml",
+      "sha256": "e900439674f531a84823075d302f9ba75c895a1ed9f9a370068d9a6ac77ca69d",
       "pythonName": "ca4s_capi_core_crds",
       "distributionName": "ca4s_capi_core_crds",
       "packageDir": "pulumi_ca4s_capi_core_crds",
-      "version": "1.14.3",
-      "kubernetesVersion": "4.34.2",
+      "version": "1.14.5",
+      "kubernetesVersion": "4.35.2",
       "license": "Apache-2.0"
     },
     "flux": {
       "kind": "crd",
       "output": "pulumi/sdks/flux",
-      "sourceUrl": "https://raw.githubusercontent.com/fluxcd/source-controller/v1.9.5/config/crd/bases/source.toolkit.fluxcd.io_gitrepositories.yaml",
-      "sha256": "bd0c08183287b2eea0d885751fc686bc4b2b583e919de6bd57859170b8d1727f",
+      "sourceUrl": "https://raw.githubusercontent.com/fluxcd/source-controller/v1.10.1/config/crd/bases/source.toolkit.fluxcd.io_gitrepositories.yaml",
+      "sha256": "ae4d504172dd9504b38d4e770842fcc086168e83707308dd56cba708f3c1daa0",
       "pythonName": "ca4s_flux_crds",
       "distributionName": "ca4s_flux_crds",
       "packageDir": "ca4s_flux_crds",
-      "version": "4.34.2",
-      "kubernetesVersion": "4.34.2",
+      "version": "4.35.2",
+      "kubernetesVersion": "4.35.2",
       "removeProviderShim": true,
       "license": "Apache-2.0"
     }

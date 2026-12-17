@@ -250,6 +250,22 @@ class Token(pulumi.CustomResource):
         __props__.__dict__["token_id"] = token_id
         return Token(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            last_eight: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            scopes: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            token: pulumi.Input[Optional[_builtins.str]] = None,
+            token_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["lastEight"] = last_eight
+        __props__["name"] = name
+        __props__["scopes"] = scopes
+        __props__["token"] = token
+        __props__["tokenId"] = token_id
+        return pulumi.runtime.exists_resource(None, 'gitea:index/token:Token', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="lastEight")
     def last_eight(self) -> pulumi.Output[_builtins.str]:

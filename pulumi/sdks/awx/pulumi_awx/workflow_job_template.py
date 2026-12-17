@@ -619,6 +619,44 @@ class WorkflowJobTemplate(pulumi.CustomResource):
         __props__.__dict__["workflow_job_template_id"] = workflow_job_template_id
         return WorkflowJobTemplate(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            allow_simultaneous: pulumi.Input[Optional[_builtins.bool]] = None,
+            ask_inventory_on_launch: pulumi.Input[Optional[_builtins.bool]] = None,
+            ask_limit_on_launch: pulumi.Input[Optional[_builtins.bool]] = None,
+            ask_scm_branch_on_launch: pulumi.Input[Optional[_builtins.bool]] = None,
+            ask_variables_on_launch: pulumi.Input[Optional[_builtins.bool]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            inventory_id: pulumi.Input[Optional[_builtins.str]] = None,
+            limit: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            organization_id: pulumi.Input[Optional[_builtins.float]] = None,
+            scm_branch: pulumi.Input[Optional[_builtins.str]] = None,
+            survey_enabled: pulumi.Input[Optional[_builtins.bool]] = None,
+            variables: pulumi.Input[Optional[_builtins.str]] = None,
+            webhook_credential: pulumi.Input[Optional[_builtins.str]] = None,
+            webhook_service: pulumi.Input[Optional[_builtins.str]] = None,
+            workflow_job_template_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["allowSimultaneous"] = allow_simultaneous
+        __props__["askInventoryOnLaunch"] = ask_inventory_on_launch
+        __props__["askLimitOnLaunch"] = ask_limit_on_launch
+        __props__["askScmBranchOnLaunch"] = ask_scm_branch_on_launch
+        __props__["askVariablesOnLaunch"] = ask_variables_on_launch
+        __props__["description"] = description
+        __props__["inventoryId"] = inventory_id
+        __props__["limit"] = limit
+        __props__["name"] = name
+        __props__["organizationId"] = organization_id
+        __props__["scmBranch"] = scm_branch
+        __props__["surveyEnabled"] = survey_enabled
+        __props__["variables"] = variables
+        __props__["webhookCredential"] = webhook_credential
+        __props__["webhookService"] = webhook_service
+        __props__["workflowJobTemplateId"] = workflow_job_template_id
+        return pulumi.runtime.exists_resource(None, 'awx:index/workflowJobTemplate:WorkflowJobTemplate', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="allowSimultaneous")
     def allow_simultaneous(self) -> pulumi.Output[Optional[_builtins.bool]]:

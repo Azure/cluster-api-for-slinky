@@ -407,6 +407,28 @@ class InstanceGroup(pulumi.CustomResource):
         __props__.__dict__["policy_instance_percentage"] = policy_instance_percentage
         return InstanceGroup(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            credential_id: pulumi.Input[Optional[_builtins.str]] = None,
+            instance_group_id: pulumi.Input[Optional[_builtins.str]] = None,
+            is_container_group: pulumi.Input[Optional[_builtins.bool]] = None,
+            max_concurrent_jobs: pulumi.Input[Optional[_builtins.float]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            pod_spec_override: pulumi.Input[Optional[_builtins.str]] = None,
+            policy_instance_minimum: pulumi.Input[Optional[_builtins.float]] = None,
+            policy_instance_percentage: pulumi.Input[Optional[_builtins.float]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["credentialId"] = credential_id
+        __props__["instanceGroupId"] = instance_group_id
+        __props__["isContainerGroup"] = is_container_group
+        __props__["maxConcurrentJobs"] = max_concurrent_jobs
+        __props__["name"] = name
+        __props__["podSpecOverride"] = pod_spec_override
+        __props__["policyInstanceMinimum"] = policy_instance_minimum
+        __props__["policyInstancePercentage"] = policy_instance_percentage
+        return pulumi.runtime.exists_resource(None, 'awx:index/instanceGroup:InstanceGroup', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="credentialId")
     def credential_id(self) -> pulumi.Output[Optional[_builtins.str]]:

@@ -369,6 +369,26 @@ class ExecutionEnvironment(pulumi.CustomResource):
         __props__.__dict__["pull"] = pull
         return ExecutionEnvironment(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            credential: pulumi.Input[Optional[_builtins.str]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            execution_environment_id: pulumi.Input[Optional[_builtins.str]] = None,
+            image: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            organization: pulumi.Input[Optional[_builtins.str]] = None,
+            pull: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["credential"] = credential
+        __props__["description"] = description
+        __props__["executionEnvironmentId"] = execution_environment_id
+        __props__["image"] = image
+        __props__["name"] = name
+        __props__["organization"] = organization
+        __props__["pull"] = pull
+        return pulumi.runtime.exists_resource(None, 'awx:index/executionEnvironment:ExecutionEnvironment', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def credential(self) -> pulumi.Output[Optional[_builtins.str]]:

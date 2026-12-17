@@ -54,13 +54,13 @@ _ACR_PROVIDER_DIR = "/var/lib/kubelet/credential-provider"
 _ACR_PROVIDER_CONFIG = "/var/lib/kubelet/credential-provider-config.yaml"
 _INSTALL_ACR_PROVIDER = """set -eu
 case "$(uname -m)" in
-    x86_64) arch=amd64; checksum=097fd4f517def87bf0ad6a83fca442ed9eeee69dc132d8a3c93bbc57ecb939ed ;;
-    aarch64|arm64) arch=arm64; checksum=1e7bd205c295352fdb181e7f1591583c82a0c6cf7911a449fefd72c2cfc21b8a ;;
+    x86_64) arch=amd64; checksum=22e88d2e6ac8c1bfc19d04d41135c8a7fe6dc0d0e6560059761b1f53ed987da4 ;;
+    aarch64|arm64) arch=arm64; checksum=ae051f66dec059d33b5a81ef0dee40561c72741bc02bd949b2dfc1ac51794fc2 ;;
     *) echo 'Unsupported ACR credential provider architecture' >&2; exit 1 ;;
 esac
 download=$(mktemp)
 trap 'rm -f "$download"' EXIT
-curl -fsSL --retry 5 "https://github.com/kubernetes-sigs/cloud-provider-azure/releases/download/v1.36.5/azure-acr-credential-provider-linux-$arch" -o "$download"
+curl -fsSL --retry 5 "https://github.com/kubernetes-sigs/cloud-provider-azure/releases/download/v1.36.12/azure-acr-credential-provider-linux-$arch" -o "$download"
 printf '%s  %s\\n' "$checksum" "$download" | sha256sum -c -
 install -D -m 0755 "$download" /var/lib/kubelet/credential-provider/acr-credential-provider
 """

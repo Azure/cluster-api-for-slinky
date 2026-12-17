@@ -783,6 +783,48 @@ class RepositoryWebhook(pulumi.CustomResource):
         __props__.__dict__["username"] = username
         return RepositoryWebhook(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            active: pulumi.Input[Optional[_builtins.bool]] = None,
+            authorization_header: pulumi.Input[Optional[_builtins.str]] = None,
+            branch_filter: pulumi.Input[Optional[_builtins.str]] = None,
+            channel: pulumi.Input[Optional[_builtins.str]] = None,
+            color: pulumi.Input[Optional[_builtins.str]] = None,
+            config: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
+            content_type: pulumi.Input[Optional[_builtins.str]] = None,
+            created_at: pulumi.Input[Optional[_builtins.str]] = None,
+            events: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            http_method: pulumi.Input[Optional[_builtins.str]] = None,
+            icon_url: pulumi.Input[Optional[_builtins.str]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            repository_webhook_id: pulumi.Input[Optional[_builtins.str]] = None,
+            secret: pulumi.Input[Optional[_builtins.str]] = None,
+            slack_username: pulumi.Input[Optional[_builtins.str]] = None,
+            type: pulumi.Input[Optional[_builtins.str]] = None,
+            url: pulumi.Input[Optional[_builtins.str]] = None,
+            username: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["active"] = active
+        __props__["authorizationHeader"] = authorization_header
+        __props__["branchFilter"] = branch_filter
+        __props__["channel"] = channel
+        __props__["color"] = color
+        __props__["config"] = config
+        __props__["contentType"] = content_type
+        __props__["createdAt"] = created_at
+        __props__["events"] = events
+        __props__["httpMethod"] = http_method
+        __props__["iconUrl"] = icon_url
+        __props__["name"] = name
+        __props__["repositoryWebhookId"] = repository_webhook_id
+        __props__["secret"] = secret
+        __props__["slackUsername"] = slack_username
+        __props__["type"] = type
+        __props__["url"] = url
+        __props__["username"] = username
+        return pulumi.runtime.exists_resource(None, 'gitea:index/repositoryWebhook:RepositoryWebhook', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter
     def active(self) -> pulumi.Output[Optional[_builtins.bool]]:

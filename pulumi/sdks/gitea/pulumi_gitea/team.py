@@ -498,6 +498,32 @@ class Team(pulumi.CustomResource):
         __props__.__dict__["units_map"] = units_map
         return Team(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            can_create_repos: pulumi.Input[Optional[_builtins.bool]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            include_all_repositories: pulumi.Input[Optional[_builtins.bool]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            organisation: pulumi.Input[Optional[_builtins.str]] = None,
+            permission: pulumi.Input[Optional[_builtins.str]] = None,
+            repositories: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+            team_id: pulumi.Input[Optional[_builtins.str]] = None,
+            units: pulumi.Input[Optional[_builtins.str]] = None,
+            units_map: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["canCreateRepos"] = can_create_repos
+        __props__["description"] = description
+        __props__["includeAllRepositories"] = include_all_repositories
+        __props__["name"] = name
+        __props__["organisation"] = organisation
+        __props__["permission"] = permission
+        __props__["repositories"] = repositories
+        __props__["teamId"] = team_id
+        __props__["units"] = units
+        __props__["unitsMap"] = units_map
+        return pulumi.runtime.exists_resource(None, 'gitea:index/team:Team', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="canCreateRepos")
     def can_create_repos(self) -> pulumi.Output[Optional[_builtins.bool]]:

@@ -417,6 +417,28 @@ class Credential(pulumi.CustomResource):
         __props__.__dict__["secret_inputs_wo_version"] = secret_inputs_wo_version
         return Credential(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            credential_id: pulumi.Input[Optional[_builtins.str]] = None,
+            credential_type_id: pulumi.Input[Optional[_builtins.float]] = None,
+            description: pulumi.Input[Optional[_builtins.str]] = None,
+            inputs: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
+            name: pulumi.Input[Optional[_builtins.str]] = None,
+            organization_id: pulumi.Input[Optional[_builtins.float]] = None,
+            secret_inputs_wo: pulumi.Input[Optional[_builtins.str]] = None,
+            secret_inputs_wo_version: pulumi.Input[Optional[_builtins.float]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["credentialId"] = credential_id
+        __props__["credentialTypeId"] = credential_type_id
+        __props__["description"] = description
+        __props__["inputs"] = inputs
+        __props__["name"] = name
+        __props__["organizationId"] = organization_id
+        __props__["secretInputsWo"] = secret_inputs_wo
+        __props__["secretInputsWoVersion"] = secret_inputs_wo_version
+        return pulumi.runtime.exists_resource(None, 'awx:index/credential:Credential', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="credentialId")
     def credential_id(self) -> pulumi.Output[_builtins.str]:

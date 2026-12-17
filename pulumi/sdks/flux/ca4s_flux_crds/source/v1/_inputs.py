@@ -2172,6 +2172,13 @@ class GitRepositoryStatusArgsDict(TypedDict):
     ObservedSparseCheckout is the observed list of directories used to
     produce the current Artifact.
     """
+    source_verification_fingerprint: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    SourceVerificationFingerprint is the fingerprint of the public keys used
+    to verify the signature of the Git object(s) for the current Artifact.
+    It is used to detect changes to the verification policy, such as a key
+    rotation, that require the current revision to be verified again.
+    """
     source_verification_mode: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
     SourceVerificationMode is the last used verification mode indicating
@@ -2190,6 +2197,7 @@ class GitRepositoryStatusArgs:
                  observed_include: pulumi.Input[Optional[Sequence[pulumi.Input['GitRepositoryStatusObservedIncludeArgs']]]] = None,
                  observed_recurse_submodules: pulumi.Input[Optional[_builtins.bool]] = None,
                  observed_sparse_checkout: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+                 source_verification_fingerprint: pulumi.Input[Optional[_builtins.str]] = None,
                  source_verification_mode: pulumi.Input[Optional[_builtins.str]] = None):
         """
         GitRepositoryStatus records the observed state of a Git repository.
@@ -2210,6 +2218,10 @@ class GitRepositoryStatusArgs:
                configuration used to produce the current Artifact.
         :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] observed_sparse_checkout: ObservedSparseCheckout is the observed list of directories used to
                produce the current Artifact.
+        :param pulumi.Input[_builtins.str] source_verification_fingerprint: SourceVerificationFingerprint is the fingerprint of the public keys used
+               to verify the signature of the Git object(s) for the current Artifact.
+               It is used to detect changes to the verification policy, such as a key
+               rotation, that require the current revision to be verified again.
         :param pulumi.Input[_builtins.str] source_verification_mode: SourceVerificationMode is the last used verification mode indicating
                which Git object(s) have been verified.
         """
@@ -2231,6 +2243,8 @@ class GitRepositoryStatusArgs:
             pulumi.set(__self__, "observed_recurse_submodules", observed_recurse_submodules)
         if observed_sparse_checkout is not None:
             pulumi.set(__self__, "observed_sparse_checkout", observed_sparse_checkout)
+        if source_verification_fingerprint is not None:
+            pulumi.set(__self__, "source_verification_fingerprint", source_verification_fingerprint)
         if source_verification_mode is not None:
             pulumi.set(__self__, "source_verification_mode", source_verification_mode)
 
@@ -2346,6 +2360,21 @@ class GitRepositoryStatusArgs:
     @observed_sparse_checkout.setter
     def observed_sparse_checkout(self, value: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]]):
         pulumi.set(self, "observed_sparse_checkout", value)
+
+    @_builtins.property
+    @pulumi.getter(name="sourceVerificationFingerprint")
+    def source_verification_fingerprint(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        SourceVerificationFingerprint is the fingerprint of the public keys used
+        to verify the signature of the Git object(s) for the current Artifact.
+        It is used to detect changes to the verification policy, such as a key
+        rotation, that require the current revision to be verified again.
+        """
+        return pulumi.get(self, "source_verification_fingerprint")
+
+    @source_verification_fingerprint.setter
+    def source_verification_fingerprint(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "source_verification_fingerprint", value)
 
     @_builtins.property
     @pulumi.getter(name="sourceVerificationMode")

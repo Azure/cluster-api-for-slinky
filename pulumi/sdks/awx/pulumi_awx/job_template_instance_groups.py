@@ -214,6 +214,18 @@ class JobTemplateInstanceGroups(pulumi.CustomResource):
         __props__.__dict__["job_template_instance_groups_id"] = job_template_instance_groups_id
         return JobTemplateInstanceGroups(resource_name, opts=opts, __props__=__props__)
 
+    @staticmethod
+    def exists(id: pulumi.Input[str],
+            opts: Optional[pulumi.ResourceOptions] = None,
+            instance_group_id: pulumi.Input[Optional[_builtins.float]] = None,
+            job_template_id: pulumi.Input[Optional[_builtins.float]] = None,
+            job_template_instance_groups_id: pulumi.Input[Optional[_builtins.str]] = None) -> pulumi.Output[bool]:
+        __props__: dict = {}
+        __props__["instanceGroupId"] = instance_group_id
+        __props__["jobTemplateId"] = job_template_id
+        __props__["jobTemplateInstanceGroupsId"] = job_template_instance_groups_id
+        return pulumi.runtime.exists_resource(None, 'awx:index/jobTemplateInstanceGroups:JobTemplateInstanceGroups', id, __props__, opts or pulumi.ResourceOptions(), package_ref=_utilities.get_package())
+
     @_builtins.property
     @pulumi.getter(name="instanceGroupId")
     def instance_group_id(self) -> pulumi.Output[_builtins.float]:
