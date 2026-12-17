@@ -16,11 +16,11 @@ The refreshed defaults use the following compatible component versions:
 | External Secrets / cert-manager | `2.15.0` / `1.21.3` |
 | CAPI Operator / core, kubeadm providers and CAPD | `0.30.1` / `1.14.5` |
 | CAPZ | `1.28.1`, including its bundled ASO (`2.20.0`) |
-| Local Kubernetes / Azure BYO Kubernetes / Calico | `1.36.4` / `1.36.8` / `3.32.2` |
+| Local Kubernetes / Azure BYO Kubernetes / Calico | `1.36.4` / `1.36.8` / `3.33.1` |
 | Cluster Autoscaler chart / image | `9.61.0` / `1.36.2` |
 | Azure CCM chart / CCM and cloud-node-manager images | `1.36.0` / `1.36.12` |
-| KEDA / kube-prometheus-stack | `2.21.2` / `92.14.1` |
-| Slurm Bridge / released Slurm chart fallback | `1.2.3` / `1.2.3` |
+| KEDA / kube-prometheus-stack | `2.21.2` / `96.4.0` |
+| Slurm Bridge / released Slurm chart fallback | `1.2.5` / `1.2.5` |
 | Workload local-path-provisioner / Alpine sidecars | `0.0.39` / `3.25.1` |
 
 Autoscaler and Azure cloud-provider **image** tags are explicit: their Helm
@@ -348,7 +348,7 @@ does not show these three local chart deployments. See
 [Container Registry Setup](container-registries.md) for details about which
 clients use each local registry route.
 
-Every workload cluster also installs `slurm-bridge` chart `1.2.3`. CA4S creates
+Every workload cluster also installs `slurm-bridge` chart `1.2.5`. CA4S creates
 a `Token` backed by the Slurm chart's `slurm-auth-jwt` key, uses the generated
 `slurm-bridge-token` Secret, and targets the `compute` Slurm partition. Bridge
 admission, controller, and scheduler pods run on controller nodes. Slurm

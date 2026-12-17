@@ -113,7 +113,7 @@ def test_calico_component_retains_resources_and_waits_for_manifests(monkeypatch)
         )
 
         def verify(status):
-            assert status == {"version": "v3.32.2", "status": "deployed", "typha": False}
+            assert status == {"version": "v3.33.1", "status": "deployed", "typha": False}
             config = next(resource for resource in resources if resource.typ == "kubernetes:core/v1:ConfigMap")
             assert options[config.name].retain_on_delete
             assert not any(resource.typ == "kubernetes:helm.sh/v3:Release" for resource in resources)

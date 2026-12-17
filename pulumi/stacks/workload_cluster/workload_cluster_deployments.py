@@ -37,7 +37,7 @@ _CERT_MANAGER_NAMESPACE = "cert-manager"
 
 _PROMETHEUS_CHART_REPO = "https://prometheus-community.github.io/helm-charts"
 _PROMETHEUS_CHART_NAME = "kube-prometheus-stack"
-_PROMETHEUS_CHART_VERSION = "92.14.1"
+_PROMETHEUS_CHART_VERSION = "96.4.0"
 _PROMETHEUS_NAMESPACE = "prometheus"
 
 _KEDA_CHART_REPO = "https://kedacore.github.io/charts"
@@ -51,11 +51,11 @@ _SLURM_CAPACITY_PORT = 9091
 _SLURM_CAPACITY_IMAGE = "ghcr.io/slinkyproject/slurmctld:26.05-ubuntu26.04"
 
 _SLINKY_CHART_OCI_PREFIX = "oci://ghcr.io/slinkyproject/charts"
-_SLINKY_CHART_VERSION = "1.2.3"
+_SLINKY_CHART_VERSION = "1.2.5"
 _SLINKY_OPERATOR_NAMESPACE = "slinky"
 _SLURM_NAMESPACE = "slurm"
 _SLURM_BRIDGE_CHART = "oci://ghcr.io/slinkyproject/charts/slurm-bridge"
-_SLURM_BRIDGE_CHART_VERSION = "1.2.3"
+_SLURM_BRIDGE_CHART_VERSION = "1.2.5"
 _SLURM_BRIDGE_NAMESPACE = "slurm-bridge"
 _SLURM_BRIDGE_PARTITION = "compute"
 _SLURM_BRIDGE_SCHEDULER_NAME = "slurm-bridge-scheduler"
