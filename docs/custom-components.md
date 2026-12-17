@@ -25,8 +25,10 @@ The refreshed defaults use the following compatible component versions:
 
 Autoscaler and Azure cloud-provider **image** tags are explicit: their Helm
 chart defaults otherwise select different Kubernetes minors. CAPZ source builds
-pin the `1.28.1` release commit for both controller and provider bundle.
-Slinky source builds pin the aligned naming branch revision
+pin `v1.28.1` plus the `AzureManagedControlPlane` empty-`adminGroupObjectIDs`
+update fix (`kubernetes-sigs/cluster-api-provider-azure#6930`, commit
+`8ff4a0e1e2538f60a28887b0dfba32cd59e47430`) for both controller and provider
+bundle. Slinky source builds pin the aligned naming branch revision
 `c6837713bceb4b0c488f01cf56023e27453f05ad` for operator, webhook and all charts.
 
 Azure BYO uses the CAPZ community-gallery image matching its Kubernetes patch.
