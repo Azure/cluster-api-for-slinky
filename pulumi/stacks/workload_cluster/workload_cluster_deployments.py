@@ -23,6 +23,7 @@ from lib.config import (
 from stacks.workload_cluster.workload_cluster_infrastructure import (
     POD_SECURITY_PRIVILEGED_LABELS,
     controller_node_affinity,
+    controller_node_selector,
     controller_pod_spec,
     controller_tolerations,
     node_type_affinity,
@@ -169,6 +170,10 @@ def _slurm_bridge_values() -> dict[str, object]:
     return {
         "schedulerConfig": {"partition": _SLURM_BRIDGE_PARTITION},
         "sharedConfig": {"slurmJwtSecret": _SLURM_BRIDGE_TOKEN_NAME},
+        "upgradeHook": {
+            "nodeSelector": controller_node_selector(),
+            "tolerations": controller_tolerations(),
+        },
         "admission": placement,
         "controllers": placement,
         "scheduler": placement,

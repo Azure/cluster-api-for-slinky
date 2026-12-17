@@ -234,6 +234,10 @@ def test_slurm_bridge_uses_compute_partition_and_controller_placement() -> None:
     assert _slurm_bridge_values() == {
         "schedulerConfig": {"partition": "compute"},
         "sharedConfig": {"slurmJwtSecret": "slurm-bridge-token"},
+        "upgradeHook": {
+            "nodeSelector": {"slinky.slurm.net/node-type": "controller"},
+            "tolerations": placement["tolerations"],
+        },
         "admission": placement,
         "controllers": placement,
         "scheduler": placement,

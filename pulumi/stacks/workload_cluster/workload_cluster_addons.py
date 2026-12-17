@@ -26,6 +26,12 @@ _AZURE_CCM_CHART_VERSION = "1.36.0"
 _AZURE_CCM_RELEASE_NAME = "cloud-provider-azure-oot"
 
 _CALICO_VERSION = "v3.33.1"
+_CALICO_BIRD_PROBE_FLAGS = frozenset({
+    "-bird-live",
+    "--bird-live",
+    "-bird-ready",
+    "--bird-ready",
+})
 _CALICO_MANIFEST_URL = (
     "https://raw.githubusercontent.com/projectcalico/calico/"
     f"{_CALICO_VERSION}/manifests/calico.yaml"
@@ -51,8 +57,11 @@ def _calico_manifest_objects(manifest: str, *, pod_cidr: str, vxlan_mode: str) -
             }
             container["env"] = [item for item in container["env"] if item["name"] not in overrides]
             container["env"].extend({"name": name, "value": value} for name, value in overrides.items())
-            container["livenessProbe"]["exec"]["command"] = ["/bin/calico-node", "-felix-live"]
-            container["readinessProbe"]["exec"]["command"] = ["/bin/calico-node", "-felix-ready"]
+            for probe_name in ("livenessProbe", "readinessProbe"):
+                command = container[probe_name]["exec"]["command"]
+                container[probe_name]["exec"]["command"] = [
+                    arg for arg in command if arg not in _CALICO_BIRD_PROBE_FLAGS
+                ]
         elif (kind, name) == ("Deployment", "calico-kube-controllers"):
             obj["spec"]["replicas"] = 1
             pod = obj["spec"]["template"]["spec"]

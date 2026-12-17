@@ -30,8 +30,12 @@ def test_calico_manifest_uses_direct_datastore_and_one_controller(vxlan_mode) ->
             "hostNetwork": True, "tolerations": [{"operator": "Exists"}], "containers": [{
                 "name": "calico-node", "env": [{"name": "DATASTORE_TYPE", "value": "kubernetes"},
                                              {"name": "CALICO_IPV4POOL_IPIP", "value": "Always"}],
-                "livenessProbe": {"exec": {"command": ["/bin/calico-node", "-bird-live"]}},
-                "readinessProbe": {"exec": {"command": ["/bin/calico-node", "-bird-ready"]}},
+                "livenessProbe": {"exec": {"command": [
+                    "calico", "component", "node", "health", "--felix-live", "--bird-live",
+                ]}},
+                "readinessProbe": {"exec": {"command": [
+                    "calico", "component", "node", "health", "--felix-ready", "--bird-ready",
+                ]}},
             }],
         }}}},
         {"kind": "Deployment", "metadata": {"name": "calico-kube-controllers"}, "spec": {
@@ -51,8 +55,12 @@ def test_calico_manifest_uses_direct_datastore_and_one_controller(vxlan_mode) ->
     assert env["CALICO_IPV4POOL_VXLAN"] == vxlan_mode
     assert env["IP_AUTODETECTION_METHOD"] == "kubernetes-internal-ip"
     assert not any("TYPHA" in key for key in env)
-    assert container["readinessProbe"]["exec"]["command"] == ["/bin/calico-node", "-felix-ready"]
-    assert container["livenessProbe"]["exec"]["command"] == ["/bin/calico-node", "-felix-live"]
+    assert container["readinessProbe"]["exec"]["command"] == [
+        "calico", "component", "node", "health", "--felix-ready",
+    ]
+    assert container["livenessProbe"]["exec"]["command"] == [
+        "calico", "component", "node", "health", "--felix-live",
+    ]
     assert controllers["spec"]["replicas"] == 1
     assert controllers["spec"]["template"]["spec"]["nodeSelector"] == {
         "kubernetes.io/os": "linux", "slinky.slurm.net/node-type": "controller",
