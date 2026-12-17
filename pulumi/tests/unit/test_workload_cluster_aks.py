@@ -200,6 +200,7 @@ def test_amcp_spec_carries_identity_and_placement() -> None:
     assert spec["networkPlugin"] == _NETWORK_PLUGIN
     assert spec["sshPublicKey"] == ""
     assert spec["oidcIssuerProfile"] == {"enabled": True}
+    assert spec["aadProfile"] == {"managed": True, "adminGroupObjectIDs": []}
     # No tags supplied => no additionalTags key.
     assert "additionalTags" not in spec
 

@@ -151,6 +151,13 @@ def _azure_managed_control_plane_spec(
         # Enable the OIDC issuer so a later increment can adopt workload
         # identity without recreating the control plane.
         "oidcIssuerProfile": {"enabled": True},
+        # Enable Microsoft Entra ID auth (CAPZ automatically sets
+        # enableAzureRBAC=true when aadProfile.managed is True).
+        # TODO: make adminGroupObjectIDs configurable via AKS workload config.
+        "aadProfile": {
+            "managed": True,
+            "adminGroupObjectIDs": [],
+        },
     }
     if additional_tags:
         spec["additionalTags"] = dict(additional_tags)

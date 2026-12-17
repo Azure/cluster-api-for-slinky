@@ -159,6 +159,8 @@ def run_stack() -> None:
             "plain_http": False, "acr_resource_id": azure_registry.resource_id,
         }
         registry_dependencies["acr"] = azure_registry
+        azure_provider_config = configured_init_stack.control_plane.infrastructure_providers.azure
+        runner_identity = azure_provider_config.identity if azure_provider_config is not None else None
         for instance, workload in configured_init_stack.tenants.workload_clusters.items():
             if isinstance(workload, AKSWorkloadClusterConfig):
                 parameters = workload.parameters
@@ -166,6 +168,9 @@ def run_stack() -> None:
                     f"{instance}-identities", subscription_id=str(parameters.subscription_id),
                     location=parameters.location, workload_resource_group=_aks_resource_group(parameters),
                     tags=dict(parameters.additional_tags),
+                    cluster_admin_identity_resource_id=(
+                        runner_identity.resource_id if runner_identity is not None else None
+                    ),
                 )
                 aks_identities[instance] = identities.config
                 aks_resource_groups[instance] = identities.workload_resource_group
@@ -174,8 +179,6 @@ def run_stack() -> None:
                     principal_id=identities.kubelet_principal_id,
                 ))
         if any(isinstance(workload, AzureBYOWorkloadClusterConfig) for workload in azure_workloads):
-            azure_provider_config = configured_init_stack.control_plane.infrastructure_providers.azure
-            runner_identity = azure_provider_config.identity if azure_provider_config is not None else None
             if runner_identity is None or runner_identity.resource_id is None:
                 raise ValueError("Azure BYO ACR access requires the node UAMI resource ID")
             pull_grants.append(AzureContainerRegistryPullAccess(

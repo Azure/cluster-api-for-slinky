@@ -574,8 +574,10 @@ def test_outer_stack_routes_named_builds(monkeypatch, scenario, topology):
             if topology != "local":
                 roles = [item for item in resources if item.typ == "azure-native:authorization:RoleAssignment"]
                 pulls = [item for item in roles if item.inputs["roleDefinitionId"].endswith("/7f951dda-4ed3-4680-a7ca-43fe172d538d")]
-                assert len(roles) == 4
+                cluster_admins = [item for item in roles if item.inputs["roleDefinitionId"].endswith("/b1ff04bb-8a4e-4dc4-8eb5-8693973ce19b")]
+                assert len(roles) == 5
                 assert {item.inputs["principalId"] for item in pulls} == {"aks-identities-kubelet-principal", "byo-principal"}
+                assert [item.inputs["principalId"] for item in cluster_admins] == ["byo-principal"]
                 assert all(item.inputs["scope"].endswith("/registries/generated") for item in pulls)
                 assert resolved.tenants.workload_clusters["aks"].identities.kubelet_resource_id == "aks-identities-kubelet"
                 for name in ("aks", "byo"):

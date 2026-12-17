@@ -55,6 +55,52 @@ def test_aks_identities_have_only_scoped_network_and_identity_grants(workload_gr
     check()
 
 
+def test_aks_identities_grant_rbac_cluster_admin_to_cluster_admin_identity() -> None:
+    resources = []
+    invokes = []
+
+    class Mocks(pulumi.runtime.Mocks):
+        def new_resource(self, args):
+            resources.append(args)
+            outputs = dict(args.inputs)
+            outputs.setdefault("name", args.name)
+            outputs["principalId"] = f"{args.name}-principal"
+            return f"/subscriptions/sub/resourceGroups/identities/providers/Microsoft.ManagedIdentity/userAssignedIdentities/{args.name}", outputs
+
+        def call(self, args):
+            invokes.append(args)
+            assert args.token == "azure-native:managedidentity:getUserAssignedIdentity"
+            return {"principalId": "runner-uami-principal"}
+
+    pulumi.runtime.set_mocks(Mocks())
+
+    @pulumi.runtime.test
+    def check():
+        identities = AKSClusterIdentities(
+            "aks", subscription_id="sub", location="westus2",
+            workload_resource_group=None, tags={"Owner": "test"},
+            cluster_admin_identity_resource_id=(
+                "/subscriptions/runner-sub/resourceGroups/runner-rg/"
+                "providers/Microsoft.ManagedIdentity/userAssignedIdentities/runner-uami"
+            ),
+        )
+
+        def verify(_config):
+            grants = {resource.name: resource.inputs for resource in resources
+                      if resource.typ == "azure-native:authorization:RoleAssignment"}
+            assert set(grants) == {"aks-kubelet-operator", "aks-network", "aks-rbac-cluster-admin"}
+            admin_grant = grants["aks-rbac-cluster-admin"]
+            assert admin_grant["principalId"] == "runner-uami-principal"
+            assert admin_grant["principalType"] == "ServicePrincipal"
+            assert admin_grant["scope"] == "/subscriptions/sub/resourceGroups/aks-rg"
+            assert admin_grant["roleDefinitionId"].endswith("/b1ff04bb-8a4e-4dc4-8eb5-8693973ce19b")
+            assert len(invokes) == 1
+
+        return identities.config.apply(verify)
+
+    check()
+
+
 def test_ephemeral_acr_provisions_registry_with_admin_disabled() -> None:
     resources: list[pulumi.runtime.MockResourceArgs] = []
 
