@@ -26,6 +26,10 @@ __all__ = [
     'ClusterClassSpecControlPlaneDeletionArgsDict',
     'ClusterClassSpecControlPlaneHealthCheckChecksPatchArgs',
     'ClusterClassSpecControlPlaneHealthCheckChecksPatchArgsDict',
+    'ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs',
+    'ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgsDict',
+    'ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsArgs',
+    'ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsArgsDict',
     'ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs',
     'ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgsDict',
     'ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsArgs',
@@ -54,10 +58,14 @@ __all__ = [
     'ClusterClassSpecControlPlaneHealthCheckArgsDict',
     'ClusterClassSpecControlPlaneMachineInfrastructurePatchArgs',
     'ClusterClassSpecControlPlaneMachineInfrastructurePatchArgsDict',
+    'ClusterClassSpecControlPlaneMachineInfrastructureTemplatePatchArgs',
+    'ClusterClassSpecControlPlaneMachineInfrastructureTemplatePatchArgsDict',
     'ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefPatchArgs',
     'ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefPatchArgsDict',
     'ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefArgs',
     'ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefArgsDict',
+    'ClusterClassSpecControlPlaneMachineInfrastructureTemplateArgs',
+    'ClusterClassSpecControlPlaneMachineInfrastructureTemplateArgsDict',
     'ClusterClassSpecControlPlaneMachineInfrastructureArgs',
     'ClusterClassSpecControlPlaneMachineInfrastructureArgsDict',
     'ClusterClassSpecControlPlaneMetadataPatchArgs',
@@ -78,10 +86,14 @@ __all__ = [
     'ClusterClassSpecControlPlaneTaintsPatchArgsDict',
     'ClusterClassSpecControlPlaneTaintsArgs',
     'ClusterClassSpecControlPlaneTaintsArgsDict',
+    'ClusterClassSpecControlPlaneTemplatePatchArgs',
+    'ClusterClassSpecControlPlaneTemplatePatchArgsDict',
     'ClusterClassSpecControlPlaneTemplateRefPatchArgs',
     'ClusterClassSpecControlPlaneTemplateRefPatchArgsDict',
     'ClusterClassSpecControlPlaneTemplateRefArgs',
     'ClusterClassSpecControlPlaneTemplateRefArgsDict',
+    'ClusterClassSpecControlPlaneTemplateArgs',
+    'ClusterClassSpecControlPlaneTemplateArgsDict',
     'ClusterClassSpecControlPlaneArgs',
     'ClusterClassSpecControlPlaneArgsDict',
     'ClusterClassSpecInfrastructureNamingPatchArgs',
@@ -90,10 +102,14 @@ __all__ = [
     'ClusterClassSpecInfrastructureNamingArgsDict',
     'ClusterClassSpecInfrastructurePatchArgs',
     'ClusterClassSpecInfrastructurePatchArgsDict',
+    'ClusterClassSpecInfrastructureTemplatePatchArgs',
+    'ClusterClassSpecInfrastructureTemplatePatchArgsDict',
     'ClusterClassSpecInfrastructureTemplateRefPatchArgs',
     'ClusterClassSpecInfrastructureTemplateRefPatchArgsDict',
     'ClusterClassSpecInfrastructureTemplateRefArgs',
     'ClusterClassSpecInfrastructureTemplateRefArgsDict',
+    'ClusterClassSpecInfrastructureTemplateArgs',
+    'ClusterClassSpecInfrastructureTemplateArgsDict',
     'ClusterClassSpecInfrastructureArgs',
     'ClusterClassSpecInfrastructureArgsDict',
     'ClusterClassSpecPatchesDefinitionsJsonPatchesPatchArgs',
@@ -168,10 +184,14 @@ __all__ = [
     'ClusterClassSpecVariablesArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsBootstrapPatchArgs',
     'ClusterClassSpecWorkersMachineDeploymentsBootstrapPatchArgsDict',
+    'ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplatePatchArgs',
+    'ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplatePatchArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefPatchArgs',
     'ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefPatchArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefArgs',
     'ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefArgsDict',
+    'ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateArgs',
+    'ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsBootstrapArgs',
     'ClusterClassSpecWorkersMachineDeploymentsBootstrapArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsDeletionPatchArgs',
@@ -180,6 +200,10 @@ __all__ = [
     'ClusterClassSpecWorkersMachineDeploymentsDeletionArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksPatchArgs',
     'ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksPatchArgsDict',
+    'ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs',
+    'ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgsDict',
+    'ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs',
+    'ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs',
     'ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsArgs',
@@ -208,10 +232,14 @@ __all__ = [
     'ClusterClassSpecWorkersMachineDeploymentsHealthCheckArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsInfrastructurePatchArgs',
     'ClusterClassSpecWorkersMachineDeploymentsInfrastructurePatchArgsDict',
+    'ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplatePatchArgs',
+    'ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplatePatchArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefPatchArgs',
     'ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefPatchArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefArgs',
     'ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefArgsDict',
+    'ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateArgs',
+    'ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsInfrastructureArgs',
     'ClusterClassSpecWorkersMachineDeploymentsInfrastructureArgsDict',
     'ClusterClassSpecWorkersMachineDeploymentsMetadataPatchArgs',
@@ -248,10 +276,14 @@ __all__ = [
     'ClusterClassSpecWorkersMachineDeploymentsArgsDict',
     'ClusterClassSpecWorkersMachinePoolsBootstrapPatchArgs',
     'ClusterClassSpecWorkersMachinePoolsBootstrapPatchArgsDict',
+    'ClusterClassSpecWorkersMachinePoolsBootstrapTemplatePatchArgs',
+    'ClusterClassSpecWorkersMachinePoolsBootstrapTemplatePatchArgsDict',
     'ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefPatchArgs',
     'ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefPatchArgsDict',
     'ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefArgs',
     'ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefArgsDict',
+    'ClusterClassSpecWorkersMachinePoolsBootstrapTemplateArgs',
+    'ClusterClassSpecWorkersMachinePoolsBootstrapTemplateArgsDict',
     'ClusterClassSpecWorkersMachinePoolsBootstrapArgs',
     'ClusterClassSpecWorkersMachinePoolsBootstrapArgsDict',
     'ClusterClassSpecWorkersMachinePoolsDeletionPatchArgs',
@@ -260,10 +292,14 @@ __all__ = [
     'ClusterClassSpecWorkersMachinePoolsDeletionArgsDict',
     'ClusterClassSpecWorkersMachinePoolsInfrastructurePatchArgs',
     'ClusterClassSpecWorkersMachinePoolsInfrastructurePatchArgsDict',
+    'ClusterClassSpecWorkersMachinePoolsInfrastructureTemplatePatchArgs',
+    'ClusterClassSpecWorkersMachinePoolsInfrastructureTemplatePatchArgsDict',
     'ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefPatchArgs',
     'ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefPatchArgsDict',
     'ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefArgs',
     'ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefArgsDict',
+    'ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateArgs',
+    'ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateArgsDict',
     'ClusterClassSpecWorkersMachinePoolsInfrastructureArgs',
     'ClusterClassSpecWorkersMachinePoolsInfrastructureArgsDict',
     'ClusterClassSpecWorkersMachinePoolsMetadataPatchArgs',
@@ -354,6 +390,10 @@ __all__ = [
     'ClusterSpecTopologyControlPlaneDeletionArgsDict',
     'ClusterSpecTopologyControlPlaneHealthCheckChecksPatchArgs',
     'ClusterSpecTopologyControlPlaneHealthCheckChecksPatchArgsDict',
+    'ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs',
+    'ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgsDict',
+    'ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsArgs',
+    'ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsArgsDict',
     'ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs',
     'ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgsDict',
     'ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsArgs',
@@ -420,6 +460,10 @@ __all__ = [
     'ClusterSpecTopologyWorkersMachineDeploymentsDeletionArgsDict',
     'ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksPatchArgs',
     'ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksPatchArgsDict',
+    'ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs',
+    'ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgsDict',
+    'ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs',
+    'ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgsDict',
     'ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs',
     'ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgsDict',
     'ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsArgs',
@@ -680,6 +724,10 @@ __all__ = [
     'MachineDrainRuleArgsDict',
     'MachineHealthCheckSpecChecksPatchArgs',
     'MachineHealthCheckSpecChecksPatchArgsDict',
+    'MachineHealthCheckSpecChecksUnhealthyExpressionsPatchArgs',
+    'MachineHealthCheckSpecChecksUnhealthyExpressionsPatchArgsDict',
+    'MachineHealthCheckSpecChecksUnhealthyExpressionsArgs',
+    'MachineHealthCheckSpecChecksUnhealthyExpressionsArgsDict',
     'MachineHealthCheckSpecChecksUnhealthyMachineConditionsPatchArgs',
     'MachineHealthCheckSpecChecksUnhealthyMachineConditionsPatchArgsDict',
     'MachineHealthCheckSpecChecksUnhealthyMachineConditionsArgs',
@@ -1059,7 +1107,7 @@ class ClusterClassSpecControlPlaneDeletionPatchArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     NOTE: This value can be overridden while defining a Cluster.Topology.
     """
@@ -1087,7 +1135,7 @@ class ClusterClassSpecControlPlaneDeletionPatchArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
                NOTE: This value can be overridden while defining a Cluster.Topology.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
@@ -1110,7 +1158,7 @@ class ClusterClassSpecControlPlaneDeletionPatchArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         NOTE: This value can be overridden while defining a Cluster.Topology.
         """
@@ -1157,7 +1205,7 @@ class ClusterClassSpecControlPlaneDeletionArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     NOTE: This value can be overridden while defining a Cluster.Topology.
     """
@@ -1185,7 +1233,7 @@ class ClusterClassSpecControlPlaneDeletionArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
                NOTE: This value can be overridden while defining a Cluster.Topology.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
@@ -1208,7 +1256,7 @@ class ClusterClassSpecControlPlaneDeletionArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         NOTE: This value can be overridden while defining a Cluster.Topology.
         """
@@ -1274,6 +1322,12 @@ class ClusterClassSpecControlPlaneHealthCheckChecksPatchArgsDict(TypedDict):
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -1291,6 +1345,7 @@ class ClusterClassSpecControlPlaneHealthCheckChecksPatchArgsDict(TypedDict):
 class ClusterClassSpecControlPlaneHealthCheckChecksPatchArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyNodeConditionsPatchArgs']]]] = None):
         """
@@ -1315,6 +1370,9 @@ class ClusterClassSpecControlPlaneHealthCheckChecksPatchArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -1324,6 +1382,8 @@ class ClusterClassSpecControlPlaneHealthCheckChecksPatchArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -1353,6 +1413,20 @@ class ClusterClassSpecControlPlaneHealthCheckChecksPatchArgs:
         pulumi.set(self, "node_startup_timeout_seconds", value)
 
     @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
+
+    @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
     def unhealthy_machine_conditions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]]:
         """
@@ -1379,6 +1453,244 @@ class ClusterClassSpecControlPlaneHealthCheckChecksPatchArgs:
     @unhealthy_node_conditions.setter
     def unhealthy_node_conditions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyNodeConditionsPatchArgs']]]]):
         pulumi.set(self, "unhealthy_node_conditions", value)
+
+
+class ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
+
+
+class ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
 
 
 class ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgsDict(TypedDict):
@@ -1755,6 +2067,12 @@ class ClusterClassSpecControlPlaneHealthCheckChecksArgsDict(TypedDict):
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -1772,6 +2090,7 @@ class ClusterClassSpecControlPlaneHealthCheckChecksArgsDict(TypedDict):
 class ClusterClassSpecControlPlaneHealthCheckChecksArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyNodeConditionsArgs']]]] = None):
         """
@@ -1796,6 +2115,9 @@ class ClusterClassSpecControlPlaneHealthCheckChecksArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyMachineConditionsArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -1805,6 +2127,8 @@ class ClusterClassSpecControlPlaneHealthCheckChecksArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -1832,6 +2156,20 @@ class ClusterClassSpecControlPlaneHealthCheckChecksArgs:
     @node_startup_timeout_seconds.setter
     def node_startup_timeout_seconds(self, value: pulumi.Input[Optional[_builtins.int]]):
         pulumi.set(self, "node_startup_timeout_seconds", value)
+
+    @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
 
     @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
@@ -2408,11 +2746,13 @@ class ClusterClassSpecControlPlaneMachineInfrastructurePatchArgsDict(TypedDict):
     This field is supported if and only if the control plane provider template
     referenced above is Machine based and supports setting replicas.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplatePatchArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefPatchArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecControlPlaneMachineInfrastructurePatchArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplatePatchArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefPatchArgs']] = None):
         """
         machineInfrastructure defines the metadata and infrastructure information
@@ -2421,8 +2761,19 @@ class ClusterClassSpecControlPlaneMachineInfrastructurePatchArgs:
         This field is supported if and only if the control plane provider template
         referenced above is Machine based and supports setting replicas.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplatePatchArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplatePatchArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -2434,9 +2785,69 @@ class ClusterClassSpecControlPlaneMachineInfrastructurePatchArgs:
         pulumi.set(self, "template_ref", value)
 
 
+class ClusterClassSpecControlPlaneMachineInfrastructureTemplatePatchArgsDict(TypedDict):
+    """
+    template contains a provider-specific template for a MachineInfrastructure of a ControlPlane.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecControlPlaneMachineInfrastructureTemplatePatchArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific template for a MachineInfrastructure of a ControlPlane.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefPatchArgsDict(TypedDict):
     """
-    templateRef is a required reference to the template for a MachineInfrastructure of a ControlPlane.
+    templateRef contains the reference to the template for a MachineInfrastructure of a ControlPlane.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -2461,7 +2872,7 @@ class ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefPatchArgs:
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the template for a MachineInfrastructure of a ControlPlane.
+        templateRef contains the reference to the template for a MachineInfrastructure of a ControlPlane.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -2519,7 +2930,7 @@ class ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefPatchArgs:
 
 class ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefArgsDict(TypedDict):
     """
-    templateRef is a required reference to the template for a MachineInfrastructure of a ControlPlane.
+    templateRef contains the reference to the template for a MachineInfrastructure of a ControlPlane.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -2544,7 +2955,7 @@ class ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefArgs:
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the template for a MachineInfrastructure of a ControlPlane.
+        templateRef contains the reference to the template for a MachineInfrastructure of a ControlPlane.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -2600,6 +3011,66 @@ class ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefArgs:
         pulumi.set(self, "name", value)
 
 
+class ClusterClassSpecControlPlaneMachineInfrastructureTemplateArgsDict(TypedDict):
+    """
+    template contains a provider-specific template for a MachineInfrastructure of a ControlPlane.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecControlPlaneMachineInfrastructureTemplateArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific template for a MachineInfrastructure of a ControlPlane.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecControlPlaneMachineInfrastructureArgsDict(TypedDict):
     """
     machineInfrastructure defines the metadata and infrastructure information
@@ -2608,11 +3079,13 @@ class ClusterClassSpecControlPlaneMachineInfrastructureArgsDict(TypedDict):
     This field is supported if and only if the control plane provider template
     referenced above is Machine based and supports setting replicas.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplateArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecControlPlaneMachineInfrastructureArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplateArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplateRefArgs']] = None):
         """
         machineInfrastructure defines the metadata and infrastructure information
@@ -2621,8 +3094,19 @@ class ClusterClassSpecControlPlaneMachineInfrastructureArgs:
         This field is supported if and only if the control plane provider template
         referenced above is Machine based and supports setting replicas.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplateArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecControlPlaneMachineInfrastructureTemplateArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -2940,6 +3424,7 @@ class ClusterClassSpecControlPlanePatchArgsDict(TypedDict):
 
     NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplatePatchArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplateRefPatchArgs']]]
 
 @pulumi.input_type
@@ -2952,6 +3437,7 @@ class ClusterClassSpecControlPlanePatchArgs:
                  naming: pulumi.Input[Optional['ClusterClassSpecControlPlaneNamingPatchArgs']] = None,
                  readiness_gates: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneReadinessGatesPatchArgs']]]] = None,
                  taints: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneTaintsPatchArgs']]]] = None,
+                 template: pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplatePatchArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplateRefPatchArgs']] = None):
         """
         controlPlane is a reference to a local struct that holds the details
@@ -2990,6 +3476,8 @@ class ClusterClassSpecControlPlanePatchArgs:
             pulumi.set(__self__, "readiness_gates", readiness_gates)
         if taints is not None:
             pulumi.set(__self__, "taints", taints)
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
 
@@ -3077,6 +3565,15 @@ class ClusterClassSpecControlPlanePatchArgs:
     @taints.setter
     def taints(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneTaintsPatchArgs']]]]):
         pulumi.set(self, "taints", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplatePatchArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplatePatchArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -3462,6 +3959,66 @@ class ClusterClassSpecControlPlaneTaintsArgs:
         pulumi.set(self, "value", value)
 
 
+class ClusterClassSpecControlPlaneTemplatePatchArgsDict(TypedDict):
+    """
+    template contains a provider-specific control plane template.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecControlPlaneTemplatePatchArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific control plane template.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecControlPlaneTemplateRefPatchArgsDict(TypedDict):
     """
     templateRef contains the reference to a provider-specific control plane template.
@@ -3628,6 +4185,66 @@ class ClusterClassSpecControlPlaneTemplateRefArgs:
         pulumi.set(self, "name", value)
 
 
+class ClusterClassSpecControlPlaneTemplateArgsDict(TypedDict):
+    """
+    template contains a provider-specific control plane template.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecControlPlaneTemplateArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific control plane template.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecControlPlaneArgsDict(TypedDict):
     """
     controlPlane is a reference to a local struct that holds the details
@@ -3662,6 +4279,7 @@ class ClusterClassSpecControlPlaneArgsDict(TypedDict):
 
     NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplateArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplateRefArgs']]]
 
 @pulumi.input_type
@@ -3674,6 +4292,7 @@ class ClusterClassSpecControlPlaneArgs:
                  naming: pulumi.Input[Optional['ClusterClassSpecControlPlaneNamingArgs']] = None,
                  readiness_gates: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneReadinessGatesArgs']]]] = None,
                  taints: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneTaintsArgs']]]] = None,
+                 template: pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplateArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplateRefArgs']] = None):
         """
         controlPlane is a reference to a local struct that holds the details
@@ -3712,6 +4331,8 @@ class ClusterClassSpecControlPlaneArgs:
             pulumi.set(__self__, "readiness_gates", readiness_gates)
         if taints is not None:
             pulumi.set(__self__, "taints", taints)
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
 
@@ -3799,6 +4420,15 @@ class ClusterClassSpecControlPlaneArgs:
     @taints.setter
     def taints(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecControlPlaneTaintsArgs']]]]):
         pulumi.set(self, "taints", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplateArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecControlPlaneTemplateArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -3920,12 +4550,14 @@ class ClusterClassSpecInfrastructurePatchArgsDict(TypedDict):
     for provisioning the infrastructure cluster for the Cluster.
     """
     naming: NotRequired[pulumi.Input[Optional['ClusterClassSpecInfrastructureNamingPatchArgs']]]
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplatePatchArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateRefPatchArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecInfrastructurePatchArgs:
     def __init__(__self__, *,
                  naming: pulumi.Input[Optional['ClusterClassSpecInfrastructureNamingPatchArgs']] = None,
+                 template: pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplatePatchArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateRefPatchArgs']] = None):
         """
         infrastructure is a reference to a local struct that holds the details
@@ -3933,6 +4565,8 @@ class ClusterClassSpecInfrastructurePatchArgs:
         """
         if naming is not None:
             pulumi.set(__self__, "naming", naming)
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
 
@@ -3946,6 +4580,15 @@ class ClusterClassSpecInfrastructurePatchArgs:
         pulumi.set(self, "naming", value)
 
     @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplatePatchArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplatePatchArgs']]):
+        pulumi.set(self, "template", value)
+
+    @_builtins.property
     @pulumi.getter(name="templateRef")
     def template_ref(self) -> pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateRefPatchArgs']]:
         return pulumi.get(self, "template_ref")
@@ -3953,6 +4596,66 @@ class ClusterClassSpecInfrastructurePatchArgs:
     @template_ref.setter
     def template_ref(self, value: pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateRefPatchArgs']]):
         pulumi.set(self, "template_ref", value)
+
+
+class ClusterClassSpecInfrastructureTemplatePatchArgsDict(TypedDict):
+    """
+    template contains a provider-specific infrastructure cluster template.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecInfrastructureTemplatePatchArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific infrastructure cluster template.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
 
 
 class ClusterClassSpecInfrastructureTemplateRefPatchArgsDict(TypedDict):
@@ -4121,18 +4824,80 @@ class ClusterClassSpecInfrastructureTemplateRefArgs:
         pulumi.set(self, "name", value)
 
 
+class ClusterClassSpecInfrastructureTemplateArgsDict(TypedDict):
+    """
+    template contains a provider-specific infrastructure cluster template.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecInfrastructureTemplateArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific infrastructure cluster template.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecInfrastructureArgsDict(TypedDict):
     """
     infrastructure is a reference to a local struct that holds the details
     for provisioning the infrastructure cluster for the Cluster.
     """
     naming: NotRequired[pulumi.Input[Optional['ClusterClassSpecInfrastructureNamingArgs']]]
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateRefArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecInfrastructureArgs:
     def __init__(__self__, *,
                  naming: pulumi.Input[Optional['ClusterClassSpecInfrastructureNamingArgs']] = None,
+                 template: pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateRefArgs']] = None):
         """
         infrastructure is a reference to a local struct that holds the details
@@ -4140,6 +4905,8 @@ class ClusterClassSpecInfrastructureArgs:
         """
         if naming is not None:
             pulumi.set(__self__, "naming", naming)
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
 
@@ -4151,6 +4918,15 @@ class ClusterClassSpecInfrastructureArgs:
     @naming.setter
     def naming(self, value: pulumi.Input[Optional['ClusterClassSpecInfrastructureNamingArgs']]):
         pulumi.set(self, "naming", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecInfrastructureTemplateArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -8550,18 +9326,31 @@ class ClusterClassSpecWorkersMachineDeploymentsBootstrapPatchArgsDict(TypedDict)
     bootstrap contains the bootstrap template reference to be used
     for the creation of worker Machines.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplatePatchArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefPatchArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecWorkersMachineDeploymentsBootstrapPatchArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplatePatchArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefPatchArgs']] = None):
         """
         bootstrap contains the bootstrap template reference to be used
         for the creation of worker Machines.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplatePatchArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplatePatchArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -8573,9 +9362,69 @@ class ClusterClassSpecWorkersMachineDeploymentsBootstrapPatchArgs:
         pulumi.set(self, "template_ref", value)
 
 
+class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplatePatchArgsDict(TypedDict):
+    """
+    template contains a provider-specific BootstrapTemplate for a MachineDeployment.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplatePatchArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific BootstrapTemplate for a MachineDeployment.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefPatchArgsDict(TypedDict):
     """
-    templateRef is a required reference to the BootstrapTemplate for a MachineDeployment.
+    templateRef contains the reference to the BootstrapTemplate for a MachineDeployment.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -8600,7 +9449,7 @@ class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefPatchArgs:
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the BootstrapTemplate for a MachineDeployment.
+        templateRef contains the reference to the BootstrapTemplate for a MachineDeployment.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -8658,7 +9507,7 @@ class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefPatchArgs:
 
 class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefArgsDict(TypedDict):
     """
-    templateRef is a required reference to the BootstrapTemplate for a MachineDeployment.
+    templateRef contains the reference to the BootstrapTemplate for a MachineDeployment.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -8683,7 +9532,7 @@ class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefArgs:
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the BootstrapTemplate for a MachineDeployment.
+        templateRef contains the reference to the BootstrapTemplate for a MachineDeployment.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -8739,23 +9588,96 @@ class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefArgs:
         pulumi.set(self, "name", value)
 
 
+class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateArgsDict(TypedDict):
+    """
+    template contains a provider-specific BootstrapTemplate for a MachineDeployment.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific BootstrapTemplate for a MachineDeployment.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecWorkersMachineDeploymentsBootstrapArgsDict(TypedDict):
     """
     bootstrap contains the bootstrap template reference to be used
     for the creation of worker Machines.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecWorkersMachineDeploymentsBootstrapArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateRefArgs']] = None):
         """
         bootstrap contains the bootstrap template reference to be used
         for the creation of worker Machines.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsBootstrapTemplateArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -8774,7 +9696,7 @@ class ClusterClassSpecWorkersMachineDeploymentsDeletionPatchArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     NOTE: This value can be overridden while defining a Cluster.Topology using this MachineDeploymentClass.
     """
@@ -8808,7 +9730,7 @@ class ClusterClassSpecWorkersMachineDeploymentsDeletionPatchArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
                NOTE: This value can be overridden while defining a Cluster.Topology using this MachineDeploymentClass.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
@@ -8835,7 +9757,7 @@ class ClusterClassSpecWorkersMachineDeploymentsDeletionPatchArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         NOTE: This value can be overridden while defining a Cluster.Topology using this MachineDeploymentClass.
         """
@@ -8895,7 +9817,7 @@ class ClusterClassSpecWorkersMachineDeploymentsDeletionArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     NOTE: This value can be overridden while defining a Cluster.Topology using this MachineDeploymentClass.
     """
@@ -8929,7 +9851,7 @@ class ClusterClassSpecWorkersMachineDeploymentsDeletionArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
                NOTE: This value can be overridden while defining a Cluster.Topology using this MachineDeploymentClass.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
@@ -8956,7 +9878,7 @@ class ClusterClassSpecWorkersMachineDeploymentsDeletionArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         NOTE: This value can be overridden while defining a Cluster.Topology using this MachineDeploymentClass.
         """
@@ -9035,6 +9957,12 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksPatchArgsDict(Ty
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -9052,6 +9980,7 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksPatchArgsDict(Ty
 class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyNodeConditionsPatchArgs']]]] = None):
         """
@@ -9076,6 +10005,9 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -9085,6 +10017,8 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -9114,6 +10048,20 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
         pulumi.set(self, "node_startup_timeout_seconds", value)
 
     @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
+
+    @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
     def unhealthy_machine_conditions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]]:
         """
@@ -9140,6 +10088,244 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
     @unhealthy_node_conditions.setter
     def unhealthy_node_conditions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyNodeConditionsPatchArgs']]]]):
         pulumi.set(self, "unhealthy_node_conditions", value)
+
+
+class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
+
+
+class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
 
 
 class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgsDict(TypedDict):
@@ -9516,6 +10702,12 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksArgsDict(TypedDi
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -9533,6 +10725,7 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksArgsDict(TypedDi
 class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyNodeConditionsArgs']]]] = None):
         """
@@ -9557,6 +10750,9 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -9566,6 +10762,8 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -9593,6 +10791,20 @@ class ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksArgs:
     @node_startup_timeout_seconds.setter
     def node_startup_timeout_seconds(self, value: pulumi.Input[Optional[_builtins.int]]):
         pulumi.set(self, "node_startup_timeout_seconds", value)
+
+    @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterClassSpecWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
 
     @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
@@ -10278,18 +11490,31 @@ class ClusterClassSpecWorkersMachineDeploymentsInfrastructurePatchArgsDict(Typed
     infrastructure contains the infrastructure template reference to be used
     for the creation of worker Machines.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplatePatchArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefPatchArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecWorkersMachineDeploymentsInfrastructurePatchArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplatePatchArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefPatchArgs']] = None):
         """
         infrastructure contains the infrastructure template reference to be used
         for the creation of worker Machines.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplatePatchArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplatePatchArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -10301,9 +11526,69 @@ class ClusterClassSpecWorkersMachineDeploymentsInfrastructurePatchArgs:
         pulumi.set(self, "template_ref", value)
 
 
+class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplatePatchArgsDict(TypedDict):
+    """
+    template contains a provider-specific InfrastructureTemplate for a MachineDeployment.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplatePatchArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific InfrastructureTemplate for a MachineDeployment.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefPatchArgsDict(TypedDict):
     """
-    templateRef is a required reference to the InfrastructureTemplate for a MachineDeployment.
+    templateRef contains the reference to the InfrastructureTemplate for a MachineDeployment.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -10328,7 +11613,7 @@ class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefPatchArg
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the InfrastructureTemplate for a MachineDeployment.
+        templateRef contains the reference to the InfrastructureTemplate for a MachineDeployment.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -10386,7 +11671,7 @@ class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefPatchArg
 
 class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefArgsDict(TypedDict):
     """
-    templateRef is a required reference to the InfrastructureTemplate for a MachineDeployment.
+    templateRef contains the reference to the InfrastructureTemplate for a MachineDeployment.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -10411,7 +11696,7 @@ class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefArgs:
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the InfrastructureTemplate for a MachineDeployment.
+        templateRef contains the reference to the InfrastructureTemplate for a MachineDeployment.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -10467,23 +11752,96 @@ class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefArgs:
         pulumi.set(self, "name", value)
 
 
+class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateArgsDict(TypedDict):
+    """
+    template contains a provider-specific InfrastructureTemplate for a MachineDeployment.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific InfrastructureTemplate for a MachineDeployment.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecWorkersMachineDeploymentsInfrastructureArgsDict(TypedDict):
     """
     infrastructure contains the infrastructure template reference to be used
     for the creation of worker Machines.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecWorkersMachineDeploymentsInfrastructureArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateRefArgs']] = None):
         """
         infrastructure contains the infrastructure template reference to be used
         for the creation of worker Machines.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecWorkersMachineDeploymentsInfrastructureTemplateArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -12084,18 +13442,31 @@ class ClusterClassSpecWorkersMachinePoolsBootstrapPatchArgsDict(TypedDict):
     bootstrap contains the bootstrap template reference to be used
     for the creation of the Machines in the MachinePool.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplatePatchArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefPatchArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecWorkersMachinePoolsBootstrapPatchArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplatePatchArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefPatchArgs']] = None):
         """
         bootstrap contains the bootstrap template reference to be used
         for the creation of the Machines in the MachinePool.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplatePatchArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplatePatchArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -12107,9 +13478,69 @@ class ClusterClassSpecWorkersMachinePoolsBootstrapPatchArgs:
         pulumi.set(self, "template_ref", value)
 
 
+class ClusterClassSpecWorkersMachinePoolsBootstrapTemplatePatchArgsDict(TypedDict):
+    """
+    template contains a provider-specific BootstrapTemplate for a MachinePool.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachinePoolsBootstrapTemplatePatchArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific BootstrapTemplate for a MachinePool.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefPatchArgsDict(TypedDict):
     """
-    templateRef is a required reference to the BootstrapTemplate for a MachinePool.
+    templateRef contains the reference to the BootstrapTemplate for a MachinePool.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -12134,7 +13565,7 @@ class ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefPatchArgs:
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the BootstrapTemplate for a MachinePool.
+        templateRef contains the reference to the BootstrapTemplate for a MachinePool.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -12192,7 +13623,7 @@ class ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefPatchArgs:
 
 class ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefArgsDict(TypedDict):
     """
-    templateRef is a required reference to the BootstrapTemplate for a MachinePool.
+    templateRef contains the reference to the BootstrapTemplate for a MachinePool.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -12217,7 +13648,7 @@ class ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefArgs:
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the BootstrapTemplate for a MachinePool.
+        templateRef contains the reference to the BootstrapTemplate for a MachinePool.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -12273,23 +13704,96 @@ class ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefArgs:
         pulumi.set(self, "name", value)
 
 
+class ClusterClassSpecWorkersMachinePoolsBootstrapTemplateArgsDict(TypedDict):
+    """
+    template contains a provider-specific BootstrapTemplate for a MachinePool.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachinePoolsBootstrapTemplateArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific BootstrapTemplate for a MachinePool.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecWorkersMachinePoolsBootstrapArgsDict(TypedDict):
     """
     bootstrap contains the bootstrap template reference to be used
     for the creation of the Machines in the MachinePool.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplateArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecWorkersMachinePoolsBootstrapArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplateArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplateRefArgs']] = None):
         """
         bootstrap contains the bootstrap template reference to be used
         for the creation of the Machines in the MachinePool.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplateArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsBootstrapTemplateArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -12502,18 +14006,31 @@ class ClusterClassSpecWorkersMachinePoolsInfrastructurePatchArgsDict(TypedDict):
     infrastructure contains the infrastructure template reference to be used
     for the creation of the MachinePool.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplatePatchArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefPatchArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecWorkersMachinePoolsInfrastructurePatchArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplatePatchArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefPatchArgs']] = None):
         """
         infrastructure contains the infrastructure template reference to be used
         for the creation of the MachinePool.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplatePatchArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplatePatchArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -12525,9 +14042,69 @@ class ClusterClassSpecWorkersMachinePoolsInfrastructurePatchArgs:
         pulumi.set(self, "template_ref", value)
 
 
+class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplatePatchArgsDict(TypedDict):
+    """
+    template contains a provider-specific InfrastructureTemplate for a MachinePool.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplatePatchArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific InfrastructureTemplate for a MachinePool.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefPatchArgsDict(TypedDict):
     """
-    templateRef is a required reference to the InfrastructureTemplate for a MachinePool.
+    templateRef contains the reference to the InfrastructureTemplate for a MachinePool.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -12552,7 +14129,7 @@ class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefPatchArgs:
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the InfrastructureTemplate for a MachinePool.
+        templateRef contains the reference to the InfrastructureTemplate for a MachinePool.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -12610,7 +14187,7 @@ class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefPatchArgs:
 
 class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefArgsDict(TypedDict):
     """
-    templateRef is a required reference to the InfrastructureTemplate for a MachinePool.
+    templateRef contains the reference to the InfrastructureTemplate for a MachinePool.
     """
     api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -12635,7 +14212,7 @@ class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefArgs:
                  kind: pulumi.Input[Optional[_builtins.str]] = None,
                  name: pulumi.Input[Optional[_builtins.str]] = None):
         """
-        templateRef is a required reference to the InfrastructureTemplate for a MachinePool.
+        templateRef contains the reference to the InfrastructureTemplate for a MachinePool.
 
         :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
                apiVersion must be fully qualified domain name followed by / and a version.
@@ -12691,23 +14268,96 @@ class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefArgs:
         pulumi.set(self, "name", value)
 
 
+class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateArgsDict(TypedDict):
+    """
+    template contains a provider-specific InfrastructureTemplate for a MachinePool.
+    """
+    api_version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    apiVersion of the template.
+    apiVersion must be fully qualified domain name followed by / and a version.
+    """
+    kind: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    kind of the template.
+    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+    """
+
+@pulumi.input_type
+class ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateArgs:
+    def __init__(__self__, *,
+                 api_version: pulumi.Input[Optional[_builtins.str]] = None,
+                 kind: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        template contains a provider-specific InfrastructureTemplate for a MachinePool.
+
+        :param pulumi.Input[_builtins.str] api_version: apiVersion of the template.
+               apiVersion must be fully qualified domain name followed by / and a version.
+        :param pulumi.Input[_builtins.str] kind: kind of the template.
+               kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        if api_version is not None:
+            pulumi.set(__self__, "api_version", api_version)
+        if kind is not None:
+            pulumi.set(__self__, "kind", kind)
+
+    @_builtins.property
+    @pulumi.getter(name="apiVersion")
+    def api_version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        apiVersion of the template.
+        apiVersion must be fully qualified domain name followed by / and a version.
+        """
+        return pulumi.get(self, "api_version")
+
+    @api_version.setter
+    def api_version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "api_version", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def kind(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        kind of the template.
+        kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+        """
+        return pulumi.get(self, "kind")
+
+    @kind.setter
+    def kind(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "kind", value)
+
+
 class ClusterClassSpecWorkersMachinePoolsInfrastructureArgsDict(TypedDict):
     """
     infrastructure contains the infrastructure template reference to be used
     for the creation of the MachinePool.
     """
+    template: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateArgs']]]
     template_ref: NotRequired[pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefArgs']]]
 
 @pulumi.input_type
 class ClusterClassSpecWorkersMachinePoolsInfrastructureArgs:
     def __init__(__self__, *,
+                 template: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateArgs']] = None,
                  template_ref: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateRefArgs']] = None):
         """
         infrastructure contains the infrastructure template reference to be used
         for the creation of the MachinePool.
         """
+        if template is not None:
+            pulumi.set(__self__, "template", template)
         if template_ref is not None:
             pulumi.set(__self__, "template_ref", template_ref)
+
+    @_builtins.property
+    @pulumi.getter
+    def template(self) -> pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateArgs']]:
+        return pulumi.get(self, "template")
+
+    @template.setter
+    def template(self, value: pulumi.Input[Optional['ClusterClassSpecWorkersMachinePoolsInfrastructureTemplateArgs']]):
+        pulumi.set(self, "template", value)
 
     @_builtins.property
     @pulumi.getter(name="templateRef")
@@ -17135,7 +18785,7 @@ class ClusterSpecTopologyControlPlaneDeletionPatchArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -17160,7 +18810,7 @@ class ClusterSpecTopologyControlPlaneDeletionPatchArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -17180,7 +18830,7 @@ class ClusterSpecTopologyControlPlaneDeletionPatchArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -17224,7 +18874,7 @@ class ClusterSpecTopologyControlPlaneDeletionArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -17249,7 +18899,7 @@ class ClusterSpecTopologyControlPlaneDeletionArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -17269,7 +18919,7 @@ class ClusterSpecTopologyControlPlaneDeletionArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -17336,6 +18986,12 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksPatchArgsDict(TypedDict):
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -17353,6 +19009,7 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksPatchArgsDict(TypedDict):
 class ClusterSpecTopologyControlPlaneHealthCheckChecksPatchArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyNodeConditionsPatchArgs']]]] = None):
         """
@@ -17381,6 +19038,9 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksPatchArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -17390,6 +19050,8 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksPatchArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -17419,6 +19081,20 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksPatchArgs:
         pulumi.set(self, "node_startup_timeout_seconds", value)
 
     @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
+
+    @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
     def unhealthy_machine_conditions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]]:
         """
@@ -17445,6 +19121,244 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksPatchArgs:
     @unhealthy_node_conditions.setter
     def unhealthy_node_conditions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyNodeConditionsPatchArgs']]]]):
         pulumi.set(self, "unhealthy_node_conditions", value)
+
+
+class ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsPatchArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
+
+
+class ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
 
 
 class ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsPatchArgsDict(TypedDict):
@@ -17825,6 +19739,12 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksArgsDict(TypedDict):
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -17842,6 +19762,7 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksArgsDict(TypedDict):
 class ClusterSpecTopologyControlPlaneHealthCheckChecksArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyNodeConditionsArgs']]]] = None):
         """
@@ -17870,6 +19791,9 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyMachineConditionsArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -17879,6 +19803,8 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -17906,6 +19832,20 @@ class ClusterSpecTopologyControlPlaneHealthCheckChecksArgs:
     @node_startup_timeout_seconds.setter
     def node_startup_timeout_seconds(self, value: pulumi.Input[Optional[_builtins.int]]):
         pulumi.set(self, "node_startup_timeout_seconds", value)
+
+    @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyControlPlaneHealthCheckChecksUnhealthyExpressionsArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
 
     @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
@@ -20064,7 +22004,7 @@ class ClusterSpecTopologyWorkersMachineDeploymentsDeletionPatchArgsDict(TypedDic
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -20095,7 +22035,7 @@ class ClusterSpecTopologyWorkersMachineDeploymentsDeletionPatchArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -20119,7 +22059,7 @@ class ClusterSpecTopologyWorkersMachineDeploymentsDeletionPatchArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -20176,7 +22116,7 @@ class ClusterSpecTopologyWorkersMachineDeploymentsDeletionArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -20207,7 +22147,7 @@ class ClusterSpecTopologyWorkersMachineDeploymentsDeletionArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -20231,7 +22171,7 @@ class ClusterSpecTopologyWorkersMachineDeploymentsDeletionArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -20311,6 +22251,12 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksPatchArgsDict
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -20328,6 +22274,7 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksPatchArgsDict
 class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyNodeConditionsPatchArgs']]]] = None):
         """
@@ -20356,6 +22303,9 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -20365,6 +22315,8 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -20394,6 +22346,20 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
         pulumi.set(self, "node_startup_timeout_seconds", value)
 
     @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
+
+    @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
     def unhealthy_machine_conditions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgs']]]]:
         """
@@ -20420,6 +22386,244 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksPatchArgs:
     @unhealthy_node_conditions.setter
     def unhealthy_node_conditions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyNodeConditionsPatchArgs']]]]):
         pulumi.set(self, "unhealthy_node_conditions", value)
+
+
+class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsPatchArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
+
+
+class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
 
 
 class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsPatchArgsDict(TypedDict):
@@ -20800,6 +23004,12 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksArgsDict(Type
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -20817,6 +23027,7 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksArgsDict(Type
 class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyNodeConditionsArgs']]]] = None):
         """
@@ -20845,6 +23056,9 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyMachineConditionsArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -20854,6 +23068,8 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -20881,6 +23097,20 @@ class ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksArgs:
     @node_startup_timeout_seconds.setter
     def node_startup_timeout_seconds(self, value: pulumi.Input[Optional[_builtins.int]]):
         pulumi.set(self, "node_startup_timeout_seconds", value)
+
+    @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsHealthCheckChecksUnhealthyExpressionsArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
 
     @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
@@ -21882,6 +24112,21 @@ class ClusterSpecTopologyWorkersMachineDeploymentsPatchArgsDict(TypedDict):
     NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
     """
     variables: NotRequired[pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsVariablesPatchArgs']]]
+    version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    version is the optional Kubernetes version for this MachineDeployment.
+    When set, it overrides Cluster.spec.topology.version for this MachineDeployment only,
+    enabling manual version management and upgrade scheduling.
+
+    It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+    Skew between this version and the control plane version is enforced according to the
+    Kubernetes version skew policy.
+
+    If unset, the MachineDeployment uses Cluster.spec.topology.version and is upgraded together with
+    the Cluster whenever Cluster.spec.topology.version changes.
+    Once set, the MachineDeployment is upgraded only by changing this field, and the field can be
+    unset only if this version is equal to Cluster.spec.topology.version.
+    """
 
 @pulumi.input_type
 class ClusterSpecTopologyWorkersMachineDeploymentsPatchArgs:
@@ -21897,7 +24142,8 @@ class ClusterSpecTopologyWorkersMachineDeploymentsPatchArgs:
                  replicas: pulumi.Input[Optional[_builtins.int]] = None,
                  rollout: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsRolloutPatchArgs']] = None,
                  taints: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsTaintsPatchArgs']]]] = None,
-                 variables: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsVariablesPatchArgs']] = None):
+                 variables: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsVariablesPatchArgs']] = None,
+                 version: pulumi.Input[Optional[_builtins.str]] = None):
         """
         MachineDeploymentTopology specifies the different parameters for a set of worker nodes in the topology.
         This set of nodes is managed by a MachineDeployment object whose lifecycle is managed by the Cluster controller.
@@ -21934,6 +24180,18 @@ class ClusterSpecTopologyWorkersMachineDeploymentsPatchArgs:
                A pod would have to tolerate all existing taints to run on the corresponding node.
                
                NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
+        :param pulumi.Input[_builtins.str] version: version is the optional Kubernetes version for this MachineDeployment.
+               When set, it overrides Cluster.spec.topology.version for this MachineDeployment only,
+               enabling manual version management and upgrade scheduling.
+               
+               It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+               Skew between this version and the control plane version is enforced according to the
+               Kubernetes version skew policy.
+               
+               If unset, the MachineDeployment uses Cluster.spec.topology.version and is upgraded together with
+               the Cluster whenever Cluster.spec.topology.version changes.
+               Once set, the MachineDeployment is upgraded only by changing this field, and the field can be
+               unset only if this version is equal to Cluster.spec.topology.version.
         """
         if class_ is not None:
             pulumi.set(__self__, "class_", class_)
@@ -21959,6 +24217,8 @@ class ClusterSpecTopologyWorkersMachineDeploymentsPatchArgs:
             pulumi.set(__self__, "taints", taints)
         if variables is not None:
             pulumi.set(__self__, "variables", variables)
+        if version is not None:
+            pulumi.set(__self__, "version", version)
 
     @_builtins.property
     @pulumi.getter(name="class")
@@ -22113,6 +24373,29 @@ class ClusterSpecTopologyWorkersMachineDeploymentsPatchArgs:
     @variables.setter
     def variables(self, value: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsVariablesPatchArgs']]):
         pulumi.set(self, "variables", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        version is the optional Kubernetes version for this MachineDeployment.
+        When set, it overrides Cluster.spec.topology.version for this MachineDeployment only,
+        enabling manual version management and upgrade scheduling.
+
+        It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+        Skew between this version and the control plane version is enforced according to the
+        Kubernetes version skew policy.
+
+        If unset, the MachineDeployment uses Cluster.spec.topology.version and is upgraded together with
+        the Cluster whenever Cluster.spec.topology.version changes.
+        Once set, the MachineDeployment is upgraded only by changing this field, and the field can be
+        unset only if this version is equal to Cluster.spec.topology.version.
+        """
+        return pulumi.get(self, "version")
+
+    @version.setter
+    def version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "version", value)
 
 
 class ClusterSpecTopologyWorkersMachineDeploymentsReadinessGatesPatchArgsDict(TypedDict):
@@ -23246,6 +25529,21 @@ class ClusterSpecTopologyWorkersMachineDeploymentsArgsDict(TypedDict):
     NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
     """
     variables: NotRequired[pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsVariablesArgs']]]
+    version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    version is the optional Kubernetes version for this MachineDeployment.
+    When set, it overrides Cluster.spec.topology.version for this MachineDeployment only,
+    enabling manual version management and upgrade scheduling.
+
+    It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+    Skew between this version and the control plane version is enforced according to the
+    Kubernetes version skew policy.
+
+    If unset, the MachineDeployment uses Cluster.spec.topology.version and is upgraded together with
+    the Cluster whenever Cluster.spec.topology.version changes.
+    Once set, the MachineDeployment is upgraded only by changing this field, and the field can be
+    unset only if this version is equal to Cluster.spec.topology.version.
+    """
 
 @pulumi.input_type
 class ClusterSpecTopologyWorkersMachineDeploymentsArgs:
@@ -23261,7 +25559,8 @@ class ClusterSpecTopologyWorkersMachineDeploymentsArgs:
                  replicas: pulumi.Input[Optional[_builtins.int]] = None,
                  rollout: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsRolloutArgs']] = None,
                  taints: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachineDeploymentsTaintsArgs']]]] = None,
-                 variables: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsVariablesArgs']] = None):
+                 variables: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsVariablesArgs']] = None,
+                 version: pulumi.Input[Optional[_builtins.str]] = None):
         """
         MachineDeploymentTopology specifies the different parameters for a set of worker nodes in the topology.
         This set of nodes is managed by a MachineDeployment object whose lifecycle is managed by the Cluster controller.
@@ -23298,6 +25597,18 @@ class ClusterSpecTopologyWorkersMachineDeploymentsArgs:
                A pod would have to tolerate all existing taints to run on the corresponding node.
                
                NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
+        :param pulumi.Input[_builtins.str] version: version is the optional Kubernetes version for this MachineDeployment.
+               When set, it overrides Cluster.spec.topology.version for this MachineDeployment only,
+               enabling manual version management and upgrade scheduling.
+               
+               It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+               Skew between this version and the control plane version is enforced according to the
+               Kubernetes version skew policy.
+               
+               If unset, the MachineDeployment uses Cluster.spec.topology.version and is upgraded together with
+               the Cluster whenever Cluster.spec.topology.version changes.
+               Once set, the MachineDeployment is upgraded only by changing this field, and the field can be
+               unset only if this version is equal to Cluster.spec.topology.version.
         """
         if class_ is not None:
             pulumi.set(__self__, "class_", class_)
@@ -23323,6 +25634,8 @@ class ClusterSpecTopologyWorkersMachineDeploymentsArgs:
             pulumi.set(__self__, "taints", taints)
         if variables is not None:
             pulumi.set(__self__, "variables", variables)
+        if version is not None:
+            pulumi.set(__self__, "version", version)
 
     @_builtins.property
     @pulumi.getter(name="class")
@@ -23477,6 +25790,29 @@ class ClusterSpecTopologyWorkersMachineDeploymentsArgs:
     @variables.setter
     def variables(self, value: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachineDeploymentsVariablesArgs']]):
         pulumi.set(self, "variables", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        version is the optional Kubernetes version for this MachineDeployment.
+        When set, it overrides Cluster.spec.topology.version for this MachineDeployment only,
+        enabling manual version management and upgrade scheduling.
+
+        It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+        Skew between this version and the control plane version is enforced according to the
+        Kubernetes version skew policy.
+
+        If unset, the MachineDeployment uses Cluster.spec.topology.version and is upgraded together with
+        the Cluster whenever Cluster.spec.topology.version changes.
+        Once set, the MachineDeployment is upgraded only by changing this field, and the field can be
+        unset only if this version is equal to Cluster.spec.topology.version.
+        """
+        return pulumi.get(self, "version")
+
+    @version.setter
+    def version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "version", value)
 
 
 class ClusterSpecTopologyWorkersMachinePoolsDeletionPatchArgsDict(TypedDict):
@@ -23857,6 +26193,21 @@ class ClusterSpecTopologyWorkersMachinePoolsPatchArgsDict(TypedDict):
     NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
     """
     variables: NotRequired[pulumi.Input[Optional['ClusterSpecTopologyWorkersMachinePoolsVariablesPatchArgs']]]
+    version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    version is the optional Kubernetes version for this MachinePool.
+    When set, it overrides Cluster.spec.topology.version for this MachinePool only,
+    enabling manual version management and upgrade scheduling.
+
+    It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+    Skew between this version and the control plane version is enforced according to the
+    Kubernetes version skew policy.
+
+    If unset, the MachinePool uses Cluster.spec.topology.version and is upgraded together with
+    the Cluster whenever Cluster.spec.topology.version changes.
+    Once set, the MachinePool is upgraded only by changing this field, and the field can be
+    unset only if this version is equal to Cluster.spec.topology.version.
+    """
 
 @pulumi.input_type
 class ClusterSpecTopologyWorkersMachinePoolsPatchArgs:
@@ -23869,7 +26220,8 @@ class ClusterSpecTopologyWorkersMachinePoolsPatchArgs:
                  name: pulumi.Input[Optional[_builtins.str]] = None,
                  replicas: pulumi.Input[Optional[_builtins.int]] = None,
                  taints: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachinePoolsTaintsPatchArgs']]]] = None,
-                 variables: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachinePoolsVariablesPatchArgs']] = None):
+                 variables: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachinePoolsVariablesPatchArgs']] = None,
+                 version: pulumi.Input[Optional[_builtins.str]] = None):
         """
         MachinePoolTopology specifies the different parameters for a pool of worker nodes in the topology.
         This pool of nodes is managed by a MachinePool object whose lifecycle is managed by the Cluster controller.
@@ -23900,6 +26252,18 @@ class ClusterSpecTopologyWorkersMachinePoolsPatchArgs:
                A pod would have to tolerate all existing taints to run on the corresponding node.
                
                NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
+        :param pulumi.Input[_builtins.str] version: version is the optional Kubernetes version for this MachinePool.
+               When set, it overrides Cluster.spec.topology.version for this MachinePool only,
+               enabling manual version management and upgrade scheduling.
+               
+               It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+               Skew between this version and the control plane version is enforced according to the
+               Kubernetes version skew policy.
+               
+               If unset, the MachinePool uses Cluster.spec.topology.version and is upgraded together with
+               the Cluster whenever Cluster.spec.topology.version changes.
+               Once set, the MachinePool is upgraded only by changing this field, and the field can be
+               unset only if this version is equal to Cluster.spec.topology.version.
         """
         if class_ is not None:
             pulumi.set(__self__, "class_", class_)
@@ -23919,6 +26283,8 @@ class ClusterSpecTopologyWorkersMachinePoolsPatchArgs:
             pulumi.set(__self__, "taints", taints)
         if variables is not None:
             pulumi.set(__self__, "variables", variables)
+        if version is not None:
+            pulumi.set(__self__, "version", version)
 
     @_builtins.property
     @pulumi.getter(name="class")
@@ -24038,6 +26404,29 @@ class ClusterSpecTopologyWorkersMachinePoolsPatchArgs:
     @variables.setter
     def variables(self, value: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachinePoolsVariablesPatchArgs']]):
         pulumi.set(self, "variables", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        version is the optional Kubernetes version for this MachinePool.
+        When set, it overrides Cluster.spec.topology.version for this MachinePool only,
+        enabling manual version management and upgrade scheduling.
+
+        It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+        Skew between this version and the control plane version is enforced according to the
+        Kubernetes version skew policy.
+
+        If unset, the MachinePool uses Cluster.spec.topology.version and is upgraded together with
+        the Cluster whenever Cluster.spec.topology.version changes.
+        Once set, the MachinePool is upgraded only by changing this field, and the field can be
+        unset only if this version is equal to Cluster.spec.topology.version.
+        """
+        return pulumi.get(self, "version")
+
+    @version.setter
+    def version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "version", value)
 
 
 class ClusterSpecTopologyWorkersMachinePoolsTaintsPatchArgsDict(TypedDict):
@@ -24538,6 +26927,21 @@ class ClusterSpecTopologyWorkersMachinePoolsArgsDict(TypedDict):
     NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
     """
     variables: NotRequired[pulumi.Input[Optional['ClusterSpecTopologyWorkersMachinePoolsVariablesArgs']]]
+    version: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    version is the optional Kubernetes version for this MachinePool.
+    When set, it overrides Cluster.spec.topology.version for this MachinePool only,
+    enabling manual version management and upgrade scheduling.
+
+    It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+    Skew between this version and the control plane version is enforced according to the
+    Kubernetes version skew policy.
+
+    If unset, the MachinePool uses Cluster.spec.topology.version and is upgraded together with
+    the Cluster whenever Cluster.spec.topology.version changes.
+    Once set, the MachinePool is upgraded only by changing this field, and the field can be
+    unset only if this version is equal to Cluster.spec.topology.version.
+    """
 
 @pulumi.input_type
 class ClusterSpecTopologyWorkersMachinePoolsArgs:
@@ -24550,7 +26954,8 @@ class ClusterSpecTopologyWorkersMachinePoolsArgs:
                  name: pulumi.Input[Optional[_builtins.str]] = None,
                  replicas: pulumi.Input[Optional[_builtins.int]] = None,
                  taints: pulumi.Input[Optional[Sequence[pulumi.Input['ClusterSpecTopologyWorkersMachinePoolsTaintsArgs']]]] = None,
-                 variables: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachinePoolsVariablesArgs']] = None):
+                 variables: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachinePoolsVariablesArgs']] = None,
+                 version: pulumi.Input[Optional[_builtins.str]] = None):
         """
         MachinePoolTopology specifies the different parameters for a pool of worker nodes in the topology.
         This pool of nodes is managed by a MachinePool object whose lifecycle is managed by the Cluster controller.
@@ -24581,6 +26986,18 @@ class ClusterSpecTopologyWorkersMachinePoolsArgs:
                A pod would have to tolerate all existing taints to run on the corresponding node.
                
                NOTE: This list is implemented as a "map" type, meaning that individual elements can be managed by different owners.
+        :param pulumi.Input[_builtins.str] version: version is the optional Kubernetes version for this MachinePool.
+               When set, it overrides Cluster.spec.topology.version for this MachinePool only,
+               enabling manual version management and upgrade scheduling.
+               
+               It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+               Skew between this version and the control plane version is enforced according to the
+               Kubernetes version skew policy.
+               
+               If unset, the MachinePool uses Cluster.spec.topology.version and is upgraded together with
+               the Cluster whenever Cluster.spec.topology.version changes.
+               Once set, the MachinePool is upgraded only by changing this field, and the field can be
+               unset only if this version is equal to Cluster.spec.topology.version.
         """
         if class_ is not None:
             pulumi.set(__self__, "class_", class_)
@@ -24600,6 +27017,8 @@ class ClusterSpecTopologyWorkersMachinePoolsArgs:
             pulumi.set(__self__, "taints", taints)
         if variables is not None:
             pulumi.set(__self__, "variables", variables)
+        if version is not None:
+            pulumi.set(__self__, "version", version)
 
     @_builtins.property
     @pulumi.getter(name="class")
@@ -24719,6 +27138,29 @@ class ClusterSpecTopologyWorkersMachinePoolsArgs:
     @variables.setter
     def variables(self, value: pulumi.Input[Optional['ClusterSpecTopologyWorkersMachinePoolsVariablesArgs']]):
         pulumi.set(self, "variables", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def version(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        version is the optional Kubernetes version for this MachinePool.
+        When set, it overrides Cluster.spec.topology.version for this MachinePool only,
+        enabling manual version management and upgrade scheduling.
+
+        It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+        Skew between this version and the control plane version is enforced according to the
+        Kubernetes version skew policy.
+
+        If unset, the MachinePool uses Cluster.spec.topology.version and is upgraded together with
+        the Cluster whenever Cluster.spec.topology.version changes.
+        Once set, the MachinePool is upgraded only by changing this field, and the field can be
+        unset only if this version is equal to Cluster.spec.topology.version.
+        """
+        return pulumi.get(self, "version")
+
+    @version.setter
+    def version(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "version", value)
 
 
 class ClusterSpecTopologyWorkersPatchArgsDict(TypedDict):
@@ -26696,7 +29138,10 @@ class MachineDeploymentSpecPatchArgsDict(TypedDict):
     machine_naming: NotRequired[pulumi.Input[Optional['MachineDeploymentSpecMachineNamingPatchArgs']]]
     paused: NotRequired[pulumi.Input[Optional[_builtins.bool]]]
     """
-    paused indicates that the deployment is paused.
+    paused when set to true indicates that the MachineDeployment should halt
+    rolling out changes to its Machines.
+
+    When only the rollout is paused, other changes such as scaling up, down or remediation are still allowed.
     """
     remediation: NotRequired[pulumi.Input[Optional['MachineDeploymentSpecRemediationPatchArgs']]]
     replicas: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -26739,7 +29184,10 @@ class MachineDeploymentSpecPatchArgs:
         spec is the desired state of MachineDeployment.
 
         :param pulumi.Input[_builtins.str] cluster_name: clusterName is the name of the Cluster this object belongs to.
-        :param pulumi.Input[_builtins.bool] paused: paused indicates that the deployment is paused.
+        :param pulumi.Input[_builtins.bool] paused: paused when set to true indicates that the MachineDeployment should halt
+               rolling out changes to its Machines.
+               
+               When only the rollout is paused, other changes such as scaling up, down or remediation are still allowed.
         :param pulumi.Input[_builtins.int] replicas: replicas is the number of desired machines.
                This is a pointer to distinguish between explicit zero and not specified.
                
@@ -26811,7 +29259,10 @@ class MachineDeploymentSpecPatchArgs:
     @pulumi.getter
     def paused(self) -> pulumi.Input[Optional[_builtins.bool]]:
         """
-        paused indicates that the deployment is paused.
+        paused when set to true indicates that the MachineDeployment should halt
+        rolling out changes to its Machines.
+
+        When only the rollout is paused, other changes such as scaling up, down or remediation are still allowed.
         """
         return pulumi.get(self, "paused")
 
@@ -28304,7 +30755,7 @@ class MachineDeploymentSpecTemplateSpecDeletionPatchArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -28329,7 +30780,7 @@ class MachineDeploymentSpecTemplateSpecDeletionPatchArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -28349,7 +30800,7 @@ class MachineDeploymentSpecTemplateSpecDeletionPatchArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -28393,7 +30844,7 @@ class MachineDeploymentSpecTemplateSpecDeletionArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -28418,7 +30869,7 @@ class MachineDeploymentSpecTemplateSpecDeletionArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -28438,7 +30889,7 @@ class MachineDeploymentSpecTemplateSpecDeletionArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -29664,7 +32115,10 @@ class MachineDeploymentSpecArgsDict(TypedDict):
     machine_naming: NotRequired[pulumi.Input[Optional['MachineDeploymentSpecMachineNamingArgs']]]
     paused: NotRequired[pulumi.Input[Optional[_builtins.bool]]]
     """
-    paused indicates that the deployment is paused.
+    paused when set to true indicates that the MachineDeployment should halt
+    rolling out changes to its Machines.
+
+    When only the rollout is paused, other changes such as scaling up, down or remediation are still allowed.
     """
     remediation: NotRequired[pulumi.Input[Optional['MachineDeploymentSpecRemediationArgs']]]
     replicas: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -29707,7 +32161,10 @@ class MachineDeploymentSpecArgs:
         spec is the desired state of MachineDeployment.
 
         :param pulumi.Input[_builtins.str] cluster_name: clusterName is the name of the Cluster this object belongs to.
-        :param pulumi.Input[_builtins.bool] paused: paused indicates that the deployment is paused.
+        :param pulumi.Input[_builtins.bool] paused: paused when set to true indicates that the MachineDeployment should halt
+               rolling out changes to its Machines.
+               
+               When only the rollout is paused, other changes such as scaling up, down or remediation are still allowed.
         :param pulumi.Input[_builtins.int] replicas: replicas is the number of desired machines.
                This is a pointer to distinguish between explicit zero and not specified.
                
@@ -29779,7 +32236,10 @@ class MachineDeploymentSpecArgs:
     @pulumi.getter
     def paused(self) -> pulumi.Input[Optional[_builtins.bool]]:
         """
-        paused indicates that the deployment is paused.
+        paused when set to true indicates that the MachineDeployment should halt
+        rolling out changes to its Machines.
+
+        When only the rollout is paused, other changes such as scaling up, down or remediation are still allowed.
         """
         return pulumi.get(self, "paused")
 
@@ -30752,7 +33212,8 @@ class MachineDrainRuleSpecDrainPatchArgsDict(TypedDict):
     with the next group.
     "Skip" means that the Pods to which this MachineDrainRule applies will be skipped during drain.
     "WaitCompleted" means that the pods to which this MachineDrainRule applies will never be evicted
-    and we wait for them to be completed, it is enforced that pods marked with this behavior always have Order=0.
+    and we wait for them to be completed (i.e. Pod phase Succeeded or Failed, or Pod removed from the Node),
+    it is enforced that pods marked with this behavior always have Order=0.
     """
     order: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
@@ -30781,7 +33242,8 @@ class MachineDrainRuleSpecDrainPatchArgs:
                with the next group.
                "Skip" means that the Pods to which this MachineDrainRule applies will be skipped during drain.
                "WaitCompleted" means that the pods to which this MachineDrainRule applies will never be evicted
-               and we wait for them to be completed, it is enforced that pods marked with this behavior always have Order=0.
+               and we wait for them to be completed (i.e. Pod phase Succeeded or Failed, or Pod removed from the Node),
+               it is enforced that pods marked with this behavior always have Order=0.
         :param pulumi.Input[_builtins.int] order: order defines the order in which Pods are drained.
                Pods with higher order are drained after Pods with lower order.
                order can only be set if behavior is set to "Drain".
@@ -30807,7 +33269,8 @@ class MachineDrainRuleSpecDrainPatchArgs:
         with the next group.
         "Skip" means that the Pods to which this MachineDrainRule applies will be skipped during drain.
         "WaitCompleted" means that the pods to which this MachineDrainRule applies will never be evicted
-        and we wait for them to be completed, it is enforced that pods marked with this behavior always have Order=0.
+        and we wait for them to be completed (i.e. Pod phase Succeeded or Failed, or Pod removed from the Node),
+        it is enforced that pods marked with this behavior always have Order=0.
         """
         return pulumi.get(self, "behavior")
 
@@ -30848,7 +33311,8 @@ class MachineDrainRuleSpecDrainArgsDict(TypedDict):
     with the next group.
     "Skip" means that the Pods to which this MachineDrainRule applies will be skipped during drain.
     "WaitCompleted" means that the pods to which this MachineDrainRule applies will never be evicted
-    and we wait for them to be completed, it is enforced that pods marked with this behavior always have Order=0.
+    and we wait for them to be completed (i.e. Pod phase Succeeded or Failed, or Pod removed from the Node),
+    it is enforced that pods marked with this behavior always have Order=0.
     """
     order: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
@@ -30877,7 +33341,8 @@ class MachineDrainRuleSpecDrainArgs:
                with the next group.
                "Skip" means that the Pods to which this MachineDrainRule applies will be skipped during drain.
                "WaitCompleted" means that the pods to which this MachineDrainRule applies will never be evicted
-               and we wait for them to be completed, it is enforced that pods marked with this behavior always have Order=0.
+               and we wait for them to be completed (i.e. Pod phase Succeeded or Failed, or Pod removed from the Node),
+               it is enforced that pods marked with this behavior always have Order=0.
         :param pulumi.Input[_builtins.int] order: order defines the order in which Pods are drained.
                Pods with higher order are drained after Pods with lower order.
                order can only be set if behavior is set to "Drain".
@@ -30903,7 +33368,8 @@ class MachineDrainRuleSpecDrainArgs:
         with the next group.
         "Skip" means that the Pods to which this MachineDrainRule applies will be skipped during drain.
         "WaitCompleted" means that the pods to which this MachineDrainRule applies will never be evicted
-        and we wait for them to be completed, it is enforced that pods marked with this behavior always have Order=0.
+        and we wait for them to be completed (i.e. Pod phase Succeeded or Failed, or Pod removed from the Node),
+        it is enforced that pods marked with this behavior always have Order=0.
         """
         return pulumi.get(self, "behavior")
 
@@ -32917,6 +35383,12 @@ class MachineHealthCheckSpecChecksPatchArgsDict(TypedDict):
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsPatchArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyMachineConditionsPatchArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -32934,6 +35406,7 @@ class MachineHealthCheckSpecChecksPatchArgsDict(TypedDict):
 class MachineHealthCheckSpecChecksPatchArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsPatchArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyMachineConditionsPatchArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyNodeConditionsPatchArgs']]]] = None):
         """
@@ -32958,6 +35431,9 @@ class MachineHealthCheckSpecChecksPatchArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsPatchArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyMachineConditionsPatchArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -32967,6 +35443,8 @@ class MachineHealthCheckSpecChecksPatchArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -32996,6 +35474,20 @@ class MachineHealthCheckSpecChecksPatchArgs:
         pulumi.set(self, "node_startup_timeout_seconds", value)
 
     @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsPatchArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsPatchArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
+
+    @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
     def unhealthy_machine_conditions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyMachineConditionsPatchArgs']]]]:
         """
@@ -33022,6 +35514,244 @@ class MachineHealthCheckSpecChecksPatchArgs:
     @unhealthy_node_conditions.setter
     def unhealthy_node_conditions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyNodeConditionsPatchArgs']]]]):
         pulumi.set(self, "unhealthy_node_conditions", value)
+
+
+class MachineHealthCheckSpecChecksUnhealthyExpressionsPatchArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class MachineHealthCheckSpecChecksUnhealthyExpressionsPatchArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
+
+
+class MachineHealthCheckSpecChecksUnhealthyExpressionsArgsDict(TypedDict):
+    """
+    UnhealthyExpression represents a CEL expression used to determine whether a
+    Machine is considered unhealthy.
+    """
+    expression: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    expression is a CEL expression that is evaluated to determine whether a
+    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+    The following variables are available:
+    - machine: the Machine, giving access to is conditions
+    - node: the Node hosted on the Machine, giving access to its conditions
+      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+    The following functions are available on both machine and node:
+    - has_condition(type, status): true if a condition with the given type and
+      status ("True", "False" or "Unknown") exists.
+    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+    - has_condition_since(type, status, duration): true if the condition has had the given status
+      for at least the given duration (Go duration format, e.g. "5m", "1h").
+    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+    Examples:
+    - machine.has_condition_since("Ready", "False", "5m")
+    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+    """
+    message: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    message is the message used in the HealthCheckSucceeded condition if this
+    expression determines that the Machine is unhealthy.
+    """
+
+@pulumi.input_type
+class MachineHealthCheckSpecChecksUnhealthyExpressionsArgs:
+    def __init__(__self__, *,
+                 expression: pulumi.Input[Optional[_builtins.str]] = None,
+                 message: pulumi.Input[Optional[_builtins.str]] = None):
+        """
+        UnhealthyExpression represents a CEL expression used to determine whether a
+        Machine is considered unhealthy.
+
+        :param pulumi.Input[_builtins.str] expression: expression is a CEL expression that is evaluated to determine whether a
+               Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+               
+               The following variables are available:
+               - machine: the Machine, giving access to is conditions
+               - node: the Node hosted on the Machine, giving access to its conditions
+                 If the Machine has no Node yet, expressions referencing node evaluate to false.
+               
+               The following functions are available on both machine and node:
+               - has_condition(type, status): true if a condition with the given type and
+                 status ("True", "False" or "Unknown") exists.
+               - has_condition(type, status, reason): like above, additionally requiring the given reason.
+               - has_condition_since(type, status, duration): true if the condition has had the given status
+                 for at least the given duration (Go duration format, e.g. "5m", "1h").
+               - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+               
+               In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+               
+               Examples:
+               - machine.has_condition_since("Ready", "False", "5m")
+               - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        :param pulumi.Input[_builtins.str] message: message is the message used in the HealthCheckSucceeded condition if this
+               expression determines that the Machine is unhealthy.
+        """
+        if expression is not None:
+            pulumi.set(__self__, "expression", expression)
+        if message is not None:
+            pulumi.set(__self__, "message", message)
+
+    @_builtins.property
+    @pulumi.getter
+    def expression(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        expression is a CEL expression that is evaluated to determine whether a
+        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+        The following variables are available:
+        - machine: the Machine, giving access to is conditions
+        - node: the Node hosted on the Machine, giving access to its conditions
+          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+        The following functions are available on both machine and node:
+        - has_condition(type, status): true if a condition with the given type and
+          status ("True", "False" or "Unknown") exists.
+        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+        - has_condition_since(type, status, duration): true if the condition has had the given status
+          for at least the given duration (Go duration format, e.g. "5m", "1h").
+        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+        Examples:
+        - machine.has_condition_since("Ready", "False", "5m")
+        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+        """
+        return pulumi.get(self, "expression")
+
+    @expression.setter
+    def expression(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "expression", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def message(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        message is the message used in the HealthCheckSucceeded condition if this
+        expression determines that the Machine is unhealthy.
+        """
+        return pulumi.get(self, "message")
+
+    @message.setter
+    def message(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "message", value)
 
 
 class MachineHealthCheckSpecChecksUnhealthyMachineConditionsPatchArgsDict(TypedDict):
@@ -33398,6 +36128,12 @@ class MachineHealthCheckSpecChecksArgsDict(TypedDict):
     Defaults to 10 minutes.
     If you wish to disable this feature, set the value explicitly to 0.
     """
+    unhealthy_expressions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsArgs']]]]]
+    """
+    unhealthyExpressions contains a list of CEL expressions that determine whether a
+    Machine is considered unhealthy. The expressions are combined in a
+    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+    """
     unhealthy_machine_conditions: NotRequired[pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyMachineConditionsArgs']]]]]
     """
     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -33415,6 +36151,7 @@ class MachineHealthCheckSpecChecksArgsDict(TypedDict):
 class MachineHealthCheckSpecChecksArgs:
     def __init__(__self__, *,
                  node_startup_timeout_seconds: pulumi.Input[Optional[_builtins.int]] = None,
+                 unhealthy_expressions: pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsArgs']]]] = None,
                  unhealthy_machine_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyMachineConditionsArgs']]]] = None,
                  unhealthy_node_conditions: pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyNodeConditionsArgs']]]] = None):
         """
@@ -33439,6 +36176,9 @@ class MachineHealthCheckSpecChecksArgs:
                
                Defaults to 10 minutes.
                If you wish to disable this feature, set the value explicitly to 0.
+        :param pulumi.Input[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsArgs']]] unhealthy_expressions: unhealthyExpressions contains a list of CEL expressions that determine whether a
+               Machine is considered unhealthy. The expressions are combined in a
+               logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
         :param pulumi.Input[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyMachineConditionsArgs']]] unhealthy_machine_conditions: unhealthyMachineConditions contains a list of the machine conditions that determine
                whether a machine is considered unhealthy.  The conditions are combined in a
                logical OR, i.e. if any of the conditions is met, the machine is unhealthy.
@@ -33448,6 +36188,8 @@ class MachineHealthCheckSpecChecksArgs:
         """
         if node_startup_timeout_seconds is not None:
             pulumi.set(__self__, "node_startup_timeout_seconds", node_startup_timeout_seconds)
+        if unhealthy_expressions is not None:
+            pulumi.set(__self__, "unhealthy_expressions", unhealthy_expressions)
         if unhealthy_machine_conditions is not None:
             pulumi.set(__self__, "unhealthy_machine_conditions", unhealthy_machine_conditions)
         if unhealthy_node_conditions is not None:
@@ -33475,6 +36217,20 @@ class MachineHealthCheckSpecChecksArgs:
     @node_startup_timeout_seconds.setter
     def node_startup_timeout_seconds(self, value: pulumi.Input[Optional[_builtins.int]]):
         pulumi.set(self, "node_startup_timeout_seconds", value)
+
+    @_builtins.property
+    @pulumi.getter(name="unhealthyExpressions")
+    def unhealthy_expressions(self) -> pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsArgs']]]]:
+        """
+        unhealthyExpressions contains a list of CEL expressions that determine whether a
+        Machine is considered unhealthy. The expressions are combined in a
+        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+        """
+        return pulumi.get(self, "unhealthy_expressions")
+
+    @unhealthy_expressions.setter
+    def unhealthy_expressions(self, value: pulumi.Input[Optional[Sequence[pulumi.Input['MachineHealthCheckSpecChecksUnhealthyExpressionsArgs']]]]):
+        pulumi.set(self, "unhealthy_expressions", value)
 
     @_builtins.property
     @pulumi.getter(name="unhealthyMachineConditions")
@@ -35642,7 +38398,7 @@ class MachinePoolSpecTemplateSpecDeletionPatchArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -35667,7 +38423,7 @@ class MachinePoolSpecTemplateSpecDeletionPatchArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -35687,7 +38443,7 @@ class MachinePoolSpecTemplateSpecDeletionPatchArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -35731,7 +38487,7 @@ class MachinePoolSpecTemplateSpecDeletionArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -35756,7 +38512,7 @@ class MachinePoolSpecTemplateSpecDeletionArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -35776,7 +38532,7 @@ class MachinePoolSpecTemplateSpecDeletionArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -39467,7 +42223,7 @@ class MachineSetSpecTemplateSpecDeletionPatchArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -39492,7 +42248,7 @@ class MachineSetSpecTemplateSpecDeletionPatchArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -39512,7 +42268,7 @@ class MachineSetSpecTemplateSpecDeletionPatchArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -39556,7 +42312,7 @@ class MachineSetSpecTemplateSpecDeletionArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -39581,7 +42337,7 @@ class MachineSetSpecTemplateSpecDeletionArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -39601,7 +42357,7 @@ class MachineSetSpecTemplateSpecDeletionArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -42212,7 +44968,7 @@ class MachineSpecDeletionPatchArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -42237,7 +44993,7 @@ class MachineSpecDeletionPatchArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -42257,7 +45013,7 @@ class MachineSpecDeletionPatchArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -42301,7 +45057,7 @@ class MachineSpecDeletionArgsDict(TypedDict):
     node_deletion_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
     """
     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
     Defaults to 10 seconds.
     """
     node_drain_timeout_seconds: NotRequired[pulumi.Input[Optional[_builtins.int]]]
@@ -42326,7 +45082,7 @@ class MachineSpecDeletionArgs:
         deletion contains configuration options for Machine deletion.
 
         :param pulumi.Input[_builtins.int] node_deletion_timeout_seconds: nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-               hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+               hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                Defaults to 10 seconds.
         :param pulumi.Input[_builtins.int] node_drain_timeout_seconds: nodeDrainTimeoutSeconds is the total amount of time that the controller will spend on draining a node.
                The default value is 0, meaning that the node can be drained without any time limitations.
@@ -42346,7 +45102,7 @@ class MachineSpecDeletionArgs:
     def node_deletion_timeout_seconds(self) -> pulumi.Input[Optional[_builtins.int]]:
         """
         nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-        hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+        hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
         Defaults to 10 seconds.
         """
         return pulumi.get(self, "node_deletion_timeout_seconds")
@@ -43734,6 +46490,12 @@ class MachineStatusDeletionArgsDict(TypedDict):
     deletion contains information relating to removal of the Machine.
     Only present when the Machine has a deletionTimestamp and drain or wait for volume detach started.
     """
+    node_deletion_start_time: NotRequired[pulumi.Input[Optional[_builtins.str]]]
+    """
+    nodeDeletionStartTime is the time when the deletion of the Node started and is used to determine
+    if the nodeDeletionTimeoutSeconds is exceeded.
+    Only present when the Machine has a deletionTimestamp and deleting the Node had been started.
+    """
     node_drain_start_time: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
     nodeDrainStartTime is the time when the drain of the node started and is used to determine
@@ -43764,6 +46526,7 @@ class MachineStatusDeletionArgsDict(TypedDict):
 @pulumi.input_type
 class MachineStatusDeletionArgs:
     def __init__(__self__, *,
+                 node_deletion_start_time: pulumi.Input[Optional[_builtins.str]] = None,
                  node_drain_start_time: pulumi.Input[Optional[_builtins.str]] = None,
                  wait_for_node_volume_detach_start_time: pulumi.Input[Optional[_builtins.str]] = None,
                  wait_for_pre_drain_hook_start_time: pulumi.Input[Optional[_builtins.str]] = None,
@@ -43772,6 +46535,9 @@ class MachineStatusDeletionArgs:
         deletion contains information relating to removal of the Machine.
         Only present when the Machine has a deletionTimestamp and drain or wait for volume detach started.
 
+        :param pulumi.Input[_builtins.str] node_deletion_start_time: nodeDeletionStartTime is the time when the deletion of the Node started and is used to determine
+               if the nodeDeletionTimeoutSeconds is exceeded.
+               Only present when the Machine has a deletionTimestamp and deleting the Node had been started.
         :param pulumi.Input[_builtins.str] node_drain_start_time: nodeDrainStartTime is the time when the drain of the node started and is used to determine
                if the nodeDrainTimeoutSeconds is exceeded.
                Only present when the Machine has a deletionTimestamp and draining the node had been started.
@@ -43787,6 +46553,8 @@ class MachineStatusDeletionArgs:
                and is used to determine if the pre-terminate hooks are taking too long.
                Only present when the Machine has a deletionTimestamp and waiting for pre-terminate hooks had been started.
         """
+        if node_deletion_start_time is not None:
+            pulumi.set(__self__, "node_deletion_start_time", node_deletion_start_time)
         if node_drain_start_time is not None:
             pulumi.set(__self__, "node_drain_start_time", node_drain_start_time)
         if wait_for_node_volume_detach_start_time is not None:
@@ -43795,6 +46563,20 @@ class MachineStatusDeletionArgs:
             pulumi.set(__self__, "wait_for_pre_drain_hook_start_time", wait_for_pre_drain_hook_start_time)
         if wait_for_pre_terminate_hook_start_time is not None:
             pulumi.set(__self__, "wait_for_pre_terminate_hook_start_time", wait_for_pre_terminate_hook_start_time)
+
+    @_builtins.property
+    @pulumi.getter(name="nodeDeletionStartTime")
+    def node_deletion_start_time(self) -> pulumi.Input[Optional[_builtins.str]]:
+        """
+        nodeDeletionStartTime is the time when the deletion of the Node started and is used to determine
+        if the nodeDeletionTimeoutSeconds is exceeded.
+        Only present when the Machine has a deletionTimestamp and deleting the Node had been started.
+        """
+        return pulumi.get(self, "node_deletion_start_time")
+
+    @node_deletion_start_time.setter
+    def node_deletion_start_time(self, value: pulumi.Input[Optional[_builtins.str]]):
+        pulumi.set(self, "node_deletion_start_time", value)
 
     @_builtins.property
     @pulumi.getter(name="nodeDrainStartTime")
@@ -44377,6 +47159,10 @@ class MachineStatusNodeInfoArgsDict(TypedDict):
     """
     OS Image reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).
     """
+    running_in_user_namespace: NotRequired[pulumi.Input[Optional[_builtins.bool]]]
+    """
+    Whether the node is running in a user namespace.
+    """
     swap: NotRequired[pulumi.Input[Optional['MachineStatusNodeInfoSwapArgs']]]
     system_uuid: NotRequired[pulumi.Input[Optional[_builtins.str]]]
     """
@@ -44397,6 +47183,7 @@ class MachineStatusNodeInfoArgs:
                  machine_id: pulumi.Input[Optional[_builtins.str]] = None,
                  operating_system: pulumi.Input[Optional[_builtins.str]] = None,
                  os_image: pulumi.Input[Optional[_builtins.str]] = None,
+                 running_in_user_namespace: pulumi.Input[Optional[_builtins.bool]] = None,
                  swap: pulumi.Input[Optional['MachineStatusNodeInfoSwapArgs']] = None,
                  system_uuid: pulumi.Input[Optional[_builtins.str]] = None):
         """
@@ -44414,6 +47201,7 @@ class MachineStatusNodeInfoArgs:
                machine-id: http://man7.org/linux/man-pages/man5/machine-id.5.html
         :param pulumi.Input[_builtins.str] operating_system: The Operating System reported by the node
         :param pulumi.Input[_builtins.str] os_image: OS Image reported by the node from /etc/os-release (e.g. Debian GNU/Linux 7 (wheezy)).
+        :param pulumi.Input[_builtins.bool] running_in_user_namespace: Whether the node is running in a user namespace.
         :param pulumi.Input[_builtins.str] system_uuid: SystemUUID reported by the node. For unique machine identification
                MachineID is preferred. This field is specific to Red Hat hosts
                https://access.redhat.com/documentation/en-us/red_hat_subscription_management/1/html/rhsm/uuid
@@ -44436,6 +47224,8 @@ class MachineStatusNodeInfoArgs:
             pulumi.set(__self__, "operating_system", operating_system)
         if os_image is not None:
             pulumi.set(__self__, "os_image", os_image)
+        if running_in_user_namespace is not None:
+            pulumi.set(__self__, "running_in_user_namespace", running_in_user_namespace)
         if swap is not None:
             pulumi.set(__self__, "swap", swap)
         if system_uuid is not None:
@@ -44550,6 +47340,18 @@ class MachineStatusNodeInfoArgs:
     @os_image.setter
     def os_image(self, value: pulumi.Input[Optional[_builtins.str]]):
         pulumi.set(self, "os_image", value)
+
+    @_builtins.property
+    @pulumi.getter(name="runningInUserNamespace")
+    def running_in_user_namespace(self) -> pulumi.Input[Optional[_builtins.bool]]:
+        """
+        Whether the node is running in a user namespace.
+        """
+        return pulumi.get(self, "running_in_user_namespace")
+
+    @running_in_user_namespace.setter
+    def running_in_user_namespace(self, value: pulumi.Input[Optional[_builtins.bool]]):
+        pulumi.set(self, "running_in_user_namespace", value)
 
     @_builtins.property
     @pulumi.getter

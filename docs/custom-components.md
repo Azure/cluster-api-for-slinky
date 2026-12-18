@@ -14,8 +14,8 @@ The refreshed defaults use the following compatible component versions:
 | PKO / Flux chart | `2.11.1` / `2.20.0` (Flux `2.10.0`) |
 | Gitea chart / application | `12.7.0` / `1.27.0` |
 | External Secrets / cert-manager | `2.15.0` / `1.21.3` |
-| CAPI Operator / core, kubeadm providers and CAPD | `0.30.1` / `1.14.5` |
-| CAPZ | `1.28.1`, including its bundled ASO (`2.20.0`) |
+| CAPI Operator / core, kubeadm providers and CAPD | `0.30.1` / `1.15.1` |
+| CAPZ | `1.29.0`, including its bundled ASO (`2.22.0`) |
 | Local Kubernetes / Azure BYO Kubernetes / Calico | `1.36.4` / `1.36.8` / `3.33.1` |
 | Cluster Autoscaler chart / image | `9.61.0` / `1.36.2` |
 | Azure CCM chart / CCM and cloud-node-manager images | `1.36.0` / `1.36.12` |
@@ -25,10 +25,11 @@ The refreshed defaults use the following compatible component versions:
 
 Autoscaler and Azure cloud-provider **image** tags are explicit: their Helm
 chart defaults otherwise select different Kubernetes minors. CAPZ source builds
-pin `v1.28.1` plus the `AzureManagedControlPlane` empty-`adminGroupObjectIDs`
-update fix (`kubernetes-sigs/cluster-api-provider-azure#6930`, commit
-`8ff4a0e1e2538f60a28887b0dfba32cd59e47430`) for both controller and provider
-bundle. Slinky source builds pin the aligned naming branch revision
+pin the upstream `v1.29.0` release commit
+`49ada72ef4a58fed5cacbbb821f93d33d0d10a3d` for both controller and provider
+bundle; it includes the `AzureManagedControlPlane` empty-`adminGroupObjectIDs`
+update fix (`kubernetes-sigs/cluster-api-provider-azure#6930`). Slinky source
+builds pin the aligned naming branch revision
 `c6837713bceb4b0c488f01cf56023e27453f05ad` for operator, webhook and all charts.
 
 Azure BYO uses the CAPZ community-gallery image matching its Kubernetes patch.

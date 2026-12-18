@@ -11,7 +11,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: clusterclasses.cluster.x-k8s.io
@@ -227,6 +226,57 @@ spec:
                           type: object
                         maxItems: 100
                         type: array
+                      unhealthyExpressions:
+                        description: |-
+                          unhealthyExpressions contains a list of CEL expressions that determine whether a
+                          Machine is considered unhealthy. The expressions are combined in a
+                          logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                        items:
+                          description: |-
+                            UnhealthyExpression represents a CEL expression used to determine whether a
+                            Machine is considered unhealthy.
+                          properties:
+                            expression:
+                              description: |-
+                                expression is a CEL expression that is evaluated to determine whether a
+                                Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                                The following variables are available:
+                                - machine: the Machine, giving access to is conditions
+                                - node: the Node hosted on the Machine, giving access to its conditions
+                                  If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                                The following functions are available on both machine and node:
+                                - has_condition(type, status): true if a condition with the given type and
+                                  status ("True", "False" or "Unknown") exists.
+                                - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                                - has_condition_since(type, status, duration): true if the condition has had the given status
+                                  for at least the given duration (Go duration format, e.g. "5m", "1h").
+                                - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                                In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                                Examples:
+                                - machine.has_condition_since("Ready", "False", "5m")
+                                - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                              maxLength: 1024
+                              minLength: 1
+                              type: string
+                            message:
+                              description: |-
+                                message is the message used in the HealthCheckSucceeded condition if this
+                                expression determines that the Machine is unhealthy.
+                              maxLength: 256
+                              minLength: 1
+                              type: string
+                          required:
+                          - expression
+                          - message
+                          type: object
+                        maxItems: 10
+                        minItems: 1
+                        type: array
+                        x-kubernetes-list-type: atomic
                       unhealthyMachineConditions:
                         description: |-
                           unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -390,7 +440,7 @@ spec:
                   nodeDeletionTimeout:
                     description: |-
                       nodeDeletionTimeout defines how long the controller will attempt to delete the Node that the Machine
-                      hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                      hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                       Defaults to 10 seconds.
                       NOTE: This value can be overridden while defining a Cluster.Topology.
                     type: string
@@ -1432,6 +1482,57 @@ spec:
                                 type: object
                               maxItems: 100
                               type: array
+                            unhealthyExpressions:
+                              description: |-
+                                unhealthyExpressions contains a list of CEL expressions that determine whether a
+                                Machine is considered unhealthy. The expressions are combined in a
+                                logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                              items:
+                                description: |-
+                                  UnhealthyExpression represents a CEL expression used to determine whether a
+                                  Machine is considered unhealthy.
+                                properties:
+                                  expression:
+                                    description: |-
+                                      expression is a CEL expression that is evaluated to determine whether a
+                                      Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                                      The following variables are available:
+                                      - machine: the Machine, giving access to is conditions
+                                      - node: the Node hosted on the Machine, giving access to its conditions
+                                        If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                                      The following functions are available on both machine and node:
+                                      - has_condition(type, status): true if a condition with the given type and
+                                        status ("True", "False" or "Unknown") exists.
+                                      - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                                      - has_condition_since(type, status, duration): true if the condition has had the given status
+                                        for at least the given duration (Go duration format, e.g. "5m", "1h").
+                                      - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                                      In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                                      Examples:
+                                      - machine.has_condition_since("Ready", "False", "5m")
+                                      - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                                    maxLength: 1024
+                                    minLength: 1
+                                    type: string
+                                  message:
+                                    description: |-
+                                      message is the message used in the HealthCheckSucceeded condition if this
+                                      expression determines that the Machine is unhealthy.
+                                    maxLength: 256
+                                    minLength: 1
+                                    type: string
+                                required:
+                                - expression
+                                - message
+                                type: object
+                              maxItems: 10
+                              minItems: 1
+                              type: array
+                              x-kubernetes-list-type: atomic
                             unhealthyMachineConditions:
                               description: |-
                                 unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -1520,7 +1621,7 @@ spec:
                         nodeDeletionTimeout:
                           description: |-
                             nodeDeletionTimeout defines how long the controller will attempt to delete the Node that the Machine
-                            hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                            hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                             Defaults to 10 seconds.
                             NOTE: This value can be overridden while defining a Cluster.Topology using this MachineDeploymentClass.
                           type: string
@@ -2845,7 +2946,7 @@ spec:
                       nodeDeletionTimeoutSeconds:
                         description: |-
                           nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-                          hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                          hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                           Defaults to 10 seconds.
                           NOTE: This value can be overridden while defining a Cluster.Topology.
                         format: int32
@@ -2905,6 +3006,57 @@ spec:
                             format: int32
                             minimum: 0
                             type: integer
+                          unhealthyExpressions:
+                            description: |-
+                              unhealthyExpressions contains a list of CEL expressions that determine whether a
+                              Machine is considered unhealthy. The expressions are combined in a
+                              logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                            items:
+                              description: |-
+                                UnhealthyExpression represents a CEL expression used to determine whether a
+                                Machine is considered unhealthy.
+                              properties:
+                                expression:
+                                  description: |-
+                                    expression is a CEL expression that is evaluated to determine whether a
+                                    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                                    The following variables are available:
+                                    - machine: the Machine, giving access to is conditions
+                                    - node: the Node hosted on the Machine, giving access to its conditions
+                                      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                                    The following functions are available on both machine and node:
+                                    - has_condition(type, status): true if a condition with the given type and
+                                      status ("True", "False" or "Unknown") exists.
+                                    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                                    - has_condition_since(type, status, duration): true if the condition has had the given status
+                                      for at least the given duration (Go duration format, e.g. "5m", "1h").
+                                    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                                    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                                    Examples:
+                                    - machine.has_condition_since("Ready", "False", "5m")
+                                    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                                  maxLength: 1024
+                                  minLength: 1
+                                  type: string
+                                message:
+                                  description: |-
+                                    message is the message used in the HealthCheckSucceeded condition if this
+                                    expression determines that the Machine is unhealthy.
+                                  maxLength: 256
+                                  minLength: 1
+                                  type: string
+                              required:
+                              - expression
+                              - message
+                              type: object
+                            maxItems: 10
+                            minItems: 1
+                            type: array
+                            x-kubernetes-list-type: atomic
                           unhealthyMachineConditions:
                             description: |-
                               unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -3080,8 +3232,32 @@ spec:
                       This field is supported if and only if the control plane provider template
                       referenced above is Machine based and supports setting replicas.
                     properties:
+                      template:
+                        description: template contains a provider-specific template
+                          for a MachineInfrastructure of a ControlPlane.
+                        properties:
+                          apiVersion:
+                            description: |-
+                              apiVersion of the template.
+                              apiVersion must be fully qualified domain name followed by / and a version.
+                            maxLength: 317
+                            minLength: 1
+                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\/[a-z]([-a-z0-9]*[a-z0-9])?$
+                            type: string
+                          kind:
+                            description: |-
+                              kind of the template.
+                              kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+                            maxLength: 63
+                            minLength: 1
+                            pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                            type: string
+                        required:
+                        - apiVersion
+                        - kind
+                        type: object
                       templateRef:
-                        description: templateRef is a required reference to the template
+                        description: templateRef contains the reference to the template
                           for a MachineInfrastructure of a ControlPlane.
                         properties:
                           apiVersion:
@@ -3113,9 +3289,11 @@ spec:
                         - kind
                         - name
                         type: object
-                    required:
-                    - templateRef
                     type: object
+                    x-kubernetes-validations:
+                    - message: either templateRef or template must be set, but not
+                        both
+                      rule: has(self.templateRef) != has(self.template)
                   metadata:
                     description: |-
                       metadata is the metadata applied to the ControlPlane and the Machines of the ControlPlane
@@ -3271,6 +3449,30 @@ spec:
                     - key
                     - effect
                     x-kubernetes-list-type: map
+                  template:
+                    description: template contains a provider-specific control plane
+                      template.
+                    properties:
+                      apiVersion:
+                        description: |-
+                          apiVersion of the template.
+                          apiVersion must be fully qualified domain name followed by / and a version.
+                        maxLength: 317
+                        minLength: 1
+                        pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\/[a-z]([-a-z0-9]*[a-z0-9])?$
+                        type: string
+                      kind:
+                        description: |-
+                          kind of the template.
+                          kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+                        maxLength: 63
+                        minLength: 1
+                        pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                        type: string
+                    required:
+                    - apiVersion
+                    - kind
+                    type: object
                   templateRef:
                     description: templateRef contains the reference to a provider-specific
                       control plane template.
@@ -3304,9 +3506,10 @@ spec:
                     - kind
                     - name
                     type: object
-                required:
-                - templateRef
                 type: object
+                x-kubernetes-validations:
+                - message: either templateRef or template must be set, but not both
+                  rule: has(self.templateRef) != has(self.template)
               infrastructure:
                 description: |-
                   infrastructure is a reference to a local struct that holds the details
@@ -3329,6 +3532,30 @@ spec:
                         maxLength: 1024
                         minLength: 1
                         type: string
+                    type: object
+                  template:
+                    description: template contains a provider-specific infrastructure
+                      cluster template.
+                    properties:
+                      apiVersion:
+                        description: |-
+                          apiVersion of the template.
+                          apiVersion must be fully qualified domain name followed by / and a version.
+                        maxLength: 317
+                        minLength: 1
+                        pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\/[a-z]([-a-z0-9]*[a-z0-9])?$
+                        type: string
+                      kind:
+                        description: |-
+                          kind of the template.
+                          kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+                        maxLength: 63
+                        minLength: 1
+                        pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                        type: string
+                    required:
+                    - apiVersion
+                    - kind
                     type: object
                   templateRef:
                     description: templateRef contains the reference to a provider-specific
@@ -3363,9 +3590,10 @@ spec:
                     - kind
                     - name
                     type: object
-                required:
-                - templateRef
                 type: object
+                x-kubernetes-validations:
+                - message: either templateRef or template must be set, but not both
+                  rule: has(self.templateRef) != has(self.template)
               kubernetesVersions:
                 description: |-
                   kubernetesVersions is the list of Kubernetes versions that can be
@@ -4065,9 +4293,33 @@ spec:
                             bootstrap contains the bootstrap template reference to be used
                             for the creation of worker Machines.
                           properties:
+                            template:
+                              description: template contains a provider-specific BootstrapTemplate
+                                for a MachineDeployment.
+                              properties:
+                                apiVersion:
+                                  description: |-
+                                    apiVersion of the template.
+                                    apiVersion must be fully qualified domain name followed by / and a version.
+                                  maxLength: 317
+                                  minLength: 1
+                                  pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\/[a-z]([-a-z0-9]*[a-z0-9])?$
+                                  type: string
+                                kind:
+                                  description: |-
+                                    kind of the template.
+                                    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+                                  maxLength: 63
+                                  minLength: 1
+                                  pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                  type: string
+                              required:
+                              - apiVersion
+                              - kind
+                              type: object
                             templateRef:
-                              description: templateRef is a required reference to
-                                the BootstrapTemplate for a MachineDeployment.
+                              description: templateRef contains the reference to the
+                                BootstrapTemplate for a MachineDeployment.
                               properties:
                                 apiVersion:
                                   description: |-
@@ -4098,9 +4350,11 @@ spec:
                               - kind
                               - name
                               type: object
-                          required:
-                          - templateRef
                           type: object
+                          x-kubernetes-validations:
+                          - message: either templateRef or template must be set, but
+                              not both
+                            rule: has(self.templateRef) != has(self.template)
                         class:
                           description: |-
                             class denotes a type of worker node present in the cluster,
@@ -4117,7 +4371,7 @@ spec:
                             nodeDeletionTimeoutSeconds:
                               description: |-
                                 nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-                                hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                                hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                                 Defaults to 10 seconds.
                                 NOTE: This value can be overridden while defining a Cluster.Topology using this MachineDeploymentClass.
                               format: int32
@@ -4192,6 +4446,57 @@ spec:
                                   format: int32
                                   minimum: 0
                                   type: integer
+                                unhealthyExpressions:
+                                  description: |-
+                                    unhealthyExpressions contains a list of CEL expressions that determine whether a
+                                    Machine is considered unhealthy. The expressions are combined in a
+                                    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                                  items:
+                                    description: |-
+                                      UnhealthyExpression represents a CEL expression used to determine whether a
+                                      Machine is considered unhealthy.
+                                    properties:
+                                      expression:
+                                        description: |-
+                                          expression is a CEL expression that is evaluated to determine whether a
+                                          Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                                          The following variables are available:
+                                          - machine: the Machine, giving access to is conditions
+                                          - node: the Node hosted on the Machine, giving access to its conditions
+                                            If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                                          The following functions are available on both machine and node:
+                                          - has_condition(type, status): true if a condition with the given type and
+                                            status ("True", "False" or "Unknown") exists.
+                                          - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                                          - has_condition_since(type, status, duration): true if the condition has had the given status
+                                            for at least the given duration (Go duration format, e.g. "5m", "1h").
+                                          - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                                          In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                                          Examples:
+                                          - machine.has_condition_since("Ready", "False", "5m")
+                                          - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                                        maxLength: 1024
+                                        minLength: 1
+                                        type: string
+                                      message:
+                                        description: |-
+                                          message is the message used in the HealthCheckSucceeded condition if this
+                                          expression determines that the Machine is unhealthy.
+                                        maxLength: 256
+                                        minLength: 1
+                                        type: string
+                                    required:
+                                    - expression
+                                    - message
+                                    type: object
+                                  maxItems: 10
+                                  minItems: 1
+                                  type: array
+                                  x-kubernetes-list-type: atomic
                                 unhealthyMachineConditions:
                                   description: |-
                                     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -4385,9 +4690,33 @@ spec:
                             infrastructure contains the infrastructure template reference to be used
                             for the creation of worker Machines.
                           properties:
+                            template:
+                              description: template contains a provider-specific InfrastructureTemplate
+                                for a MachineDeployment.
+                              properties:
+                                apiVersion:
+                                  description: |-
+                                    apiVersion of the template.
+                                    apiVersion must be fully qualified domain name followed by / and a version.
+                                  maxLength: 317
+                                  minLength: 1
+                                  pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\/[a-z]([-a-z0-9]*[a-z0-9])?$
+                                  type: string
+                                kind:
+                                  description: |-
+                                    kind of the template.
+                                    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+                                  maxLength: 63
+                                  minLength: 1
+                                  pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                  type: string
+                              required:
+                              - apiVersion
+                              - kind
+                              type: object
                             templateRef:
-                              description: templateRef is a required reference to
-                                the InfrastructureTemplate for a MachineDeployment.
+                              description: templateRef contains the reference to the
+                                InfrastructureTemplate for a MachineDeployment.
                               properties:
                                 apiVersion:
                                   description: |-
@@ -4418,9 +4747,11 @@ spec:
                               - kind
                               - name
                               type: object
-                          required:
-                          - templateRef
                           type: object
+                          x-kubernetes-validations:
+                          - message: either templateRef or template must be set, but
+                              not both
+                            rule: has(self.templateRef) != has(self.template)
                         metadata:
                           description: |-
                             metadata is the metadata applied to the MachineDeployment and the machines of the MachineDeployment.
@@ -4583,6 +4914,12 @@ spec:
                               required:
                               - type
                               type: object
+                              x-kubernetes-validations:
+                              - message: rollingUpdate can only be set if type is
+                                  RollingUpdate
+                                optionalOldSelf: true
+                                rule: (oldSelf.hasValue() && self == oldSelf.value())
+                                  || !has(self.rollingUpdate) || self.type == 'RollingUpdate'
                           type: object
                         taints:
                           description: |-
@@ -4673,9 +5010,33 @@ spec:
                             bootstrap contains the bootstrap template reference to be used
                             for the creation of the Machines in the MachinePool.
                           properties:
+                            template:
+                              description: template contains a provider-specific BootstrapTemplate
+                                for a MachinePool.
+                              properties:
+                                apiVersion:
+                                  description: |-
+                                    apiVersion of the template.
+                                    apiVersion must be fully qualified domain name followed by / and a version.
+                                  maxLength: 317
+                                  minLength: 1
+                                  pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\/[a-z]([-a-z0-9]*[a-z0-9])?$
+                                  type: string
+                                kind:
+                                  description: |-
+                                    kind of the template.
+                                    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+                                  maxLength: 63
+                                  minLength: 1
+                                  pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                  type: string
+                              required:
+                              - apiVersion
+                              - kind
+                              type: object
                             templateRef:
-                              description: templateRef is a required reference to
-                                the BootstrapTemplate for a MachinePool.
+                              description: templateRef contains the reference to the
+                                BootstrapTemplate for a MachinePool.
                               properties:
                                 apiVersion:
                                   description: |-
@@ -4706,9 +5067,11 @@ spec:
                               - kind
                               - name
                               type: object
-                          required:
-                          - templateRef
                           type: object
+                          x-kubernetes-validations:
+                          - message: either templateRef or template must be set, but
+                              not both
+                            rule: has(self.templateRef) != has(self.template)
                         class:
                           description: |-
                             class denotes a type of machine pool present in the cluster,
@@ -4766,9 +5129,33 @@ spec:
                             infrastructure contains the infrastructure template reference to be used
                             for the creation of the MachinePool.
                           properties:
+                            template:
+                              description: template contains a provider-specific InfrastructureTemplate
+                                for a MachinePool.
+                              properties:
+                                apiVersion:
+                                  description: |-
+                                    apiVersion of the template.
+                                    apiVersion must be fully qualified domain name followed by / and a version.
+                                  maxLength: 317
+                                  minLength: 1
+                                  pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*\/[a-z]([-a-z0-9]*[a-z0-9])?$
+                                  type: string
+                                kind:
+                                  description: |-
+                                    kind of the template.
+                                    kind must consist of alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character.
+                                  maxLength: 63
+                                  minLength: 1
+                                  pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                  type: string
+                              required:
+                              - apiVersion
+                              - kind
+                              type: object
                             templateRef:
-                              description: templateRef is a required reference to
-                                the InfrastructureTemplate for a MachinePool.
+                              description: templateRef contains the reference to the
+                                InfrastructureTemplate for a MachinePool.
                               properties:
                                 apiVersion:
                                   description: |-
@@ -4799,9 +5186,11 @@ spec:
                               - kind
                               - name
                               type: object
-                          required:
-                          - templateRef
                           type: object
+                          x-kubernetes-validations:
+                          - message: either templateRef or template must be set, but
+                              not both
+                            rule: has(self.templateRef) != has(self.template)
                         metadata:
                           description: |-
                             metadata is the metadata applied to the MachinePool.
@@ -5544,7 +5933,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: clusterresourcesetbindings.addons.cluster.x-k8s.io
@@ -5794,7 +6182,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: clusterresourcesets.addons.cluster.x-k8s.io
@@ -6356,7 +6743,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: clusters.cluster.x-k8s.io
@@ -6769,6 +7155,57 @@ spec:
                               type: object
                             maxItems: 100
                             type: array
+                          unhealthyExpressions:
+                            description: |-
+                              unhealthyExpressions contains a list of CEL expressions that determine whether a
+                              Machine is considered unhealthy. The expressions are combined in a
+                              logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                            items:
+                              description: |-
+                                UnhealthyExpression represents a CEL expression used to determine whether a
+                                Machine is considered unhealthy.
+                              properties:
+                                expression:
+                                  description: |-
+                                    expression is a CEL expression that is evaluated to determine whether a
+                                    Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                                    The following variables are available:
+                                    - machine: the Machine, giving access to is conditions
+                                    - node: the Node hosted on the Machine, giving access to its conditions
+                                      If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                                    The following functions are available on both machine and node:
+                                    - has_condition(type, status): true if a condition with the given type and
+                                      status ("True", "False" or "Unknown") exists.
+                                    - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                                    - has_condition_since(type, status, duration): true if the condition has had the given status
+                                      for at least the given duration (Go duration format, e.g. "5m", "1h").
+                                    - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                                    In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                                    Examples:
+                                    - machine.has_condition_since("Ready", "False", "5m")
+                                    - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                                  maxLength: 1024
+                                  minLength: 1
+                                  type: string
+                                message:
+                                  description: |-
+                                    message is the message used in the HealthCheckSucceeded condition if this
+                                    expression determines that the Machine is unhealthy.
+                                  maxLength: 256
+                                  minLength: 1
+                                  type: string
+                              required:
+                              - expression
+                              - message
+                              type: object
+                            maxItems: 10
+                            minItems: 1
+                            type: array
+                            x-kubernetes-list-type: atomic
                           unhealthyMachineConditions:
                             description: |-
                               unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -6856,7 +7293,7 @@ spec:
                       nodeDeletionTimeout:
                         description: |-
                           nodeDeletionTimeout defines how long the controller will attempt to delete the Node that the Machine
-                          hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                          hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                           Defaults to 10 seconds.
                         type: string
                       nodeDrainTimeout:
@@ -7251,6 +7688,57 @@ spec:
                                     type: object
                                   maxItems: 100
                                   type: array
+                                unhealthyExpressions:
+                                  description: |-
+                                    unhealthyExpressions contains a list of CEL expressions that determine whether a
+                                    Machine is considered unhealthy. The expressions are combined in a
+                                    logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                                  items:
+                                    description: |-
+                                      UnhealthyExpression represents a CEL expression used to determine whether a
+                                      Machine is considered unhealthy.
+                                    properties:
+                                      expression:
+                                        description: |-
+                                          expression is a CEL expression that is evaluated to determine whether a
+                                          Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                                          The following variables are available:
+                                          - machine: the Machine, giving access to is conditions
+                                          - node: the Node hosted on the Machine, giving access to its conditions
+                                            If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                                          The following functions are available on both machine and node:
+                                          - has_condition(type, status): true if a condition with the given type and
+                                            status ("True", "False" or "Unknown") exists.
+                                          - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                                          - has_condition_since(type, status, duration): true if the condition has had the given status
+                                            for at least the given duration (Go duration format, e.g. "5m", "1h").
+                                          - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                                          In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                                          Examples:
+                                          - machine.has_condition_since("Ready", "False", "5m")
+                                          - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                                        maxLength: 1024
+                                        minLength: 1
+                                        type: string
+                                      message:
+                                        description: |-
+                                          message is the message used in the HealthCheckSucceeded condition if this
+                                          expression determines that the Machine is unhealthy.
+                                        maxLength: 256
+                                        minLength: 1
+                                        type: string
+                                    required:
+                                    - expression
+                                    - message
+                                    type: object
+                                  maxItems: 10
+                                  minItems: 1
+                                  type: array
+                                  x-kubernetes-list-type: atomic
                                 unhealthyMachineConditions:
                                   description: |-
                                     unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -7354,7 +7842,7 @@ spec:
                             nodeDeletionTimeout:
                               description: |-
                                 nodeDeletionTimeout defines how long the controller will attempt to delete the Node that the Machine
-                                hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                                hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                                 Defaults to 10 seconds.
                               type: string
                             nodeDrainTimeout:
@@ -7638,6 +8126,23 @@ spec:
                                   - name
                                   x-kubernetes-list-type: map
                               type: object
+                            version:
+                              description: |-
+                                version is the optional Kubernetes version for this MachineDeployment.
+                                When set, it overrides Cluster.spec.topology.version for this MachineDeployment only,
+                                enabling manual version management and upgrade scheduling.
+
+                                It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+                                Skew between this version and the control plane version is enforced according to the
+                                Kubernetes version skew policy.
+
+                                If unset, the MachineDeployment uses Cluster.spec.topology.version and is upgraded together with
+                                the Cluster whenever Cluster.spec.topology.version changes.
+                                Once set, the MachineDeployment is upgraded only by changing this field, and the field can be
+                                unset only if this version is equal to Cluster.spec.topology.version.
+                              maxLength: 256
+                              minLength: 1
+                              type: string
                           required:
                           - class
                           - name
@@ -7848,6 +8353,23 @@ spec:
                                   - name
                                   x-kubernetes-list-type: map
                               type: object
+                            version:
+                              description: |-
+                                version is the optional Kubernetes version for this MachinePool.
+                                When set, it overrides Cluster.spec.topology.version for this MachinePool only,
+                                enabling manual version management and upgrade scheduling.
+
+                                It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+                                Skew between this version and the control plane version is enforced according to the
+                                Kubernetes version skew policy.
+
+                                If unset, the MachinePool uses Cluster.spec.topology.version and is upgraded together with
+                                the Cluster whenever Cluster.spec.topology.version changes.
+                                Once set, the MachinePool is upgraded only by changing this field, and the field can be
+                                unset only if this version is equal to Cluster.spec.topology.version.
+                              maxLength: 256
+                              minLength: 1
+                              type: string
                           required:
                           - class
                           - name
@@ -8554,7 +9076,7 @@ spec:
                           nodeDeletionTimeoutSeconds:
                             description: |-
                               nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-                              hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                              hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                               Defaults to 10 seconds.
                             format: int32
                             minimum: 0
@@ -8614,6 +9136,57 @@ spec:
                                 format: int32
                                 minimum: 0
                                 type: integer
+                              unhealthyExpressions:
+                                description: |-
+                                  unhealthyExpressions contains a list of CEL expressions that determine whether a
+                                  Machine is considered unhealthy. The expressions are combined in a
+                                  logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                                items:
+                                  description: |-
+                                    UnhealthyExpression represents a CEL expression used to determine whether a
+                                    Machine is considered unhealthy.
+                                  properties:
+                                    expression:
+                                      description: |-
+                                        expression is a CEL expression that is evaluated to determine whether a
+                                        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                                        The following variables are available:
+                                        - machine: the Machine, giving access to is conditions
+                                        - node: the Node hosted on the Machine, giving access to its conditions
+                                          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                                        The following functions are available on both machine and node:
+                                        - has_condition(type, status): true if a condition with the given type and
+                                          status ("True", "False" or "Unknown") exists.
+                                        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                                        - has_condition_since(type, status, duration): true if the condition has had the given status
+                                          for at least the given duration (Go duration format, e.g. "5m", "1h").
+                                        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                                        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                                        Examples:
+                                        - machine.has_condition_since("Ready", "False", "5m")
+                                        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                                      maxLength: 1024
+                                      minLength: 1
+                                      type: string
+                                    message:
+                                      description: |-
+                                        message is the message used in the HealthCheckSucceeded condition if this
+                                        expression determines that the Machine is unhealthy.
+                                      maxLength: 256
+                                      minLength: 1
+                                      type: string
+                                  required:
+                                  - expression
+                                  - message
+                                  type: object
+                                maxItems: 10
+                                minItems: 1
+                                type: array
+                                x-kubernetes-list-type: atomic
                               unhealthyMachineConditions:
                                 description: |-
                                   unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -8876,6 +9449,7 @@ spec:
                           and it's assumed that the control plane controller does not implement support for this field.
                           When specified against a control plane provider that lacks support for this field, this value will be ignored.
                         format: int32
+                        minimum: 0
                         type: integer
                       rollout:
                         description: rollout allows you to configure the behavior
@@ -9065,7 +9639,7 @@ spec:
                                 nodeDeletionTimeoutSeconds:
                                   description: |-
                                     nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-                                    hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                                    hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                                     Defaults to 10 seconds.
                                   format: int32
                                   minimum: 0
@@ -9141,6 +9715,57 @@ spec:
                                       format: int32
                                       minimum: 0
                                       type: integer
+                                    unhealthyExpressions:
+                                      description: |-
+                                        unhealthyExpressions contains a list of CEL expressions that determine whether a
+                                        Machine is considered unhealthy. The expressions are combined in a
+                                        logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                                      items:
+                                        description: |-
+                                          UnhealthyExpression represents a CEL expression used to determine whether a
+                                          Machine is considered unhealthy.
+                                        properties:
+                                          expression:
+                                            description: |-
+                                              expression is a CEL expression that is evaluated to determine whether a
+                                              Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                                              The following variables are available:
+                                              - machine: the Machine, giving access to is conditions
+                                              - node: the Node hosted on the Machine, giving access to its conditions
+                                                If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                                              The following functions are available on both machine and node:
+                                              - has_condition(type, status): true if a condition with the given type and
+                                                status ("True", "False" or "Unknown") exists.
+                                              - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                                              - has_condition_since(type, status, duration): true if the condition has had the given status
+                                                for at least the given duration (Go duration format, e.g. "5m", "1h").
+                                              - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                                              In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                                              Examples:
+                                              - machine.has_condition_since("Ready", "False", "5m")
+                                              - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                                            maxLength: 1024
+                                            minLength: 1
+                                            type: string
+                                          message:
+                                            description: |-
+                                              message is the message used in the HealthCheckSucceeded condition if this
+                                              expression determines that the Machine is unhealthy.
+                                            maxLength: 256
+                                            minLength: 1
+                                            type: string
+                                        required:
+                                        - expression
+                                        - message
+                                        type: object
+                                      maxItems: 10
+                                      minItems: 1
+                                      type: array
+                                      x-kubernetes-list-type: atomic
                                     unhealthyMachineConditions:
                                       description: |-
                                         unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -9438,6 +10063,7 @@ spec:
                                 and it's assumed that an external entity (like cluster autoscaler) is responsible for the management
                                 of this value.
                               format: int32
+                              minimum: 0
                               type: integer
                             rollout:
                               description: |-
@@ -9515,6 +10141,13 @@ spec:
                                   required:
                                   - type
                                   type: object
+                                  x-kubernetes-validations:
+                                  - message: rollingUpdate can only be set if type
+                                      is RollingUpdate
+                                    optionalOldSelf: true
+                                    rule: (oldSelf.hasValue() && self == oldSelf.value())
+                                      || !has(self.rollingUpdate) || self.type ==
+                                      'RollingUpdate'
                               type: object
                             taints:
                               description: |-
@@ -9620,6 +10253,23 @@ spec:
                                   - name
                                   x-kubernetes-list-type: map
                               type: object
+                            version:
+                              description: |-
+                                version is the optional Kubernetes version for this MachineDeployment.
+                                When set, it overrides Cluster.spec.topology.version for this MachineDeployment only,
+                                enabling manual version management and upgrade scheduling.
+
+                                It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+                                Skew between this version and the control plane version is enforced according to the
+                                Kubernetes version skew policy.
+
+                                If unset, the MachineDeployment uses Cluster.spec.topology.version and is upgraded together with
+                                the Cluster whenever Cluster.spec.topology.version changes.
+                                Once set, the MachineDeployment is upgraded only by changing this field, and the field can be
+                                unset only if this version is equal to Cluster.spec.topology.version.
+                              maxLength: 256
+                              minLength: 1
+                              type: string
                           required:
                           - class
                           - name
@@ -9738,6 +10388,7 @@ spec:
                                 and it's assumed that an external entity (like cluster autoscaler) is responsible for the management
                                 of this value.
                               format: int32
+                              minimum: 0
                               type: integer
                             taints:
                               description: |-
@@ -9843,6 +10494,23 @@ spec:
                                   - name
                                   x-kubernetes-list-type: map
                               type: object
+                            version:
+                              description: |-
+                                version is the optional Kubernetes version for this MachinePool.
+                                When set, it overrides Cluster.spec.topology.version for this MachinePool only,
+                                enabling manual version management and upgrade scheduling.
+
+                                It cannot be greater than Cluster.spec.topology.version and it cannot be decreased.
+                                Skew between this version and the control plane version is enforced according to the
+                                Kubernetes version skew policy.
+
+                                If unset, the MachinePool uses Cluster.spec.topology.version and is upgraded together with
+                                the Cluster whenever Cluster.spec.topology.version changes.
+                                Once set, the MachinePool is upgraded only by changing this field, and the field can be
+                                unset only if this version is equal to Cluster.spec.topology.version.
+                              maxLength: 256
+                              minLength: 1
+                              type: string
                           required:
                           - class
                           - name
@@ -10263,7 +10931,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: extensionconfigs.runtime.cluster.x-k8s.io
@@ -11007,7 +11674,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: ipaddressclaims.ipam.cluster.x-k8s.io
@@ -11627,7 +12293,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: ipaddresses.ipam.cluster.x-k8s.io
@@ -11982,7 +12647,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: machinedeployments.cluster.x-k8s.io
@@ -12462,7 +13126,7 @@ spec:
                       nodeDeletionTimeout:
                         description: |-
                           nodeDeletionTimeout defines how long the controller will attempt to delete the Node that the Machine
-                          hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                          hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                           Defaults to 10 seconds.
                         type: string
                       nodeDrainTimeout:
@@ -12975,7 +13639,11 @@ spec:
                     type: string
                 type: object
               paused:
-                description: paused indicates that the deployment is paused.
+                description: |-
+                  paused when set to true indicates that the MachineDeployment should halt
+                  rolling out changes to its Machines.
+
+                  When only the rollout is paused, other changes such as scaling up, down or remediation are still allowed.
                 type: boolean
               remediation:
                 description: remediation controls how unhealthy Machines are remediated.
@@ -13100,6 +13768,11 @@ spec:
                     required:
                     - type
                     type: object
+                    x-kubernetes-validations:
+                    - message: rollingUpdate can only be set if type is RollingUpdate
+                      optionalOldSelf: true
+                      rule: (oldSelf.hasValue() && self == oldSelf.value()) || !has(self.rollingUpdate)
+                        || self.type == 'RollingUpdate'
                 type: object
               selector:
                 description: |-
@@ -13248,7 +13921,7 @@ spec:
                           nodeDeletionTimeoutSeconds:
                             description: |-
                               nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-                              hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                              hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                               Defaults to 10 seconds.
                             format: int32
                             minimum: 0
@@ -13725,7 +14398,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: machinedrainrules.cluster.x-k8s.io
@@ -14182,7 +14854,8 @@ spec:
                       with the next group.
                       "Skip" means that the Pods to which this MachineDrainRule applies will be skipped during drain.
                       "WaitCompleted" means that the pods to which this MachineDrainRule applies will never be evicted
-                      and we wait for them to be completed, it is enforced that pods marked with this behavior always have Order=0.
+                      and we wait for them to be completed (i.e. Pod phase Succeeded or Failed, or Pod removed from the Node),
+                      it is enforced that pods marked with this behavior always have Order=0.
                     enum:
                     - Drain
                     - Skip
@@ -14513,7 +15186,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: machinehealthchecks.cluster.x-k8s.io
@@ -14750,6 +15422,57 @@ spec:
                   type: object
                 maxItems: 100
                 type: array
+              unhealthyExpressions:
+                description: |-
+                  unhealthyExpressions contains a list of CEL expressions that determine whether a
+                  Machine is considered unhealthy. The expressions are combined in a
+                  logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                items:
+                  description: |-
+                    UnhealthyExpression represents a CEL expression used to determine whether a
+                    Machine is considered unhealthy.
+                  properties:
+                    expression:
+                      description: |-
+                        expression is a CEL expression that is evaluated to determine whether a
+                        Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                        The following variables are available:
+                        - machine: the Machine, giving access to is conditions
+                        - node: the Node hosted on the Machine, giving access to its conditions
+                          If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                        The following functions are available on both machine and node:
+                        - has_condition(type, status): true if a condition with the given type and
+                          status ("True", "False" or "Unknown") exists.
+                        - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                        - has_condition_since(type, status, duration): true if the condition has had the given status
+                          for at least the given duration (Go duration format, e.g. "5m", "1h").
+                        - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                        In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                        Examples:
+                        - machine.has_condition_since("Ready", "False", "5m")
+                        - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                      maxLength: 1024
+                      minLength: 1
+                      type: string
+                    message:
+                      description: |-
+                        message is the message used in the HealthCheckSucceeded condition if this
+                        expression determines that the Machine is unhealthy.
+                      maxLength: 256
+                      minLength: 1
+                      type: string
+                  required:
+                  - expression
+                  - message
+                  type: object
+                maxItems: 10
+                minItems: 1
+                type: array
+                x-kubernetes-list-type: atomic
               unhealthyMachineConditions:
                 description: |-
                   unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -15053,6 +15776,57 @@ spec:
                     format: int32
                     minimum: 0
                     type: integer
+                  unhealthyExpressions:
+                    description: |-
+                      unhealthyExpressions contains a list of CEL expressions that determine whether a
+                      Machine is considered unhealthy. The expressions are combined in a
+                      logical OR, i.e. if any of the expressions evaluates to true, the machine is unhealthy.
+                    items:
+                      description: |-
+                        UnhealthyExpression represents a CEL expression used to determine whether a
+                        Machine is considered unhealthy.
+                      properties:
+                        expression:
+                          description: |-
+                            expression is a CEL expression that is evaluated to determine whether a
+                            Machine is unhealthy. It must evaluate to a bool; true means unhealthy.
+
+                            The following variables are available:
+                            - machine: the Machine, giving access to is conditions
+                            - node: the Node hosted on the Machine, giving access to its conditions
+                              If the Machine has no Node yet, expressions referencing node evaluate to false.
+
+                            The following functions are available on both machine and node:
+                            - has_condition(type, status): true if a condition with the given type and
+                              status ("True", "False" or "Unknown") exists.
+                            - has_condition(type, status, reason): like above, additionally requiring the given reason.
+                            - has_condition_since(type, status, duration): true if the condition has had the given status
+                              for at least the given duration (Go duration format, e.g. "5m", "1h").
+                            - has_condition_since(type, status, reason, duration): like above, additionally requiring the given reason.
+
+                            In addition, the standard CEL functions and operators can be used, e.g. to combine checks with && and ||.
+
+                            Examples:
+                            - machine.has_condition_since("Ready", "False", "5m")
+                            - node.has_condition_since("Ready", "False", "5m") && !node.has_condition("MaintenanceInProgress", "True")
+                          maxLength: 1024
+                          minLength: 1
+                          type: string
+                        message:
+                          description: |-
+                            message is the message used in the HealthCheckSucceeded condition if this
+                            expression determines that the Machine is unhealthy.
+                          maxLength: 256
+                          minLength: 1
+                          type: string
+                      required:
+                      - expression
+                      - message
+                      type: object
+                    maxItems: 10
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: atomic
                   unhealthyMachineConditions:
                     description: |-
                       unhealthyMachineConditions contains a list of the machine conditions that determine
@@ -15461,7 +16235,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: machinepools.cluster.x-k8s.io
@@ -15733,7 +16506,7 @@ spec:
                       nodeDeletionTimeout:
                         description: |-
                           nodeDeletionTimeout defines how long the controller will attempt to delete the Node that the Machine
-                          hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                          hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                           Defaults to 10 seconds.
                         type: string
                       nodeDrainTimeout:
@@ -16385,7 +17158,7 @@ spec:
                           nodeDeletionTimeoutSeconds:
                             description: |-
                               nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-                              hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                              hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                               Defaults to 10 seconds.
                             format: int32
                             minimum: 0
@@ -16931,7 +17704,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: machines.cluster.x-k8s.io
@@ -17130,7 +17902,7 @@ spec:
               nodeDeletionTimeout:
                 description: |-
                   nodeDeletionTimeout defines how long the controller will attempt to delete the Node that the Machine
-                  hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                  hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                   Defaults to 10 seconds.
                 type: string
               nodeDrainTimeout:
@@ -17379,6 +18151,13 @@ spec:
                   deletion contains information relating to removal of the Machine.
                   Only present when the Machine has a deletionTimestamp and drain or wait for volume detach started.
                 properties:
+                  nodeDeletionStartTime:
+                    description: |-
+                      nodeDeletionStartTime is the time when the deletion of the Node started and is used to determine
+                      if the NodeDeletionTimeout is exceeded.
+                      Only present when the Machine has a deletionTimestamp and deleting the Node had been started.
+                    format: date-time
+                    type: string
                   nodeDrainStartTime:
                     description: |-
                       nodeDrainStartTime is the time when the drain of the node started and is used to determine
@@ -17501,6 +18280,9 @@ spec:
                     description: OS Image reported by the node from /etc/os-release
                       (e.g. Debian GNU/Linux 7 (wheezy)).
                     type: string
+                  runningInUserNamespace:
+                    description: Whether the node is running in a user namespace.
+                    type: boolean
                   swap:
                     description: Swap Info reported by the node.
                     properties:
@@ -17825,7 +18607,7 @@ spec:
                   nodeDeletionTimeoutSeconds:
                     description: |-
                       nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-                      hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                      hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                       Defaults to 10 seconds.
                     format: int32
                     minimum: 0
@@ -18146,6 +18928,13 @@ spec:
                   deletion contains information relating to removal of the Machine.
                   Only present when the Machine has a deletionTimestamp and drain or wait for volume detach started.
                 properties:
+                  nodeDeletionStartTime:
+                    description: |-
+                      nodeDeletionStartTime is the time when the deletion of the Node started and is used to determine
+                      if the nodeDeletionTimeoutSeconds is exceeded.
+                      Only present when the Machine has a deletionTimestamp and deleting the Node had been started.
+                    format: date-time
+                    type: string
                   nodeDrainStartTime:
                     description: |-
                       nodeDrainStartTime is the time when the drain of the node started and is used to determine
@@ -18359,6 +19148,9 @@ spec:
                     description: OS Image reported by the node from /etc/os-release
                       (e.g. Debian GNU/Linux 7 (wheezy)).
                     type: string
+                  runningInUserNamespace:
+                    description: Whether the node is running in a user namespace.
+                    type: boolean
                   swap:
                     description: Swap Info reported by the node.
                     properties:
@@ -18439,7 +19231,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: capi-system/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     cluster.x-k8s.io/provider: cluster-api
   name: machinesets.cluster.x-k8s.io
@@ -18797,7 +19588,7 @@ spec:
                       nodeDeletionTimeout:
                         description: |-
                           nodeDeletionTimeout defines how long the controller will attempt to delete the Node that the Machine
-                          hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                          hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                           Defaults to 10 seconds.
                         type: string
                       nodeDrainTimeout:
@@ -19487,7 +20278,7 @@ spec:
                           nodeDeletionTimeoutSeconds:
                             description: |-
                               nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-                              hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                              hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                               Defaults to 10 seconds.
                             format: int32
                             minimum: 0
@@ -20270,7 +21061,7 @@ spec:
         - --leader-elect
         - --diagnostics-address=${CAPI_DIAGNOSTICS_ADDRESS:=:8443}
         - --insecure-diagnostics=${CAPI_INSECURE_DIAGNOSTICS:=false}
-        - --feature-gates=MachinePool=${EXP_MACHINE_POOL:=true},ClusterTopology=${CLUSTER_TOPOLOGY:=false},RuntimeSDK=${EXP_RUNTIME_SDK:=false},MachineSetPreflightChecks=${EXP_MACHINE_SET_PREFLIGHT_CHECKS:=true},MachineWaitForVolumeDetachConsiderVolumeAttachments=${EXP_MACHINE_WAITFORVOLUMEDETACH_CONSIDER_VOLUMEATTACHMENTS:=true},PriorityQueue=${EXP_PRIORITY_QUEUE:=true},ReconcilerRateLimiting=${EXP_RECONCILER_RATE_LIMITING:=true},InPlaceUpdates=${EXP_IN_PLACE_UPDATES:=false},MachineTaintPropagation=${EXP_MACHINE_TAINT_PROPAGATION:=false}
+        - --feature-gates=MachinePool=${EXP_MACHINE_POOL:=true},ClusterTopology=${CLUSTER_TOPOLOGY:=true},RuntimeSDK=${EXP_RUNTIME_SDK:=false},MachineSetPreflightChecks=${EXP_MACHINE_SET_PREFLIGHT_CHECKS:=true},PriorityQueue=${EXP_PRIORITY_QUEUE:=true},ReconcilerRateLimiting=${EXP_RECONCILER_RATE_LIMITING:=true},InPlaceUpdates=${EXP_IN_PLACE_UPDATES:=false},MachineTaintPropagation=${EXP_MACHINE_TAINT_PROPAGATION:=true},ClusterClassInlineTemplates=${EXP_CLUSTERCLASS_INLINE_TEMPLATES:=false},ClusterTopologyWorkerVersionPinning=${EXP_CLUSTER_TOPOLOGY_WORKER_VERSION_PINNING:=false}
         command:
         - /manager
         env:
@@ -20286,7 +21077,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        image: registry.k8s.io/cluster-api/cluster-api-controller:v1.14.5
+        image: registry.k8s.io/cluster-api/cluster-api-controller:v1.15.1
         imagePullPolicy: IfNotPresent
         livenessProbe:
           httpGet:
