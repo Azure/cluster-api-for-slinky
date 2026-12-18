@@ -210,13 +210,14 @@ def test_slurm_nodeset_values_pin_pods_to_initial_node() -> None:
         SlurmNodeSetSpec(name="compute", node_type="compute", replicas=1)
     )
 
-    assert values["pinToNode"] is True
+    assert values["scaleStrategy"] == {"statefulset": {"pinToNode": True}}
+    assert "pinToNode" not in values
     assert values["preferKubernetesNodeName"] is True
     assert values["pruneSlurmNodeRecords"] == "Auto"
     assert values["oversubscribeNode"] is False
     assert values["slurmd"]["image"] == {
         "repository": "ghcr.io/slinkyproject/slurmd",
-        "tag": "26.05-ubuntu24.04",
+        "tag": "26.05-ubuntu26.04",
     }
     assert values["podSpec"]["affinity"]["nodeAffinity"][
         "requiredDuringSchedulingIgnoredDuringExecution"
@@ -239,7 +240,6 @@ def test_slurm_bridge_uses_compute_partition_and_controller_placement() -> None:
             "tolerations": placement["tolerations"],
         },
         "admission": placement,
-        "controllers": placement,
         "scheduler": placement,
     }
 
@@ -300,7 +300,7 @@ def test_bridge_resources_and_readiness_in_both_chart_paths(plain_http: bool) ->
 
         def verify(values):
             version, status, ready, ready_dependencies, token_dependencies, bridge_dependencies = values
-            assert version == "1.2.5"
+            assert version == "1.3.1"
             assert status["name"] == "slurm-bridge"
             assert ready is True
             bridge = resources["slurm-bridge"]
@@ -356,7 +356,7 @@ def test_slurm_values_use_container_compatible_cgroups() -> None:
 
 
 def test_slinky_chart_supports_nodeset_oversubscription_control() -> None:
-    assert _SLINKY_CHART_VERSION == "1.2.5"
+    assert _SLINKY_CHART_VERSION == "1.3.1"
 
 
 def test_prometheus_server_address_uses_helm_release_name() -> None:

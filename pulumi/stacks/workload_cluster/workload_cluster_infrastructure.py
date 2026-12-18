@@ -30,8 +30,16 @@ POD_SECURITY_PRIVILEGED_LABELS = {
 
 CLUSTER_AUTOSCALER_DISCOVERY_LABEL = "ca4s.azure.com/autoscaler-enabled"
 CLUSTER_AUTOSCALER_DISCOVERY_LABEL_VALUE = "true"
-NATIVE_WORKLOAD_FEATURE_GATES = "GenericWorkload=true,WorkloadWithJob=true"
-NATIVE_WORKLOAD_RUNTIME_CONFIG = "scheduling.k8s.io/v1alpha2=true"
+NATIVE_WORKLOAD_FEATURE_GATES = (
+    "GenericWorkload=true,WorkloadWithJob=true,"
+    "CompositePodGroup=true,TopologyAwareWorkloadScheduling=true"
+)
+NATIVE_WORKLOAD_SCHEDULER_FEATURE_GATES = (
+    "GenericWorkload=true,WorkloadWithJob=true"
+)
+NATIVE_WORKLOAD_RUNTIME_CONFIG = (
+    "scheduling.k8s.io/v1beta1=true,scheduling.k8s.io/v1alpha3=true"
+)
 
 _CLUSTER_AUTOSCALER_CHART_REPO = "https://kubernetes.github.io/autoscaler"
 _CLUSTER_AUTOSCALER_CHART_NAME = "cluster-autoscaler"
@@ -137,7 +145,7 @@ def _cluster_autoscaler_values(
     return {
         "fullnameOverride": fullname,
         "cloudProvider": "clusterapi",
-        "image": {"tag": "v1.36.2"},
+        "image": {"tag": "v1.37.0"},
         "clusterAPIMode": "kubeconfig-incluster",
         "clusterAPIKubeconfigSecret": kubeconfig_secret_name,
         "clusterAPIWorkloadKubeconfigPath": (

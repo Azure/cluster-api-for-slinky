@@ -215,7 +215,7 @@ outer grants, and teardown keeps them until the inner cluster is deleted.
 
 Azure BYO also installs the cloud-provider-azure `acr-credential-provider` on
 every control-plane and worker node before kubeadm runs. The binary is pinned
-to version `v1.36.12` and verified against the release SHA-256 for the node's
+to version `v1.37.6` and verified against the release SHA-256 for the node's
 amd64 or arm64 architecture. Kubelet invokes it only for the generated ACR
 hostname. The provider reads `/etc/kubernetes/azure.json`, obtains a token for the
 VM's user-assigned identity through Azure Instance Metadata Service, and

@@ -166,7 +166,7 @@ kindV1Alpha4Cluster:
     ipFamily: dual
   nodes:
   - role: control-plane
-    image: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     extraMounts:
     # Docker Hub mirror for in-cluster pod pulls. Host Docker still handles the
     # node image pull before these containers exist.
@@ -177,7 +177,7 @@ kindV1Alpha4Cluster:
     - hostPath: /var/run/docker.sock
       containerPath: /var/run/docker.sock
   - role: worker
-    image: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
     extraMounts:
     # Docker Hub mirror for in-cluster pod pulls. Host Docker still handles the
     # node image pull before these containers exist.

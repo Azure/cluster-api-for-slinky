@@ -6,19 +6,19 @@ config:
   ca4s-infra:builds:
     slurm-operator:
       builder: docker-image
-      sourceRef: c6837713bceb4b0c488f01cf56023e27453f05ad
+      sourceRef: 7c7b4cb5f93b20486ccc07b01116fccfd4758db4
       imageName: slurm-operator
       target: manager
       repositoryUrl: https://github.com/SlinkyProject/slurm-operator.git
     slurm-operator-webhook:
       builder: docker-image
-      sourceRef: c6837713bceb4b0c488f01cf56023e27453f05ad
+      sourceRef: 7c7b4cb5f93b20486ccc07b01116fccfd4758db4
       imageName: slurm-operator-webhook
       target: webhook
       repositoryUrl: https://github.com/SlinkyProject/slurm-operator.git
     slinky-charts:
       builder: slinky-charts
-      sourceRef: c6837713bceb4b0c488f01cf56023e27453f05ad
+      sourceRef: 7c7b4cb5f93b20486ccc07b01116fccfd4758db4
       repositoryUrl: https://github.com/SlinkyProject/slurm-operator.git
   ca4s-infra:initStack:
     controlPlane:

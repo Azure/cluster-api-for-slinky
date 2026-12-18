@@ -44,7 +44,7 @@ from stacks.workload_cluster.workload_cluster_infrastructure_azure_byo import (
 
 
 _CLUSTER_CLASS = "azure-byo"
-_DEFAULT_KUBERNETES_VERSION = "v1.36.8"
+_DEFAULT_KUBERNETES_VERSION = "v1.37.4"
 _DEFAULT_CONTROL_PLANE_VM_SIZE = "Standard_D2as_v5"
 _DEFAULT_WORKER_VM_SIZE = "Standard_D2as_v5"
 _DEFAULT_SSH_USERNAME = "capi"
@@ -107,9 +107,9 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
     @classmethod
     def validate_kubernetes_version(cls, value: str) -> str:
         match = _KUBERNETES_VERSION_PATTERN.fullmatch(value)
-        if match is None or tuple(map(int, match.groups())) < (1, 36):
+        if match is None or tuple(map(int, match.groups())) < (1, 37):
             raise ValueError(
-                "kubernetes_version must be v1.36 or newer for native PodGroup support"
+                "kubernetes_version must be v1.37 or newer for native PodGroup support"
             )
         return value
 

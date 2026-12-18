@@ -264,6 +264,13 @@ def test_local_control_plane_enables_native_podgroups() -> None:
     configuration = _cluster_configuration()
     feature_gates = [{
         "name": "feature-gates",
+        "value": (
+            "GenericWorkload=true,WorkloadWithJob=true,"
+            "CompositePodGroup=true,TopologyAwareWorkloadScheduling=true"
+        ),
+    }]
+    scheduler_feature_gates = [{
+        "name": "feature-gates",
         "value": "GenericWorkload=true,WorkloadWithJob=true",
     }]
     assert configuration == {
@@ -271,11 +278,14 @@ def test_local_control_plane_enables_native_podgroups() -> None:
             "certSANs": ["localhost", "127.0.0.1", "0.0.0.0", "host.docker.internal"],
             "extraArgs": [
                 *feature_gates,
-                {"name": "runtime-config", "value": "scheduling.k8s.io/v1alpha2=true"},
+                {
+                    "name": "runtime-config",
+                    "value": "scheduling.k8s.io/v1beta1=true,scheduling.k8s.io/v1alpha3=true",
+                },
             ],
         },
         "controllerManager": {"extraArgs": feature_gates},
-        "scheduler": {"extraArgs": feature_gates},
+        "scheduler": {"extraArgs": scheduler_feature_gates},
     }
 
 

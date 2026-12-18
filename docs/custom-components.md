@@ -16,25 +16,27 @@ The refreshed defaults use the following compatible component versions:
 | External Secrets / cert-manager | `2.15.0` / `1.21.3` |
 | CAPI Operator / core, kubeadm providers and CAPD | `0.30.1` / `1.14.5` |
 | CAPZ | `1.28.1`, including its bundled ASO (`2.20.0`) |
-| Local Kubernetes / Azure BYO Kubernetes / Calico | `1.36.4` / `1.36.8` / `3.33.1` |
-| Cluster Autoscaler chart / image | `9.61.0` / `1.36.2` |
-| Azure CCM chart / CCM and cloud-node-manager images | `1.36.0` / `1.36.12` |
+| Local / Azure BYO / AKS Kubernetes | `1.37.0` / `1.37.4` / `1.37.2` |
+| Calico | `3.33.1` |
+| Cluster Autoscaler chart / image | `9.61.0` / `1.37.0` |
+| Azure CCM chart / CCM and cloud-node-manager images | `1.37.4` / `1.37.6` |
 | KEDA / kube-prometheus-stack | `2.21.2` / `96.4.0` |
-| Slurm Bridge / released Slurm chart fallback | `1.2.5` / `1.2.5` |
+| Slurm Bridge / released Slurm chart fallback | `1.3.1` / `1.3.1` |
 | Workload local-path-provisioner / Alpine sidecars | `0.0.39` / `3.25.1` |
 
 Autoscaler and Azure cloud-provider **image** tags are explicit: their Helm
-chart defaults otherwise select different Kubernetes minors. CAPZ source builds
-pin `v1.28.1` plus the `AzureManagedControlPlane` empty-`adminGroupObjectIDs`
-update fix (`kubernetes-sigs/cluster-api-provider-azure#6930`, commit
+chart defaults otherwise select different Kubernetes minors or patch releases.
+CAPZ source builds pin `v1.28.1` plus the `AzureManagedControlPlane`
+empty-`adminGroupObjectIDs` update fix
+(`kubernetes-sigs/cluster-api-provider-azure#6930`, commit
 `8ff4a0e1e2538f60a28887b0dfba32cd59e47430`) for both controller and provider
 bundle. Slinky source builds pin the aligned naming branch revision
-`c6837713bceb4b0c488f01cf56023e27453f05ad` for operator, webhook and all charts.
+`7c7b4cb5f93b20486ccc07b01116fccfd4758db4` (rebased onto upstream `main`) for
+operator, webhook and all charts.
 
 Azure BYO uses the CAPZ community-gallery image matching its Kubernetes patch.
-Its `1.36.8` default is published in `westus2`; the local Kind `1.36.4` image is
-not available there as a CAPZ gallery image. Check regional gallery replication
-before choosing a different BYO patch or region.
+Its `1.37.4` default is published in `westus2`. Check regional gallery
+replication before choosing a different BYO patch or region.
 
 Gitea uses the application shipped by its chart; the separate v28 migration is
 not part of this refresh. AKS Kubernetes versions remain region-dependent and
@@ -350,10 +352,10 @@ does not show these three local chart deployments. See
 [Container Registry Setup](container-registries.md) for details about which
 clients use each local registry route.
 
-Every workload cluster also installs `slurm-bridge` chart `1.2.5`. CA4S creates
+Every workload cluster also installs `slurm-bridge` chart `1.3.1`. CA4S creates
 a `Token` backed by the Slurm chart's `slurm-auth-jwt` key, uses the generated
 `slurm-bridge-token` Secret, and targets the `compute` Slurm partition. Bridge
-admission, controller, and scheduler pods run on controller nodes. Slurm
+admission and combined scheduler/controller pods run on controller nodes. Slurm
 NodeSet pods tolerate the bridge's `slinky.slurm.net/managed-node` `NoExecute`
 taint so the bridge can co-schedule Kubernetes workloads on mapped Slurm nodes
 without evicting `slurmd`.
@@ -363,14 +365,11 @@ until Slurm MCS configuration is added.
 
 CA4S enables the operator's Pod-binding webhook with a fail-closed policy so
 Node-derived Slurm names are resolved before workers start. Pinned workers
-prefer Kubernetes-derived names, and `pruneSlurmNodeRecords: Auto` removes
-obsolete identities after replacement. The legacy `pinToNode` chart value is
-retained for compatibility with the published 1.2.x charts; source-built 1.3.x
-charts translate it into `scaleStrategy.statefulset.pinToNode`.
+prefer Kubernetes-derived names (`scaleStrategy.statefulset.pinToNode: true`),
+and `pruneSlurmNodeRecords: Auto` removes obsolete identities after replacement.
 
 The Slurm controller uses `ReturnToService=2` so a valid worker registration
 after Pod recreation can clear the operator's termination `DOWN` state.
-`DRAIN` continues to protect terminating workers and running workloads.
 
 Autoscaled NodeSets also install a controller-side capacity collector using
 the Slurm controller image's Python and CLI. Its worker-demand metric combines
@@ -378,10 +377,12 @@ busy workers with eligible pending node requests; failed collection is not
 reported as zero demand. See [Autoscaling](autoscaling.md) for filtering,
 array concurrency, limitations and the healthy-target Prometheus query.
 
-Local and Azure BYO workload clusters use Kubernetes 1.36 or newer and enable
-the `GenericWorkload` and `WorkloadWithJob` feature gates together with the
-`scheduling.k8s.io/v1alpha2` API. This enables native `Workload` and `PodGroup`
-gang scheduling, including the Job controller's `spec.scheduling` integration.
+Local and Azure BYO workload clusters use Kubernetes 1.37 or newer and enable
+the `GenericWorkload`, `WorkloadWithJob`, `CompositePodGroup`, and
+`TopologyAwareWorkloadScheduling` feature gates together with the
+`scheduling.k8s.io/v1beta1` and `scheduling.k8s.io/v1alpha3` APIs. This enables
+native `Workload`, `PodGroup`, and `CompositePodGroup` gang scheduling,
+including the Job controller's `spec.scheduling` integration.
 AKS does not expose these managed control-plane flags. CA4S does not yet install
 the JobSet controller; JobSet workloads require that addon separately.
 

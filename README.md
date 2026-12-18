@@ -29,10 +29,10 @@ Install the following:
 
 Use Pulumi CLI `3.281.0`, matching the PKO Python workspace image and Python SDK
 minimum, and Helm `3.22.2`. The tested management and local workload node image
-is Kubernetes `1.36.4`, pinned by digest. `kubectl 1.35.12` supports both these
-clusters and the AKS sample's `1.34` default; choose a different client if your
-managed-cluster version requires it. Changing the Kind node-image pin requires
-recreating existing local clusters.
+is Kubernetes `1.37.0`, pinned by digest. `kubectl 1.37.4` matches the `1.37`
+local, Azure BYO (`1.37.4`), and AKS (`1.37.2`) defaults; choose a different
+client if your managed-cluster version requires it. Changing the Kind node-image
+pin requires recreating existing local clusters.
 
 ### Recommended local setup
 

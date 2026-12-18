@@ -34,6 +34,7 @@ from stacks.workload_cluster.workload_cluster_infrastructure import (
     CONTROLLER_NODE_TYPE,
     NATIVE_WORKLOAD_FEATURE_GATES,
     NATIVE_WORKLOAD_RUNTIME_CONFIG,
+    NATIVE_WORKLOAD_SCHEDULER_FEATURE_GATES,
     controller_taint,
     machine_deployment_labels,
     worker_labels,
@@ -54,13 +55,13 @@ _ACR_PROVIDER_DIR = "/var/lib/kubelet/credential-provider"
 _ACR_PROVIDER_CONFIG = "/var/lib/kubelet/credential-provider-config.yaml"
 _INSTALL_ACR_PROVIDER = """set -eu
 case "$(uname -m)" in
-    x86_64) arch=amd64; checksum=22e88d2e6ac8c1bfc19d04d41135c8a7fe6dc0d0e6560059761b1f53ed987da4 ;;
-    aarch64|arm64) arch=arm64; checksum=ae051f66dec059d33b5a81ef0dee40561c72741bc02bd949b2dfc1ac51794fc2 ;;
+    x86_64) arch=amd64; checksum=24f36b8bfb6d1b0913f7b3280e2f35d484e00cec9e6a428ede5254fe058f5799 ;;
+    aarch64|arm64) arch=arm64; checksum=f953f25aa5a8fba973623a43466848f430f18acda9a4cbb872d8758dd70fd02b ;;
     *) echo 'Unsupported ACR credential provider architecture' >&2; exit 1 ;;
 esac
 download=$(mktemp)
 trap 'rm -f "$download"' EXIT
-curl -fsSL --retry 5 "https://github.com/kubernetes-sigs/cloud-provider-azure/releases/download/v1.36.12/azure-acr-credential-provider-linux-$arch" -o "$download"
+curl -fsSL --retry 5 "https://github.com/kubernetes-sigs/cloud-provider-azure/releases/download/v1.37.6/azure-acr-credential-provider-linux-$arch" -o "$download"
 printf '%s  %s\\n' "$checksum" "$download" | sha256sum -c -
 install -D -m 0755 "$download" /var/lib/kubelet/credential-provider/acr-credential-provider
 """
@@ -420,7 +421,7 @@ def _kubeadm_control_plane_spec(
             },
             "scheduler": {
                 "extraArgs": {
-                    "feature-gates": NATIVE_WORKLOAD_FEATURE_GATES,
+                    "feature-gates": NATIVE_WORKLOAD_SCHEDULER_FEATURE_GATES,
                 }
             },
         },

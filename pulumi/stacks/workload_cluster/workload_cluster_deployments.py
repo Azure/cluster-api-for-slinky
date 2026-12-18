@@ -52,11 +52,11 @@ _SLURM_CAPACITY_PORT = 9091
 _SLURM_CAPACITY_IMAGE = "ghcr.io/slinkyproject/slurmctld:26.05-ubuntu26.04"
 
 _SLINKY_CHART_OCI_PREFIX = "oci://ghcr.io/slinkyproject/charts"
-_SLINKY_CHART_VERSION = "1.2.5"
+_SLINKY_CHART_VERSION = "1.3.1"
 _SLINKY_OPERATOR_NAMESPACE = "slinky"
 _SLURM_NAMESPACE = "slurm"
 _SLURM_BRIDGE_CHART = "oci://ghcr.io/slinkyproject/charts/slurm-bridge"
-_SLURM_BRIDGE_CHART_VERSION = "1.2.5"
+_SLURM_BRIDGE_CHART_VERSION = "1.3.1"
 _SLURM_BRIDGE_NAMESPACE = "slurm-bridge"
 _SLURM_BRIDGE_PARTITION = "compute"
 _SLURM_BRIDGE_SCHEDULER_NAME = "slurm-bridge-scheduler"
@@ -175,7 +175,6 @@ def _slurm_bridge_values() -> dict[str, object]:
             "tolerations": controller_tolerations(),
         },
         "admission": placement,
-        "controllers": placement,
         "scheduler": placement,
     }
 
@@ -336,7 +335,7 @@ def _slurm_nodeset_values(node_set: SlurmNodeSetSpec) -> dict[str, object]:
         "slurmd": {
             "image": {
                 "repository": "ghcr.io/slinkyproject/slurmd",
-                "tag": "26.05-ubuntu24.04",
+                "tag": "26.05-ubuntu26.04",
             },
             "args": [],
             "resources": {},
@@ -354,7 +353,9 @@ def _slurm_nodeset_values(node_set: SlurmNodeSetSpec) -> dict[str, object]:
             "type": "RollingUpdate",
             "rollingUpdate": {"maxUnavailable": "25%"},
         },
-        "pinToNode": True,
+        "scaleStrategy": {
+            "statefulset": {"pinToNode": True},
+        },
         "preferKubernetesNodeName": True,
         "pruneSlurmNodeRecords": "Auto",
         "oversubscribeNode": False,

@@ -55,6 +55,7 @@ from stacks.workload_cluster.workload_cluster_infrastructure import (
     CONTROLLER_NODE_TYPE,
     NATIVE_WORKLOAD_FEATURE_GATES,
     NATIVE_WORKLOAD_RUNTIME_CONFIG,
+    NATIVE_WORKLOAD_SCHEDULER_FEATURE_GATES,
     NODE_TYPE_LABEL,
     controller_taint,
     machine_deployment_labels,
@@ -70,10 +71,10 @@ _CONTROL_PLANE_API_VERSION = "controlplane.cluster.x-k8s.io/v1beta2"
 _INFRASTRUCTURE_API_VERSION = "infrastructure.cluster.x-k8s.io/v1beta2"
 
 _NAMESPACE = "default"
-_KUBERNETES_VERSION = "v1.36.4"
+_KUBERNETES_VERSION = "v1.37.0"
 _KIND_NODE_IMAGE = (
-    "kindest/node:v1.36.4@sha256:"
-    "099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed"
+    "kindest/node:v1.37.0@sha256:"
+    "a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5"
 )
 _POD_CIDR = "192.168.0.0/16"
 _SERVICE_CIDR = "10.128.0.0/12"
@@ -279,6 +280,12 @@ def _cluster_configuration() -> dict[str, object]:
     feature_gates = [
         {"name": "feature-gates", "value": NATIVE_WORKLOAD_FEATURE_GATES}
     ]
+    scheduler_feature_gates = [
+        {
+            "name": "feature-gates",
+            "value": NATIVE_WORKLOAD_SCHEDULER_FEATURE_GATES,
+        }
+    ]
     return {
         "apiServer": {
             "certSANs": [
@@ -296,7 +303,7 @@ def _cluster_configuration() -> dict[str, object]:
             ],
         },
         "controllerManager": {"extraArgs": feature_gates},
-        "scheduler": {"extraArgs": feature_gates},
+        "scheduler": {"extraArgs": scheduler_feature_gates},
     }
 
 

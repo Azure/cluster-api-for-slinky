@@ -22,7 +22,7 @@ _AZURE_CCM_CHART_REPO = (
     "https://raw.githubusercontent.com/kubernetes-sigs/cloud-provider-azure/master/helm/repo"
 )
 _AZURE_CCM_CHART_NAME = "cloud-provider-azure"
-_AZURE_CCM_CHART_VERSION = "1.36.0"
+_AZURE_CCM_CHART_VERSION = "1.37.4"
 _AZURE_CCM_RELEASE_NAME = "cloud-provider-azure-oot"
 
 _CALICO_VERSION = "v3.33.1"
@@ -78,7 +78,7 @@ def _azure_cloud_provider_values(
     return {
         "infra": {"clusterName": cluster_name},
         "cloudControllerManager": {
-            "imageTag": "v1.36.12",
+            "imageTag": "v1.37.6",
             "clusterCIDR": pod_cidr,
             "configureCloudRoutes": "true",
             "logVerbosity": "4",
@@ -105,7 +105,7 @@ def _azure_cloud_provider_values(
                 },
             ],
         },
-        "cloudNodeManager": {"imageTag": "v1.36.12"},
+        "cloudNodeManager": {"imageTag": "v1.37.6"},
     }
 
 

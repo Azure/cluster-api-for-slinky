@@ -7,19 +7,19 @@ config:
     slurm-operator:
       builder: docker-image
       repositoryUrl: https://github.com/SlinkyProject/slurm-operator.git
-      sourceRef: c6837713bceb4b0c488f01cf56023e27453f05ad
+      sourceRef: 7c7b4cb5f93b20486ccc07b01116fccfd4758db4
       imageName: slurm-operator
       target: manager
     slurm-operator-webhook:
       builder: docker-image
       repositoryUrl: https://github.com/SlinkyProject/slurm-operator.git
-      sourceRef: c6837713bceb4b0c488f01cf56023e27453f05ad
+      sourceRef: 7c7b4cb5f93b20486ccc07b01116fccfd4758db4
       imageName: slurm-operator-webhook
       target: webhook
     slinky-charts:
       builder: slinky-charts
       repositoryUrl: https://github.com/SlinkyProject/slurm-operator.git
-      sourceRef: c6837713bceb4b0c488f01cf56023e27453f05ad
+      sourceRef: 7c7b4cb5f93b20486ccc07b01116fccfd4758db4
     capz-controller:
       builder: docker-image
       repositoryUrl: https://github.com/arsdragonfly/cluster-api-provider-azure.git

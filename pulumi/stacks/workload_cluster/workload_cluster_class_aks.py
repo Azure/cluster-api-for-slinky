@@ -37,7 +37,7 @@ from stacks.workload_cluster.workload_cluster_infrastructure_aks import (
 _CLUSTER_CLASS = "aks"
 
 _DEFAULT_AKS_INSTANCE_NAME = "caps-aks"
-_DEFAULT_AKS_KUBERNETES_VERSION = "v1.34.0"
+_DEFAULT_AKS_KUBERNETES_VERSION = "v1.37.2"
 _DEFAULT_AKS_NODE_SKU = "Standard_D2as_v5"
 _DEFAULT_AKS_NODE_COUNT = 1
 

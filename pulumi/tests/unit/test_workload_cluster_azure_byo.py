@@ -69,7 +69,7 @@ def test_default_kubernetes_patch_matches_published_capz_gallery() -> None:
         subscription_id=_SUBSCRIPTION_ID,
         location="westus2",
     )
-    assert parameters.kubernetes_version == "v1.36.8"
+    assert parameters.kubernetes_version == "v1.37.4"
 
 
 def _controller_node() -> AzureBYONodePoolSpec:
@@ -801,8 +801,13 @@ def test_kubeadm_control_plane_uses_external_cloud_provider() -> None:
     assert kubeadm["clusterConfiguration"] == {
         "apiServer": {
             "extraArgs": {
-                "feature-gates": "GenericWorkload=true,WorkloadWithJob=true",
-                "runtime-config": "scheduling.k8s.io/v1alpha2=true",
+                "feature-gates": (
+                    "GenericWorkload=true,WorkloadWithJob=true,"
+                    "CompositePodGroup=true,TopologyAwareWorkloadScheduling=true"
+                ),
+                "runtime-config": (
+                    "scheduling.k8s.io/v1beta1=true,scheduling.k8s.io/v1alpha3=true"
+                ),
             }
         },
         "controllerManager": {
@@ -810,7 +815,10 @@ def test_kubeadm_control_plane_uses_external_cloud_provider() -> None:
                 "allocate-node-cidrs": "false",
                 "cloud-provider": "external",
                 "cluster-name": "caps-self",
-                "feature-gates": "GenericWorkload=true,WorkloadWithJob=true",
+                "feature-gates": (
+                    "GenericWorkload=true,WorkloadWithJob=true,"
+                    "CompositePodGroup=true,TopologyAwareWorkloadScheduling=true"
+                ),
             }
         },
         "scheduler": {
@@ -861,7 +869,7 @@ def test_acr_provider_is_installed_before_kubeadm_for_all_nodes(control_plane):
         assert flags["image-credential-provider-bin-dir"] == "/var/lib/kubelet/credential-provider"
         assert flags["cloud-provider"] == "external"
     installer = spec["preKubeadmCommands"][-1]
-    assert "v1.36.12/azure-acr-credential-provider-linux-$arch" in installer
+    assert "v1.37.6/azure-acr-credential-provider-linux-$arch" in installer
     assert "sha256sum -c -" in installer
     assert installer.index("sha256sum") < installer.index("install -D")
     assert "arch=amd64" in installer and "arch=arm64" in installer
