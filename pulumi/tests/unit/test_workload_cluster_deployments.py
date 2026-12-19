@@ -234,7 +234,12 @@ def test_slurm_bridge_uses_compute_partition_and_controller_placement() -> None:
     placement = controller_pod_spec()
     assert _slurm_bridge_values() == {
         "schedulerConfig": {"partition": "compute"},
-        "sharedConfig": {"slurmJwtSecret": "slurm-bridge-token"},
+        "sharedConfig": {
+            "slurmJwtSecret": {
+                "name": "slurm-bridge-token",
+                "key": "auth-token",
+            },
+        },
         "upgradeHook": {
             "nodeSelector": {"slinky.slurm.net/node-type": "controller"},
             "tolerations": placement["tolerations"],

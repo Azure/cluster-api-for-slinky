@@ -169,7 +169,12 @@ def _slurm_bridge_values() -> dict[str, object]:
     placement = controller_pod_spec()
     return {
         "schedulerConfig": {"partition": _SLURM_BRIDGE_PARTITION},
-        "sharedConfig": {"slurmJwtSecret": _SLURM_BRIDGE_TOKEN_NAME},
+        "sharedConfig": {
+            "slurmJwtSecret": {
+                "name": _SLURM_BRIDGE_TOKEN_NAME,
+                "key": "auth-token",
+            },
+        },
         "upgradeHook": {
             "nodeSelector": controller_node_selector(),
             "tolerations": controller_tolerations(),
