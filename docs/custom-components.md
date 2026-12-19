@@ -15,7 +15,7 @@ The refreshed defaults use the following compatible component versions:
 | Gitea chart / application | `12.7.0` / `1.27.0` |
 | External Secrets / cert-manager | `2.15.0` / `1.21.3` |
 | CAPI Operator / core, kubeadm providers and CAPD | `0.30.1` / `1.14.5` |
-| CAPZ | `1.28.1`, including its bundled ASO (`2.20.0`) |
+| CAPZ | `1.29.0`, including its bundled ASO (`2.22.0`) |
 | Local / Azure BYO / AKS Kubernetes | `1.37.0` / `1.37.4` / `1.37.2` |
 | Calico | `3.33.1` |
 | Cluster Autoscaler chart / image | `9.61.0` / `1.37.0` |
@@ -26,11 +26,10 @@ The refreshed defaults use the following compatible component versions:
 
 Autoscaler and Azure cloud-provider **image** tags are explicit: their Helm
 chart defaults otherwise select different Kubernetes minors or patch releases.
-CAPZ source builds pin `v1.28.1` plus the `AzureManagedControlPlane`
-empty-`adminGroupObjectIDs` update fix
-(`kubernetes-sigs/cluster-api-provider-azure#6930`, commit
-`8ff4a0e1e2538f60a28887b0dfba32cd59e47430`) for both controller and provider
-bundle. Slinky source builds pin the aligned naming branch revision
+CAPZ source builds pin the upstream `v1.29.0` release commit
+(`49ada72ef4a58fed5cacbbb821f93d33d0d10a3d`, which includes
+`kubernetes-sigs/cluster-api-provider-azure#6930`) for both controller and
+provider bundle. Slinky source builds pin the aligned naming branch revision
 `7c7b4cb5f93b20486ccc07b01116fccfd4758db4` (rebased onto upstream `main`) for
 operator, webhook and all charts.
 

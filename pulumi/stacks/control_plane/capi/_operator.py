@@ -45,12 +45,12 @@ CAPI_OPERATOR_RELEASE_NAME = "cluster-api-operator"
 CAPI_PROVIDER_VERSION = "v1.14.5"
 
 # CAPZ release paired with the CAPI provider pin above.
-# https://github.com/kubernetes-sigs/cluster-api-provider-azure/releases/tag/v1.28.1
+# https://github.com/kubernetes-sigs/cluster-api-provider-azure/releases/tag/v1.29.0
 # When CAPI_PROVIDER_VERSION moves, look for the next CAPZ release whose notes
 # call out a matching CAPI bump and update both together. CAPZ auto-installs the
 # Azure Service Operator (ASO) into the same ``capz-system`` namespace since
 # CAPZ v1.11.0 — there is no separate ASO provider CR.
-CAPZ_PROVIDER_VERSION = "v1.28.1"
+CAPZ_PROVIDER_VERSION = "v1.29.0"
 
 CAPI_OPERATOR_NAMESPACE = "capi-operator-system"
 CAPI_CORE_NAMESPACE = "capi-system"

@@ -22,15 +22,15 @@ config:
       sourceRef: 7c7b4cb5f93b20486ccc07b01116fccfd4758db4
     capz-controller:
       builder: docker-image
-      repositoryUrl: https://github.com/arsdragonfly/cluster-api-provider-azure.git
-      sourceRef: 8ff4a0e1e2538f60a28887b0dfba32cd59e47430
+      repositoryUrl: https://github.com/kubernetes-sigs/cluster-api-provider-azure.git
+      sourceRef: 49ada72ef4a58fed5cacbbb821f93d33d0d10a3d
       imageName: capz/cluster-api-azure-controller
       buildArgs:
         ARCH: amd64
     capz-provider:
       builder: capz-bundle
-      repositoryUrl: https://github.com/arsdragonfly/cluster-api-provider-azure.git
-      sourceRef: 8ff4a0e1e2538f60a28887b0dfba32cd59e47430
+      repositoryUrl: https://github.com/kubernetes-sigs/cluster-api-provider-azure.git
+      sourceRef: 49ada72ef4a58fed5cacbbb821f93d33d0d10a3d
   ca4s-infra:initStack:
     controlPlane:
       infrastructureProviders:
