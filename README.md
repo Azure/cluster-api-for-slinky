@@ -237,6 +237,42 @@ LOGIN_POD=$(kubectl --kubeconfig "$WORKLOAD_KUBECONFIG" -n slurm \
 kubectl --kubeconfig "$WORKLOAD_KUBECONFIG" -n slurm exec -it "$LOGIN_POD" -- sinfo
 ```
 
+### Custom Azure BYO Worker Image
+
+Azure BYO can boot its compute pool from your own image. The control plane and
+head node keep the default CAPZ image:
+
+```yaml
+tenants:
+  workloadClusters:
+    caps-self:
+      className: azure-byo
+      parameters:
+        workerImageId: /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Compute/galleries/<gallery>/images/<definition>/versions/<version>
+        workerSecurityType: TrustedLaunch # optional; omit for a standard VM
+```
+
+`workerImageId` accepts a gallery image version with an exact version, or a
+managed image. The CAPZ identity needs read access to it. `TrustedLaunch` also
+enables secure boot and vTPM.
+
+The image must provide cloud-init, containerd, and cgroup v2, with swap disabled.
+Before joining, each node compares `kubelet` and `kubeadm` with
+`kubernetesVersion`: if both match, nothing is installed; if both are missing,
+checksum-verified binaries are downloaded from `dl.k8s.io`; anything else stops
+the join. Runtime, cgroup, and swap problems also stop the join rather than being
+repaired. See `/var/log/cloud-init-output.log` on the node for the reason.
+
+Choosing a different `kubernetesVersion` with a custom image requires adding its
+checksums to `kubernetes_node_install.py`. Set the image when creating the
+cluster: CAPZ machine templates are immutable, so changing it later is rejected.
+
+TODO:
+
+- Replicate gallery versions to the workload location. Until then, the version
+  must already be available there.
+- Accept VHD-only builds. Until then, convert the VHD to a managed image first.
+
 ### Reuse The Host Resource Group
 
 AKS and Azure BYO workload parameters accept `useDiscoveredResourceGroup`:

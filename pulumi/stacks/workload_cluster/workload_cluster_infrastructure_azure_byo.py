@@ -9,6 +9,7 @@ import base64
 import json
 import re
 from collections.abc import Mapping
+from typing import Literal
 
 import pulumi
 import pulumi_azure_native as azure_native
@@ -21,6 +22,10 @@ from stacks.kubernetes_annotations import (
     PULUMI_SKIP_AWAIT_ANNOTATION,
     background_delete_annotations,
     pulumi_wait_for,
+)
+from stacks.workload_cluster.kubernetes_node_install import (
+    kubernetes_install_command,
+    kubernetes_install_files,
 )
 from stacks.workload_cluster.workload_cluster_addons import (
     AzureCloudProvider,
@@ -99,6 +104,8 @@ class AzureBYONodePoolSpec(PulumiConfigModel):
     name: NonEmptyStr
     node_type: NonEmptyStr
     vm_size: NonEmptyStr
+    image_id: NonEmptyStr | None = None
+    security_type: Literal["TrustedLaunch"] | None = None
     replicas: StrictPositiveInt
     kubernetes_control_plane: StrictBool = False
     attach_to_flex: StrictBool = False
@@ -325,6 +332,13 @@ def _machine_template_spec(
         "networkInterfaces": [{"subnetName": subnet_name}],
         "additionalTags": dict(additional_tags),
     }
+    if node.image_id is not None:
+        spec["image"] = {"id": node.image_id}
+    if node.security_type is not None:
+        spec["securityProfile"] = {
+            "securityType": node.security_type,
+            "uefiSettings": {"secureBootEnabled": True, "vTpmEnabled": True},
+        }
     if virtual_machine_scale_set_id is not None:
         spec["virtualMachineScaleSetID"] = virtual_machine_scale_set_id
     return {"template": {"spec": spec}}
@@ -527,24 +541,32 @@ def _kubeadm_config_template_spec(
     *,
     node: AzureBYONodePoolSpec,
     worker_name: str,
+    kubernetes_version: str,
     acr_server: str | None = None,
     ssh_username: str = "capi",
     ssh_authorized_keys: tuple[str, ...] = (),
 ) -> dict[str, object]:
+    # Pools without a custom image use CAPZ's default, which ships both binaries.
+    install_kubernetes = node.image_id is not None
     template_spec: dict[str, object] = {
         "files": [
             _cloud_config_file(
                 secret_name=f"{worker_name}-azure-json",
                 key="worker-node-azure.json",
             ),
+            *(kubernetes_install_files(kubernetes_version) if install_kubernetes else []),
             *_acr_provider_files(acr_server),
         ],
         "joinConfiguration": {
             "nodeRegistration": _node_registration(node_type=node.node_type, acr_server=acr_server)
         },
     }
-    if acr_server is not None:
-        template_spec["preKubeadmCommands"] = [_INSTALL_ACR_PROVIDER]
+    pre_kubeadm_commands = [
+        *([kubernetes_install_command(kubernetes_version)] if install_kubernetes else []),
+        *([_INSTALL_ACR_PROVIDER] if acr_server is not None else []),
+    ]
+    if pre_kubeadm_commands:
+        template_spec["preKubeadmCommands"] = pre_kubeadm_commands
     ssh_users = _ssh_users(
         ssh_username=ssh_username,
         ssh_authorized_keys=ssh_authorized_keys,
@@ -900,6 +922,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 spec=_kubeadm_config_template_spec(
                     node=worker_node,
                     worker_name=worker_name,
+                    kubernetes_version=kubernetes_version,
                     acr_server=acr_server,
                     ssh_username=ssh_username,
                     ssh_authorized_keys=ssh_authorized_keys,

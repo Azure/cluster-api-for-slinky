@@ -36,6 +36,8 @@ operator, webhook and all charts.
 Azure BYO uses the CAPZ community-gallery image matching its Kubernetes patch.
 Its `1.37.4` default is published in `westus2`. Check regional gallery
 replication before choosing a different BYO patch or region.
+Changing the BYO patch also requires pinning its kubelet and kubeadm checksums in
+`kubernetes_node_install.py` for clusters that set `workerImageId`.
 
 Gitea uses the application shipped by its chart; the separate v28 migration is
 not part of this refresh. AKS Kubernetes versions remain region-dependent and

@@ -21,10 +21,14 @@ from pydantic import (
     StrictBool,
     field_serializer,
     field_validator,
+    model_validator,
 )
 
 from lib.config import NonEmptyStr, PulumiConfigModel, StrictPositiveInt
 from localenv import discover_azure_host_network, discover_azure_resource_placement
+from stacks.workload_cluster.kubernetes_node_install import (
+    validate_kubernetes_install_version,
+)
 from stacks.workload_cluster.workload_cluster_deployments import (
     KEDAOutputs,
     KEDANodeSetScalerSpec,
@@ -49,6 +53,11 @@ _DEFAULT_CONTROL_PLANE_VM_SIZE = "Standard_D2as_v5"
 _DEFAULT_WORKER_VM_SIZE = "Standard_D2as_v5"
 _DEFAULT_SSH_USERNAME = "capi"
 _KUBERNETES_VERSION_PATTERN = re.compile(r"^v?(\d+)\.(\d+)(?:\.\d+)?(?:[-+].*)?$")
+_IMAGE_ID_PATTERN = re.compile(
+    r"/subscriptions/[^/\s]+/resourceGroups/[^/\s]+/providers/Microsoft\.Compute/"
+    r"(?:galleries/[^/\s]+/images/[^/\s]+/versions/\d+\.\d+\.\d+|images/[^/\s]+)",
+    re.IGNORECASE,
+)
 _CONTROLLER_NODE_TYPE = "controller"
 _COMPUTE_NODE_TYPE = "compute"
 
@@ -92,6 +101,8 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
     kubernetes_version: NonEmptyStr = _DEFAULT_KUBERNETES_VERSION
     control_plane_vm_size: NonEmptyStr = _DEFAULT_CONTROL_PLANE_VM_SIZE
     worker_vm_size: NonEmptyStr = _DEFAULT_WORKER_VM_SIZE
+    worker_image_id: NonEmptyStr | None = None
+    worker_security_type: Literal["TrustedLaunch"] | None = None
     worker_replicas: StrictPositiveInt = 1
     ssh_username: NonEmptyStr = _DEFAULT_SSH_USERNAME
     ssh_authorized_keys: tuple[NonEmptyStr, ...] = ()
@@ -112,6 +123,25 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
                 "kubernetes_version must be v1.37 or newer for native PodGroup support"
             )
         return value
+
+    @field_validator("worker_image_id")
+    @classmethod
+    def validate_worker_image_id(cls, value: str | None) -> str | None:
+        # TODO: Accept VHD-only builds by converting the blob to a managed image.
+        # TODO: Replicate gallery versions to the workload location. This needs write
+        # access to the gallery, which the runner identity may lack.
+        if value is not None and _IMAGE_ID_PATTERN.fullmatch(value) is None:
+            raise ValueError(
+                "worker_image_id must be the ARM ID of a gallery image version "
+                "(with an exact Major.Minor.Patch version) or a managed image"
+            )
+        return value
+
+    @model_validator(mode="after")
+    def validate_worker_image_kubernetes_version(self) -> AzureBYOWorkloadSpec:
+        if self.worker_image_id is not None:
+            validate_kubernetes_install_version(self.kubernetes_version)
+        return self
 
     @field_serializer("additional_tags")
     def serialize_additional_tags(
@@ -192,6 +222,8 @@ def _default_node_pools(
                 "name": "compute",
                 "node_type": _COMPUTE_NODE_TYPE,
                 "vm_size": parameters.worker_vm_size,
+                "image_id": parameters.worker_image_id,
+                "security_type": parameters.worker_security_type,
                 "replicas": parameters.worker_replicas,
                 "attach_to_flex": True,
                 "autoscaler_bounds": (1, 10),

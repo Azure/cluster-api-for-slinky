@@ -853,7 +853,8 @@ def test_acr_provider_is_installed_before_kubeadm_for_all_nodes(control_plane):
         registrations = [spec["initConfiguration"], spec["joinConfiguration"]]
     else:
         spec = _kubeadm_config_template_spec(
-            node=_compute_node(), worker_name="caps-self-compute", acr_server=server,
+            node=_compute_node(), worker_name="caps-self-compute", kubernetes_version="v1.37.4",
+            acr_server=server,
         )["template"]["spec"]
         registrations = [spec["joinConfiguration"]]
     provider_file = next(item for item in spec["files"] if "credential-provider-config" in item["path"])
@@ -934,6 +935,7 @@ def test_worker_kubeadm_template_mounts_azure_config_and_labels_node() -> None:
     spec = _kubeadm_config_template_spec(
         node=_compute_node(),
         worker_name="caps-self-compute",
+        kubernetes_version="v1.37.4",
         ssh_username="debugger",
         ssh_authorized_keys=(
             "ssh-rsa AAAAfirst first@example.invalid",
@@ -965,6 +967,7 @@ def test_controller_worker_kubeadm_template_adds_critical_addons_taint() -> None
     spec = _kubeadm_config_template_spec(
         node=_head_node(),
         worker_name="caps-self-head",
+        kubernetes_version="v1.37.4",
     )
 
     template = cast(dict[str, Any], cast(dict[str, Any], spec["template"])["spec"])
@@ -973,3 +976,89 @@ def test_controller_worker_kubeadm_template_adds_critical_addons_taint() -> None
     assert registration["kubeletExtraArgs"]["node-labels"] == (
         "slinky.slurm.net/node-type=controller"
     )
+
+
+_GALLERY_IMAGE_ID = (
+    f"/subscriptions/{_OTHER_SUBSCRIPTION_ID}/resourceGroups/images-rg"
+    "/providers/Microsoft.Compute/galleries/HPC/images/Ubuntu-HPC-24.04/versions/2026.12.22"
+)
+_MANAGED_IMAGE_ID = (
+    f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/images-rg"
+    "/providers/Microsoft.Compute/images/ubuntu-hpc"
+)
+
+
+def _workload_spec(**overrides: object) -> AzureBYOWorkloadSpec:
+    return AzureBYOWorkloadSpec.model_validate(
+        {"subscriptionId": _SUBSCRIPTION_ID, "location": "westus2", **overrides}
+    )
+
+
+@pytest.mark.parametrize("image_id", [_GALLERY_IMAGE_ID, _MANAGED_IMAGE_ID])
+def test_worker_image_and_security_type_reach_only_the_compute_template(image_id) -> None:
+    parameters = _workload_spec(workerImageId=image_id, workerSecurityType="TrustedLaunch")
+    round_tripped = AzureBYOWorkloadSpec.model_validate(parameters.to_config())
+
+    specs = {
+        node.name: _machine_template_spec(
+            node=node, subnet_name="default", node_identity_provider_id="azure:///identity",
+            additional_tags={},
+        )["template"]["spec"]
+        for node in _default_node_pools(round_tripped)
+    }
+
+    assert specs["compute"]["image"] == {"id": image_id}
+    assert specs["compute"]["securityProfile"] == {
+        "securityType": "TrustedLaunch",
+        "uefiSettings": {"secureBootEnabled": True, "vTpmEnabled": True},
+    }
+    for name in ("control-plane", "head"):
+        assert not {"image", "securityProfile"} & specs[name].keys()
+
+
+@pytest.mark.parametrize(
+    "image_id",
+    [
+        "https://account.blob.core.windows.net/vhds/image.vhd",
+        _GALLERY_IMAGE_ID.rsplit("/versions/", 1)[0],
+        _GALLERY_IMAGE_ID.replace("2026.12.22", "latest"),
+    ],
+)
+def test_worker_image_must_be_an_exact_bootable_image(image_id) -> None:
+    with pytest.raises(ValueError, match="worker_image_id must be"):
+        _workload_spec(workerImageId=image_id)
+
+
+def test_worker_image_requires_pinned_kubernetes_binaries() -> None:
+    _workload_spec(kubernetesVersion="v1.37.99")
+    with pytest.raises(ValueError, match="no pinned kubelet/kubeadm checksums for v1.37.99"):
+        _workload_spec(workerImageId=_GALLERY_IMAGE_ID, kubernetesVersion="v1.37.99")
+
+
+def test_custom_image_installs_kubernetes_before_acr_provider() -> None:
+    *_, compute = _default_node_pools(_workload_spec(workerImageId=_GALLERY_IMAGE_ID))
+    spec = _kubeadm_config_template_spec(
+        node=compute, worker_name="caps-self-compute", kubernetes_version="1.37.4",
+        acr_server="ephemeral.azurecr.io",
+    )["template"]["spec"]
+
+    install, acr = spec["preKubeadmCommands"]
+    assert install == (
+        "bash /opt/ca4s/install_kubernetes.sh v1.37.4 /opt/ca4s/kubernetes.sha256 || exit 1"
+    )
+    assert "acr-credential-provider" in acr
+    files = {item["path"]: item for item in spec["files"]}
+    script = files["/opt/ca4s/install_kubernetes.sh"]["content"]
+    subprocess.run(["bash", "-n"], input=script, text=True, capture_output=True, check=True)
+    # CAPI has cloud-init render the bootstrap data as a Jinja template.
+    assert not [token for token in ("{{", "{%", "{#") if token in script]
+    assert len(files["/opt/ca4s/kubernetes.sha256"]["content"].splitlines()) == 4
+
+
+def test_default_image_does_not_install_kubernetes() -> None:
+    spec = _kubeadm_config_template_spec(
+        node=_compute_node(), worker_name="caps-self-compute", kubernetes_version="v1.37.4",
+    )["template"]["spec"]
+
+    assert "preKubeadmCommands" not in spec
+    assert len(spec["files"]) == 1
