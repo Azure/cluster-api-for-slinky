@@ -101,6 +101,7 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
     kubernetes_version: NonEmptyStr = _DEFAULT_KUBERNETES_VERSION
     control_plane_vm_size: NonEmptyStr = _DEFAULT_CONTROL_PLANE_VM_SIZE
     worker_vm_size: NonEmptyStr = _DEFAULT_WORKER_VM_SIZE
+    worker_zone: NonEmptyStr | None = None
     worker_image_id: NonEmptyStr | None = None
     worker_security_type: Literal["TrustedLaunch"] | None = None
     worker_replicas: StrictPositiveInt = 1
@@ -226,6 +227,7 @@ def _default_node_pools(
                 "security_type": parameters.worker_security_type,
                 "replicas": parameters.worker_replicas,
                 "attach_to_flex": True,
+                "failure_domain": parameters.worker_zone,
                 "autoscaler_bounds": (1, 10),
             }
         ),

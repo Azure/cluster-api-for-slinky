@@ -649,7 +649,7 @@ def test_vmss_flex_args_describe_empty_placement_container() -> None:
     assert args.location == "southcentralus"
     assert args.orchestration_mode == "Flexible"
     assert args.platform_fault_domain_count == 1
-    assert args.zones == ["1"]
+    assert args.zones is None
     assert args.sku is None
     assert args.tags == {"Owner": "zheyushen"}
 
@@ -733,7 +733,6 @@ def test_azure_cluster_spec_reuses_cluster_subnet_and_internal_lb() -> None:
         "apiServerLB": {
             "name": "caps-self-internal-lb",
             "type": "Internal",
-            "availabilityZones": ["1"],
         },
         "controlPlaneOutboundLB": {"frontendIPsCount": 1},
         "nodeOutboundLB": {"frontendIPsCount": 1},
@@ -920,7 +919,7 @@ def test_compute_machine_deployment_references_flex_worker_templates() -> None:
         "slinky.slurm.net/node-type": "compute",
         "caps-self.worker": "compute",
     }
-    assert spec["template"]["spec"]["failureDomain"] == "1"
+    assert "failureDomain" not in spec["template"]["spec"]
     assert spec["template"]["metadata"]["labels"][
         "slinky.slurm.net/node-type"
     ] == "compute"
@@ -1062,3 +1061,21 @@ def test_default_image_does_not_install_kubernetes() -> None:
 
     assert "preKubeadmCommands" not in spec
     assert len(spec["files"]) == 1
+
+
+def test_worker_zone_pins_only_the_flex_pool() -> None:
+    pools = _default_node_pools(_workload_spec(workerZone="3"))
+
+    assert {node.name: node.failure_domain for node in pools} == {
+        "control-plane": None,
+        "head": None,
+        "compute": "3",
+    }
+    deployment = _machine_deployment_spec(
+        node=pools[-1], cluster_name="caps-self", worker_name="caps-self-compute",
+        kubernetes_version="v1.37.4",
+    )
+    assert deployment["template"]["spec"]["failureDomain"] == "3"
+    assert _vmss_flex_args(
+        instance="caps-self", location="westus2", resource_group="rg", additional_tags={}, zone="3",
+    ).zones == ["3"]

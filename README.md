@@ -273,6 +273,14 @@ TODO:
   must already be available there.
 - Accept VHD-only builds. Until then, convert the VHD to a managed image first.
 
+### Azure BYO Worker Zone
+
+Compute workers have no availability zone by default. They join one Flex scale set
+with a single fault domain, which keeps them in the same InfiniBand partition, and
+Azure picks a zone that offers the VM size. Set `workerZone` only when workers must
+run in a specific zone; zones differ by VM size, and their numbers differ by
+subscription. Set it when creating the cluster.
+
 ### Reuse The Host Resource Group
 
 AKS and Azure BYO workload parameters accept `useDiscoveredResourceGroup`:

@@ -48,7 +48,6 @@ from stacks.workload_cluster.workload_cluster_storage import LocalPathStorage
 
 
 _FLEX_ORCHESTRATION_MODE = "Flexible"
-_DEFAULT_FLEX_ZONE = "1"
 _DEFAULT_PLATFORM_FAULT_DOMAIN_COUNT = 1
 _CAPI_API_VERSION = "cluster.x-k8s.io/v1beta1"
 _BOOTSTRAP_API_VERSION = "bootstrap.cluster.x-k8s.io/v1beta1"
@@ -109,7 +108,7 @@ class AzureBYONodePoolSpec(PulumiConfigModel):
     replicas: StrictPositiveInt
     kubernetes_control_plane: StrictBool = False
     attach_to_flex: StrictBool = False
-    failure_domain: NonEmptyStr = _DEFAULT_FLEX_ZONE
+    failure_domain: NonEmptyStr | None = None
     autoscaler_bounds: tuple[StrictPositiveInt, StrictPositiveInt] | None = None
 
 
@@ -303,7 +302,6 @@ def _azure_cluster_spec(
             "apiServerLB": {
                 "name": f"{cluster_name}-internal-lb",
                 "type": "Internal",
-                "availabilityZones": [_DEFAULT_FLEX_ZONE],
             },
             "controlPlaneOutboundLB": {"frontendIPsCount": 1},
             "nodeOutboundLB": {"frontendIPsCount": 1},
@@ -519,7 +517,11 @@ def _machine_deployment_spec(
             "spec": {
                 "clusterName": cluster_name,
                 "version": kubernetes_version,
-                "failureDomain": node.failure_domain,
+                **(
+                    {"failureDomain": node.failure_domain}
+                    if node.failure_domain is not None
+                    else {}
+                ),
                 "bootstrap": {
                     "configRef": _object_ref(
                         _BOOTSTRAP_API_VERSION,
@@ -607,12 +609,17 @@ def _vmss_flex_args(
     location: str,
     resource_group: pulumi.Input[str],
     additional_tags: Mapping[str, str],
+    zone: str | None = None,
 ) -> azure_native.compute.VirtualMachineScaleSetArgs:
     """Azure Native inputs for an empty Flex placement container.
 
     The VMSS intentionally has no virtual-machine profile. CAPZ creates each
     AzureMachine independently and attaches it through the upstream
     ``virtualMachineScaleSetID`` field.
+
+    A single fault domain keeps its VMs in one InfiniBand partition. Leaving the zone
+    unset lets Azure choose one that offers the VM size; zones differ by VM size, and
+    their numbers differ by subscription.
     """
     return azure_native.compute.VirtualMachineScaleSetArgs(
         resource_group_name=resource_group,
@@ -620,7 +627,7 @@ def _vmss_flex_args(
         location=location,
         orchestration_mode=_FLEX_ORCHESTRATION_MODE,
         platform_fault_domain_count=_DEFAULT_PLATFORM_FAULT_DOMAIN_COUNT,
-        zones=[_DEFAULT_FLEX_ZONE],
+        zones=[zone] if zone is not None else None,
         tags=dict(additional_tags),
     )
 
@@ -678,6 +685,9 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
         )
 
         controller_node, worker_nodes = _partition_node_pools(node_pools)
+        flex_zones = {node.failure_domain for node in worker_nodes if node.attach_to_flex}
+        if len(flex_zones) > 1:
+            raise ValueError("node pools attached to the Flex VMSS must share one zone")
         _validate_node_pool_names(instance, node_pools)
         if byo_subnet is None:
             raise ValueError(
@@ -728,6 +738,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 location=location,
                 resource_group=resource_group_name_output,
                 additional_tags=additional_tags,
+                zone=next(iter(flex_zones), None),
             ),
             opts=pulumi.ResourceOptions(
                 parent=self,
