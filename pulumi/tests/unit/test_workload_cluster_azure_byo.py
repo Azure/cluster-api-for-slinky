@@ -719,6 +719,7 @@ def test_azure_cluster_spec_reuses_cluster_subnet_and_internal_lb() -> None:
         "name": "cluster-identity",
         "namespace": "default",
     }
+    # Leaves CAPI no zone to pin the control plane to; Azure may still use any zone.
     assert spec["failureDomains"] == {
         zone: {"controlPlane": False} for zone in ("1", "2", "3", "4")
     }

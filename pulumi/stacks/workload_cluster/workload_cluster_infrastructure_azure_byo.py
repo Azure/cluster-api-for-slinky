@@ -49,6 +49,8 @@ from stacks.workload_cluster.workload_cluster_storage import LocalPathStorage
 
 _FLEX_ORCHESTRATION_MODE = "Flexible"
 _DEFAULT_PLATFORM_FAULT_DOMAIN_COUNT = 1
+# Every zone number Azure uses in any region; CAPZ ignores ones a region lacks. A zone
+# missing here would become the only one CAPI can pick. See _azure_cluster_spec.
 _AVAILABILITY_ZONES = ("1", "2", "3", "4")
 _CAPI_API_VERSION = "cluster.x-k8s.io/v1beta1"
 _BOOTSTRAP_API_VERSION = "bootstrap.cluster.x-k8s.io/v1beta1"
@@ -294,8 +296,12 @@ def _azure_cluster_spec(
         "location": location,
         "resourceGroup": resource_group,
         "subscriptionID": subscription_id,
-        # CAPI otherwise pins the control plane to one of the region's zones without
-        # checking that the zone offers its VM size or has capacity.
+        # This does not keep the control plane out of these zones. It leaves CAPI no
+        # zone to choose, so the VM request names none and Azure may use any zone.
+        # Omitting failureDomains is not equivalent: CAPZ then offers CAPI every zone in
+        # the region, and CAPI pins the VM to one without checking that it offers the VM
+        # size or has capacity. With several control plane replicas, this also gives up
+        # spreading them across zones.
         "failureDomains": {
             zone: {"controlPlane": False} for zone in _AVAILABILITY_ZONES
         },
