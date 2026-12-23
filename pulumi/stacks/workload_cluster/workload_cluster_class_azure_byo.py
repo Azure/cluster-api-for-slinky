@@ -300,6 +300,10 @@ def _azure_resource_id(
 def _explicit_byo_subnet(parameters: AzureBYOWorkloadSpec) -> AzureBYOSubnet | None:
     if parameters.vnet is None:
         return None
+    # TODO: Look up the subnet's network security group, as host discovery does, if
+    # LoadBalancer Services are needed here. CAPZ otherwise points the cloud controller
+    # at "<cluster>-nsg", which does not exist, so the Slurm login Service never gets an
+    # external IP.
     vnet_id = _azure_resource_id(
         subscription_id=parameters.subscription_id,
         resource_group=parameters.vnet.resource_group,

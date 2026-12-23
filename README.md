@@ -303,6 +303,9 @@ parameters:
     peerWithHostVnet: true
 ```
 
+TODO: `LoadBalancer` Services, including Slurm login, do not get an external IP on an
+explicitly selected VNet. Use `kubectl exec` to reach the login pod.
+
 `addressPrefix` is the subnet's own range. The API server takes its `.100` address, so
 keep that free. Without it, CAPZ assumes the subnet contains `10.0.0.100`.
 
