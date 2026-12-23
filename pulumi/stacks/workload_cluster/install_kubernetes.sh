@@ -46,8 +46,10 @@ download=$(mktemp -d)
 trap 'rm -rf "$download"' EXIT
 mkdir "$download/$arch"
 for binary in kubelet kubeadm; do
-    curl -fsSL --retry 5 --retry-connrefused -o "$download/$arch/$binary" \
-        "https://dl.k8s.io/release/$version/bin/linux/$arch/$binary"
+    curl -fsSL --connect-timeout 10 --retry 30 --retry-delay 10 --retry-connrefused \
+        -o "$download/$arch/$binary" \
+        "https://dl.k8s.io/release/$version/bin/linux/$arch/$binary" ||
+        fail "could not download $binary; check the node's outbound internet access"
 done
 (cd "$download" && grep " $arch/" "$checksums" | sha256sum -c -)
 install -m 0755 "$download/$arch/kubelet" "$download/$arch/kubeadm" /usr/bin/
