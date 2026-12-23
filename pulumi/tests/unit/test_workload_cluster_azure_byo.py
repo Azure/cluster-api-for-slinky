@@ -720,7 +720,7 @@ def test_azure_cluster_spec_reuses_cluster_subnet_and_internal_lb() -> None:
         "namespace": "default",
     }
     assert spec["failureDomains"] == {
-        zone: {"controlPlane": False} for zone in ("1", "2", "3")
+        zone: {"controlPlane": False} for zone in ("1", "2", "3", "4")
     }
     assert spec["networkSpec"] == {
         "vnet": {"name": "host-vnet", "resourceGroup": "network-rg"},
