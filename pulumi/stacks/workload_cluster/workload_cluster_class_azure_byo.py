@@ -19,6 +19,7 @@ from pydantic import (
     ConfigDict,
     Field,
     StrictBool,
+    ValidationInfo,
     field_serializer,
     field_validator,
     model_validator,
@@ -104,6 +105,8 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
     additional_tags: Mapping[NonEmptyStr, str] = Field(default_factory=dict)
     kubernetes_version: NonEmptyStr = _DEFAULT_KUBERNETES_VERSION
     control_plane_vm_size: NonEmptyStr = _DEFAULT_CONTROL_PLANE_VM_SIZE
+    # Like the VM size, also applies to the head node.
+    control_plane_image_id: NonEmptyStr | None = None
     worker_vm_size: NonEmptyStr = _DEFAULT_WORKER_VM_SIZE
     worker_zone: NonEmptyStr | None = None
     worker_image_id: NonEmptyStr | None = None
@@ -130,15 +133,15 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
             )
         return value
 
-    @field_validator("worker_image_id")
+    @field_validator("control_plane_image_id", "worker_image_id")
     @classmethod
-    def validate_worker_image_id(cls, value: str | None) -> str | None:
+    def validate_image_id(cls, value: str | None, info: ValidationInfo) -> str | None:
         # TODO: Accept VHD-only builds by converting the blob to a managed image.
         # TODO: Replicate gallery versions to the workload location. This needs write
         # access to the gallery, which the runner identity may lack.
         if value is not None and _IMAGE_ID_PATTERN.fullmatch(value) is None:
             raise ValueError(
-                "worker_image_id must be the ARM ID of a gallery image version "
+                f"{info.field_name} must be the ARM ID of a gallery image version "
                 "(with an exact Major.Minor.Patch version) or a managed image"
             )
         return value
@@ -157,8 +160,8 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
         return self.worker_min_replicas, self.worker_max_replicas
 
     @model_validator(mode="after")
-    def validate_worker_image_kubernetes_version(self) -> AzureBYOWorkloadSpec:
-        if self.worker_image_id is not None:
+    def validate_image_kubernetes_version(self) -> AzureBYOWorkloadSpec:
+        if self.control_plane_image_id is not None or self.worker_image_id is not None:
             validate_kubernetes_install_version(self.kubernetes_version)
         return self
 
@@ -224,6 +227,7 @@ def _default_node_pools(
                 "name": "control-plane",
                 "node_type": "control-plane",
                 "vm_size": parameters.control_plane_vm_size,
+                "image_id": parameters.control_plane_image_id,
                 "replicas": 1,
                 "kubernetes_control_plane": True,
             }
@@ -233,6 +237,7 @@ def _default_node_pools(
                 "name": "head",
                 "node_type": _CONTROLLER_NODE_TYPE,
                 "vm_size": parameters.control_plane_vm_size,
+                "image_id": parameters.control_plane_image_id,
                 "replicas": 1,
             }
         ),

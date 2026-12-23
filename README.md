@@ -237,10 +237,12 @@ LOGIN_POD=$(kubectl --kubeconfig "$WORKLOAD_KUBECONFIG" -n slurm \
 kubectl --kubeconfig "$WORKLOAD_KUBECONFIG" -n slurm exec -it "$LOGIN_POD" -- sinfo
 ```
 
-### Custom Azure BYO Worker Image
+### Custom Azure BYO Images
 
-Azure BYO can boot its compute pool from your own image. The control plane and
-head node keep the default CAPZ image:
+Azure BYO can boot its compute pool from your own image. The control plane and head
+node use the default CAPZ image unless `controlPlaneImageId` is also set. CAPZ
+publishes that image only in some regions, so `controlPlaneImageId` is required
+elsewhere, such as `southcentralus` and `westus`:
 
 ```yaml
 tenants:
@@ -250,9 +252,10 @@ tenants:
       parameters:
         workerImageId: /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Compute/galleries/<gallery>/images/<definition>/versions/<version>
         workerSecurityType: TrustedLaunch # optional; omit for a standard VM
+        controlPlaneImageId: /subscriptions/... # optional; same format
 ```
 
-`workerImageId` accepts a gallery image version with an exact version, or a
+Both image settings accept a gallery image version with an exact version, or a
 managed image. The CAPZ identity needs read access to it. `TrustedLaunch` also
 enables secure boot and vTPM.
 

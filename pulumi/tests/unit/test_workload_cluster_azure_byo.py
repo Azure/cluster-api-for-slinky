@@ -1221,3 +1221,31 @@ def test_host_vnet_peering_requires_the_subnet_range() -> None:
                 "subnet": {"name": "cluster"}, "peerWithHostVnet": True,
             },
         )
+
+
+def test_control_plane_image_also_covers_the_head_node_and_installs_kubernetes() -> None:
+    control_plane, head, compute = _default_node_pools(
+        _workload_spec(controlPlaneImageId=_GALLERY_IMAGE_ID)
+    )
+    assert (control_plane.image_id, head.image_id, compute.image_id) == (
+        _GALLERY_IMAGE_ID, _GALLERY_IMAGE_ID, None,
+    )
+
+    spec = _kubeadm_control_plane_spec(
+        node=control_plane, cluster_name="caps-self",
+        control_plane_name="caps-self-control-plane", kubernetes_version="v1.37.4",
+        acr_server="ephemeral.azurecr.io",
+    )["kubeadmConfigSpec"]
+
+    hosts, install, acr = spec["preKubeadmCommands"]
+    assert "/etc/hosts" in hosts
+    assert install.startswith("bash /opt/ca4s/install_kubernetes.sh v1.37.4 ")
+    assert "acr-credential-provider" in acr
+    assert "/opt/ca4s/install_kubernetes.sh" in {item["path"] for item in spec["files"]}
+
+
+def test_control_plane_image_is_validated_like_the_worker_image() -> None:
+    with pytest.raises(ValueError, match="control_plane_image_id must be"):
+        _workload_spec(controlPlaneImageId="https://account.blob.core.windows.net/vhds/image.vhd")
+    with pytest.raises(ValueError, match="no pinned kubelet/kubeadm checksums"):
+        _workload_spec(controlPlaneImageId=_GALLERY_IMAGE_ID, kubernetesVersion="v1.37.99")

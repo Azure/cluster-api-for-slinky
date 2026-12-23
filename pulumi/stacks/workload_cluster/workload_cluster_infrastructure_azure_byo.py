@@ -402,6 +402,19 @@ def _cloud_config_file(*, secret_name: str, key: str) -> dict[str, object]:
     }
 
 
+def _kubernetes_install_files(
+    node: AzureBYONodePoolSpec, kubernetes_version: str
+) -> list[dict[str, object]]:
+    # Pools without a custom image use CAPZ's default, which ships both binaries.
+    return kubernetes_install_files(kubernetes_version) if node.image_id is not None else []
+
+
+def _kubernetes_install_commands(
+    node: AzureBYONodePoolSpec, kubernetes_version: str
+) -> list[str]:
+    return [kubernetes_install_command(kubernetes_version)] if node.image_id is not None else []
+
+
 def _acr_provider_files(server: str | None) -> list[dict[str, object]]:
     if server is None:
         return []
@@ -493,6 +506,7 @@ def _kubeadm_control_plane_spec(
                 secret_name=f"{control_plane_name}-azure-json",
                 key="control-plane-azure.json",
             ),
+            *_kubernetes_install_files(node, kubernetes_version),
             *_acr_provider_files(acr_server),
         ],
         "initConfiguration": {
@@ -508,6 +522,7 @@ def _kubeadm_control_plane_spec(
                 f"echo '127.0.0.1 apiserver.{cluster_name}.capz.io apiserver' "
                 ">> /etc/hosts; fi"
             ),
+            *_kubernetes_install_commands(node, kubernetes_version),
             *([_INSTALL_ACR_PROVIDER] if acr_server is not None else []),
         ],
         "postKubeadmCommands": [
@@ -599,15 +614,13 @@ def _kubeadm_config_template_spec(
     ssh_username: str = "capi",
     ssh_authorized_keys: tuple[str, ...] = (),
 ) -> dict[str, object]:
-    # Pools without a custom image use CAPZ's default, which ships both binaries.
-    install_kubernetes = node.image_id is not None
     template_spec: dict[str, object] = {
         "files": [
             _cloud_config_file(
                 secret_name=f"{worker_name}-azure-json",
                 key="worker-node-azure.json",
             ),
-            *(kubernetes_install_files(kubernetes_version) if install_kubernetes else []),
+            *_kubernetes_install_files(node, kubernetes_version),
             *_acr_provider_files(acr_server),
         ],
         "joinConfiguration": {
@@ -615,7 +628,7 @@ def _kubeadm_config_template_spec(
         },
     }
     pre_kubeadm_commands = [
-        *([kubernetes_install_command(kubernetes_version)] if install_kubernetes else []),
+        *_kubernetes_install_commands(node, kubernetes_version),
         *([_INSTALL_ACR_PROVIDER] if acr_server is not None else []),
     ]
     if pre_kubeadm_commands:
