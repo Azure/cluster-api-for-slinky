@@ -295,8 +295,12 @@ parameters:
     resourceGroup: gpu-network-rg
     subnet:
       name: cluster
+      addressPrefix: 10.120.0.0/24
     peerWithHostVnet: true
 ```
+
+`addressPrefix` is the subnet's own range. The API server takes its `.100` address, so
+keep that free. Without it, CAPZ assumes the subnet contains `10.0.0.100`.
 
 `peerWithHostVnet` has CAPZ peer the two VNets and link the cluster's private DNS zone
 to the host VNet, so that the management cluster can reach the API server. CAPZ

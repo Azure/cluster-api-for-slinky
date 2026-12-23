@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import base64
+import ipaddress
 import json
 import re
 from collections.abc import Mapping
@@ -52,6 +53,7 @@ _DEFAULT_PLATFORM_FAULT_DOMAIN_COUNT = 1
 # Every zone number Azure uses in any region; CAPZ ignores ones a region lacks. A zone
 # missing here would become the only one CAPI can pick. See _azure_cluster_spec.
 _AVAILABILITY_ZONES = ("1", "2", "3", "4")
+_API_SERVER_IP_OFFSET = 100
 _CAPI_API_VERSION = "cluster.x-k8s.io/v1beta1"
 _BOOTSTRAP_API_VERSION = "bootstrap.cluster.x-k8s.io/v1beta1"
 _CONTROL_PLANE_API_VERSION = "controlplane.cluster.x-k8s.io/v1beta1"
@@ -269,6 +271,12 @@ def _cluster_spec(*, cluster_name: str, control_plane_name: str) -> dict[str, ob
     }
 
 
+def _api_server_private_ip(address_prefix: str) -> str:
+    network = ipaddress.ip_network(address_prefix)
+    last_usable = network.num_addresses - 2
+    return str(network[min(_API_SERVER_IP_OFFSET, last_usable)])
+
+
 def _azure_cluster_spec(
     *,
     cluster_name: str,
@@ -284,6 +292,19 @@ def _azure_cluster_spec(
         "name": subnet.subnet_name,
         "role": "cluster",
     }
+    api_server_lb: dict[str, object] = {
+        "name": f"{cluster_name}-internal-lb",
+        "type": "Internal",
+    }
+    if subnet.address_prefix is not None:
+        # CAPZ otherwise assumes 10.0.0.0/16 and 10.0.0.100 for any existing subnet.
+        cluster_subnet["cidrBlocks"] = [subnet.address_prefix]
+        api_server_lb["frontendIPs"] = [
+            {
+                "name": f"{cluster_name}-internal-lb-frontEnd",
+                "privateIP": _api_server_private_ip(subnet.address_prefix),
+            }
+        ]
     security_group_name = _resource_id_name(subnet.network_security_group_id)
     route_table_name = _resource_id_name(subnet.route_table_id)
     nat_gateway_name = _resource_id_name(subnet.nat_gateway_id)
@@ -332,10 +353,7 @@ def _azure_cluster_spec(
         "networkSpec": {
             "vnet": vnet,
             "subnets": [cluster_subnet],
-            "apiServerLB": {
-                "name": f"{cluster_name}-internal-lb",
-                "type": "Internal",
-            },
+            "apiServerLB": api_server_lb,
             "controlPlaneOutboundLB": {"frontendIPsCount": 1},
             "nodeOutboundLB": {"frontendIPsCount": 1},
         },

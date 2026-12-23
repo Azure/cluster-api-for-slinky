@@ -40,6 +40,7 @@ from stacks.workload_cluster.workload_cluster_infrastructure_azure_byo import (
     _WAIT_FOR_CONTROL_PLANE_AVAILABLE,
     AzureBYONodePoolSpec,
     AzureBYOSubnet,
+    _api_server_private_ip,
     _autoscaler_annotations,
     _cluster_annotations,
     _control_plane_annotations,
@@ -735,6 +736,7 @@ def test_azure_cluster_spec_reuses_cluster_subnet_and_internal_lb() -> None:
             {
                 "name": "default",
                 "role": "cluster",
+                "cidrBlocks": ["10.0.0.0/24"],
                 "securityGroup": {"name": "host-nsg"},
                 "routeTable": {"name": "host-routes"},
                 "natGateway": {"name": "host-nat"},
@@ -743,6 +745,9 @@ def test_azure_cluster_spec_reuses_cluster_subnet_and_internal_lb() -> None:
         "apiServerLB": {
             "name": "caps-self-internal-lb",
             "type": "Internal",
+            "frontendIPs": [
+                {"name": "caps-self-internal-lb-frontEnd", "privateIP": "10.0.0.100"}
+            ],
         },
         "controlPlaneOutboundLB": {"frontendIPsCount": 1},
         "nodeOutboundLB": {"frontendIPsCount": 1},
@@ -1126,7 +1131,7 @@ def _peered_spec() -> AzureBYOWorkloadSpec:
         vnet={
             "name": "gpu-vnet",
             "resourceGroup": "gpu-rg",
-            "subnet": {"name": "cluster"},
+            "subnet": {"name": "cluster", "addressPrefix": "10.120.0.0/24"},
             "peerWithHostVnet": True,
         },
     )
@@ -1198,3 +1203,21 @@ def test_host_vnet_peering_rejects_unusable_networks(monkeypatch, overrides, mes
     )
     with pytest.raises(ValueError, match=message):
         _resolve_byo_subnet(_peered_spec())
+
+
+@pytest.mark.parametrize(
+    ("address_prefix", "expected"),
+    [("10.0.0.0/24", "10.0.0.100"), ("10.120.4.0/22", "10.120.4.100"), ("10.1.2.64/27", "10.1.2.94")],
+)
+def test_api_server_ip_is_a_usable_address_in_the_cluster_subnet(address_prefix, expected) -> None:
+    assert _api_server_private_ip(address_prefix) == expected
+
+
+def test_host_vnet_peering_requires_the_subnet_range() -> None:
+    with pytest.raises(ValueError, match="requires subnet.address_prefix"):
+        _workload_spec(
+            vnet={
+                "name": "gpu-vnet", "resourceGroup": "gpu-rg",
+                "subnet": {"name": "cluster"}, "peerWithHostVnet": True,
+            },
+        )

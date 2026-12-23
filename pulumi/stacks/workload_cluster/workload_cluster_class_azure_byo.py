@@ -81,6 +81,12 @@ class AzureBYOVNetConfig(PulumiConfigModel):
     # VNets are already peered.
     peer_with_host_vnet: StrictBool = False
 
+    @model_validator(mode="after")
+    def validate_peered_subnet_range(self) -> AzureBYOVNetConfig:
+        if self.peer_with_host_vnet and self.subnet.address_prefix is None:
+            raise ValueError("peer_with_host_vnet requires subnet.address_prefix")
+        return self
+
 
 class AzureBYOWorkloadSpec(PulumiConfigModel):
     """Azure subscription, location, and tags for one BYO workload."""
