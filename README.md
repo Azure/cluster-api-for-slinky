@@ -315,6 +315,11 @@ CAPZ ownership may require separate cleanup.
 
 ### Autoscaling
 
+Azure BYO scales compute workers between `workerMinReplicas` (default 1) and
+`workerMaxReplicas` (default 10). Set both to the same value for a fixed worker
+count; KEDA, the Cluster Autoscaler, and the capacity collector are then not
+installed. AKS and local clusters always scale between 1 and 10.
+
 See [docs/autoscaling.md](docs/autoscaling.md) for the autoscaling design,
 including NodeSet placement, Cluster Autoscaler ownership, and scale-in behavior.
 

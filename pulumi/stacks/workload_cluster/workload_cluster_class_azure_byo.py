@@ -61,13 +61,6 @@ _IMAGE_ID_PATTERN = re.compile(
 _CONTROLLER_NODE_TYPE = "controller"
 _COMPUTE_NODE_TYPE = "compute"
 
-_AZURE_BYO_SLURM_NODE_SETS = (
-    SlurmNodeSetSpec(name="compute", node_type=_COMPUTE_NODE_TYPE, replicas=1),
-)
-_AZURE_BYO_KEDA_SCALED_NODE_SETS = (
-    KEDANodeSetScalerSpec(node_set_name="compute", min_replicas=1, max_replicas=10),
-)
-
 
 class AzureBYOSubnetConfig(PulumiConfigModel):
     """Existing subnet in the explicitly selected VNet."""
@@ -104,7 +97,8 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
     worker_zone: NonEmptyStr | None = None
     worker_image_id: NonEmptyStr | None = None
     worker_security_type: Literal["TrustedLaunch"] | None = None
-    worker_replicas: StrictPositiveInt = 1
+    worker_min_replicas: StrictPositiveInt = 1
+    worker_max_replicas: StrictPositiveInt = 10
     ssh_username: NonEmptyStr = _DEFAULT_SSH_USERNAME
     ssh_authorized_keys: tuple[NonEmptyStr, ...] = ()
     vnet: AzureBYOVNetConfig | None = None
@@ -137,6 +131,19 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
                 "(with an exact Major.Minor.Patch version) or a managed image"
             )
         return value
+
+    @model_validator(mode="after")
+    def validate_worker_replica_bounds(self) -> AzureBYOWorkloadSpec:
+        if self.worker_min_replicas > self.worker_max_replicas:
+            raise ValueError("worker_min_replicas must not exceed worker_max_replicas")
+        return self
+
+    @property
+    def worker_autoscaler_bounds(self) -> tuple[int, int] | None:
+        """Scaling bounds, or None when equal bounds request a fixed worker count."""
+        if self.worker_min_replicas == self.worker_max_replicas:
+            return None
+        return self.worker_min_replicas, self.worker_max_replicas
 
     @model_validator(mode="after")
     def validate_worker_image_kubernetes_version(self) -> AzureBYOWorkloadSpec:
@@ -225,11 +232,39 @@ def _default_node_pools(
                 "vm_size": parameters.worker_vm_size,
                 "image_id": parameters.worker_image_id,
                 "security_type": parameters.worker_security_type,
-                "replicas": parameters.worker_replicas,
+                "replicas": parameters.worker_min_replicas,
                 "attach_to_flex": True,
                 "failure_domain": parameters.worker_zone,
-                "autoscaler_bounds": (1, 10),
+                "autoscaler_bounds": parameters.worker_autoscaler_bounds,
             }
+        ),
+    )
+
+
+def _default_slurm_node_sets(
+    parameters: AzureBYOWorkloadSpec,
+) -> tuple[SlurmNodeSetSpec, ...]:
+    return (
+        SlurmNodeSetSpec(
+            name="compute",
+            node_type=_COMPUTE_NODE_TYPE,
+            replicas=parameters.worker_min_replicas,
+        ),
+    )
+
+
+def _default_keda_scaled_node_sets(
+    parameters: AzureBYOWorkloadSpec,
+) -> tuple[KEDANodeSetScalerSpec, ...]:
+    bounds = parameters.worker_autoscaler_bounds
+    if bounds is None:
+        return ()
+    min_replicas, max_replicas = bounds
+    return (
+        KEDANodeSetScalerSpec(
+            node_set_name="compute",
+            min_replicas=min_replicas,
+            max_replicas=max_replicas,
         ),
     )
 
@@ -314,12 +349,8 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
         azure_tenant_id: pulumi.Input[str] | None,
         azure_identity_resource_id: pulumi.Input[str] | None,
         node_pools: tuple[AzureBYONodePoolSpec, ...] | None = None,
-        slurm_node_sets: tuple[
-            SlurmNodeSetSpec, ...
-        ] = _AZURE_BYO_SLURM_NODE_SETS,
-        keda_scaled_node_sets: tuple[
-            KEDANodeSetScalerSpec, ...
-        ] = _AZURE_BYO_KEDA_SCALED_NODE_SETS,
+        slurm_node_sets: tuple[SlurmNodeSetSpec, ...] | None = None,
+        keda_scaled_node_sets: tuple[KEDANodeSetScalerSpec, ...] | None = None,
         opts: pulumi.ResourceOptions | None = None,
     ) -> None:
         super().__init__(
@@ -343,6 +374,10 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
 
         parameters = config.parameters
         node_pools = node_pools or _default_node_pools(parameters)
+        if slurm_node_sets is None:
+            slurm_node_sets = _default_slurm_node_sets(parameters)
+        if keda_scaled_node_sets is None:
+            keda_scaled_node_sets = _default_keda_scaled_node_sets(parameters)
         byo_subnet = _resolve_byo_subnet(parameters)
         resource_group_name = _resolve_resource_group(parameters)
         infrastructure = AzureBYOWorkloadClusterInfrastructure(

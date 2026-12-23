@@ -21,10 +21,16 @@ from stacks.workload_cluster.workload_cluster_class_azure_byo import (
     AzureBYOVNetConfig,
     AzureBYOWorkloadClusterConfig,
     AzureBYOWorkloadSpec,
+    _default_keda_scaled_node_sets,
     _default_node_pools,
+    _default_slurm_node_sets,
     _explicit_byo_subnet,
     _resolve_byo_subnet,
     _resolve_resource_group,
+)
+from stacks.workload_cluster.workload_cluster_deployments import (
+    KEDANodeSetScalerSpec,
+    _slurm_values,
 )
 from stacks.workload_cluster.workload_cluster_infrastructure import (
     controller_taint,
@@ -555,7 +561,7 @@ def test_default_node_pools_match_minimum_cluster_sizing() -> None:
         location="westus2",
         control_plane_vm_size="Standard_D4as_v5",
         worker_vm_size="Standard_D8as_v5",
-        worker_replicas=2,
+        worker_min_replicas=2,
     )
 
     control_plane, head, compute = _default_node_pools(parameters)
@@ -579,7 +585,7 @@ def test_default_node_pools_match_minimum_cluster_sizing() -> None:
         vm_size="Standard_D8as_v5",
         replicas=2,
         attach_to_flex=True,
-        autoscaler_bounds=(1, 10),
+        autoscaler_bounds=(2, 10),
     )
 
 
@@ -1083,3 +1089,32 @@ def test_worker_zone_pins_only_the_flex_pool() -> None:
     assert _vmss_flex_args(
         instance="caps-self", location="westus2", resource_group="rg", additional_tags={}, zone="3",
     ).zones == ["3"]
+
+
+def test_worker_replica_bounds_drive_nodes_and_slurm_together() -> None:
+    parameters = _workload_spec(workerMinReplicas=2, workerMaxReplicas=5)
+
+    *_, compute = _default_node_pools(parameters)
+    assert (compute.replicas, compute.autoscaler_bounds) == (2, (2, 5))
+    assert [node_set.replicas for node_set in _default_slurm_node_sets(parameters)] == [2]
+    assert _default_keda_scaled_node_sets(parameters) == (
+        KEDANodeSetScalerSpec(node_set_name="compute", min_replicas=2, max_replicas=5),
+    )
+
+
+def test_equal_worker_replica_bounds_disable_autoscaling() -> None:
+    parameters = _workload_spec(workerMinReplicas=2, workerMaxReplicas=2)
+
+    *_, compute = _default_node_pools(parameters)
+    assert (compute.replicas, compute.autoscaler_bounds) == (2, None)
+    node_sets = _default_slurm_node_sets(parameters)
+    scaled = _default_keda_scaled_node_sets(parameters)
+    assert scaled == ()
+    values = _slurm_values(node_sets, scaled)
+    assert values["nodesets"]["compute"]["replicas"] == 2
+    assert "extraObjects" not in values
+
+
+def test_worker_replica_bounds_must_be_ordered() -> None:
+    with pytest.raises(ValueError, match="must not exceed"):
+        _workload_spec(workerMinReplicas=11)
