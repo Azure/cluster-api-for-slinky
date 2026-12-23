@@ -49,6 +49,7 @@ from stacks.workload_cluster.workload_cluster_storage import LocalPathStorage
 
 _FLEX_ORCHESTRATION_MODE = "Flexible"
 _DEFAULT_PLATFORM_FAULT_DOMAIN_COUNT = 1
+_AVAILABILITY_ZONES = ("1", "2", "3")
 _CAPI_API_VERSION = "cluster.x-k8s.io/v1beta1"
 _BOOTSTRAP_API_VERSION = "bootstrap.cluster.x-k8s.io/v1beta1"
 _CONTROL_PLANE_API_VERSION = "controlplane.cluster.x-k8s.io/v1beta1"
@@ -293,6 +294,11 @@ def _azure_cluster_spec(
         "location": location,
         "resourceGroup": resource_group,
         "subscriptionID": subscription_id,
+        # CAPI otherwise pins the control plane to one of the region's zones without
+        # checking that the zone offers its VM size or has capacity.
+        "failureDomains": {
+            zone: {"controlPlane": False} for zone in _AVAILABILITY_ZONES
+        },
         "networkSpec": {
             "vnet": {
                 "name": subnet.vnet_name,
