@@ -1118,3 +1118,83 @@ def test_equal_worker_replica_bounds_disable_autoscaling() -> None:
 def test_worker_replica_bounds_must_be_ordered() -> None:
     with pytest.raises(ValueError, match="must not exceed"):
         _workload_spec(workerMinReplicas=11)
+
+
+def _peered_spec() -> AzureBYOWorkloadSpec:
+    return _workload_spec(
+        location="southcentralus",
+        vnet={
+            "name": "gpu-vnet",
+            "resourceGroup": "gpu-rg",
+            "subnet": {"name": "cluster"},
+            "peerWithHostVnet": True,
+        },
+    )
+
+
+def _peer_host_network(**overrides: str) -> AzureHostNetwork:
+    vnet_id = (
+        f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/host-rg"
+        "/providers/Microsoft.Network/virtualNetworks/host-vnet"
+    )
+    values = {
+        "subscription_id": _SUBSCRIPTION_ID,
+        "location": "westus2",
+        "vnet_id": vnet_id,
+        "vnet_name": "host-vnet",
+        "vnet_resource_group": "host-rg",
+        "subnet_id": f"{vnet_id}/subnets/default",
+        "subnet_name": "default",
+        "subnet_address_prefix": "10.0.0.0/24",
+    }
+    return AzureHostNetwork.model_validate({**values, **overrides})
+
+
+def test_explicit_vnet_in_another_region_can_peer_with_host_vnet(monkeypatch) -> None:
+    monkeypatch.setattr(
+        azure_byo_module, "discover_azure_host_network", lambda **_: _peer_host_network()
+    )
+    subnet = _resolve_byo_subnet(_peered_spec())
+    assert subnet is not None
+
+    spec = _azure_cluster_spec(
+        cluster_name="caps-self", identity_name="identity", identity_namespace="default",
+        location="southcentralus", resource_group="rg", subscription_id=_SUBSCRIPTION_ID,
+        subnet=subnet, additional_tags={},
+    )
+
+    assert spec["networkSpec"]["vnet"] == {
+        "name": "gpu-vnet",
+        "resourceGroup": "gpu-rg",
+        "peerings": [
+            {
+                "remoteVnetName": "host-vnet",
+                "resourceGroup": "host-rg",
+                "forwardPeeringProperties": {"allowVirtualNetworkAccess": True},
+                "reversePeeringProperties": {"allowVirtualNetworkAccess": True},
+            }
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    ("overrides", "message"),
+    [
+        ({"subscription_id": _OTHER_SUBSCRIPTION_ID}, "one subscription"),
+        (
+            {
+                "vnet_id": (
+                    f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/gpu-rg"
+                    "/providers/Microsoft.Network/virtualNetworks/gpu-vnet"
+                )
+            },
+            "other than the host VNet",
+        ),
+    ],
+)
+def test_host_vnet_peering_rejects_unusable_networks(monkeypatch, overrides, message) -> None:
+    monkeypatch.setattr(
+        azure_byo_module, "discover_azure_host_network", lambda **_: _peer_host_network(**overrides)
+    )
+    with pytest.raises(ValueError, match=message):
+        _resolve_byo_subnet(_peered_spec())

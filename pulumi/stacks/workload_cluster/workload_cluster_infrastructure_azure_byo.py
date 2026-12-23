@@ -129,6 +129,15 @@ def _autoscaler_annotations(
     }
 
 
+class AzureBYOPeerVNet(BaseModel):
+    """VNet that CAPZ peers with the cluster VNet and links to its private DNS zone."""
+
+    model_config = ConfigDict(frozen=True)
+
+    name: str
+    resource_group: str
+
+
 class AzureBYOSubnet(BaseModel):
     """Resolved existing subnet consumed by the Azure BYO CAPI graph."""
 
@@ -145,6 +154,7 @@ class AzureBYOSubnet(BaseModel):
     network_security_group_id: str | None = None
     nat_gateway_id: str | None = None
     route_table_id: str | None = None
+    peer_vnet: AzureBYOPeerVNet | None = None
 
     @classmethod
     def from_host_network(cls, network: AzureHostNetwork) -> AzureBYOSubnet:
@@ -284,6 +294,20 @@ def _azure_cluster_spec(
     if nat_gateway_name is not None:
         cluster_subnet["natGateway"] = {"name": nat_gateway_name}
 
+    vnet: dict[str, object] = {
+        "name": subnet.vnet_name,
+        "resourceGroup": subnet.vnet_resource_group,
+    }
+    if subnet.peer_vnet is not None:
+        vnet["peerings"] = [
+            {
+                "remoteVnetName": subnet.peer_vnet.name,
+                "resourceGroup": subnet.peer_vnet.resource_group,
+                "forwardPeeringProperties": {"allowVirtualNetworkAccess": True},
+                "reversePeeringProperties": {"allowVirtualNetworkAccess": True},
+            }
+        ]
+
     return {
         "identityRef": {
             **_object_ref(
@@ -306,10 +330,7 @@ def _azure_cluster_spec(
             zone: {"controlPlane": False} for zone in _AVAILABILITY_ZONES
         },
         "networkSpec": {
-            "vnet": {
-                "name": subnet.vnet_name,
-                "resourceGroup": subnet.vnet_resource_group,
-            },
+            "vnet": vnet,
             "subnets": [cluster_subnet],
             "apiServerLB": {
                 "name": f"{cluster_name}-internal-lb",

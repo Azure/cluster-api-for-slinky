@@ -42,6 +42,7 @@ from stacks.workload_cluster.workload_cluster_infrastructure import (
 )
 from stacks.workload_cluster.workload_cluster_infrastructure_azure_byo import (
     AzureBYONodePoolSpec,
+    AzureBYOPeerVNet,
     AzureBYOSubnet,
     AzureBYOWorkloadClusterInfrastructure,
 )
@@ -75,6 +76,10 @@ class AzureBYOVNetConfig(PulumiConfigModel):
     name: NonEmptyStr
     resource_group: NonEmptyStr
     subnet: AzureBYOSubnetConfig
+    # Lets the management cluster on the host VNet reach the private API server. CAPZ
+    # owns both peerings and deletes them with the cluster, so leave this off when the
+    # VNets are already peered.
+    peer_with_host_vnet: StrictBool = False
 
 
 class AzureBYOWorkloadSpec(PulumiConfigModel):
@@ -301,9 +306,27 @@ def _explicit_byo_subnet(parameters: AzureBYOWorkloadSpec) -> AzureBYOSubnet | N
     )
 
 
+def _with_host_peer_vnet(subnet: AzureBYOSubnet) -> AzureBYOSubnet:
+    network = discover_azure_host_network(raise_on_missing=True)
+    if network.subscription_id.casefold() != subnet.subscription_id.casefold():
+        raise ValueError("peer_with_host_vnet requires both VNets in one subscription")
+    if network.vnet_id.casefold() == subnet.vnet_id.casefold():
+        raise ValueError("peer_with_host_vnet requires a VNet other than the host VNet")
+    return subnet.model_copy(
+        update={
+            "peer_vnet": AzureBYOPeerVNet(
+                name=network.vnet_name,
+                resource_group=network.vnet_resource_group,
+            )
+        }
+    )
+
+
 def _resolve_byo_subnet(parameters: AzureBYOWorkloadSpec) -> AzureBYOSubnet | None:
     explicit = _explicit_byo_subnet(parameters)
     if parameters.use_auto_discovered_vnet is not True and explicit is not None:
+        if parameters.vnet is not None and parameters.vnet.peer_with_host_vnet:
+            return _with_host_peer_vnet(explicit)
         return explicit
     if parameters.use_auto_discovered_vnet is False:
         return None

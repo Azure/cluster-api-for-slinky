@@ -281,6 +281,29 @@ domain, which keeps them in the same InfiniBand partition. Set `workerZone` only
 when workers must run in a specific zone; zones differ by VM size, and their numbers
 differ by subscription. Set it when creating the cluster.
 
+### Azure BYO In Another Region
+
+By default the cluster uses the VNet of the VM hosting the management cluster, which
+ties it to that region. To deploy elsewhere, create a VNet with a non-overlapping
+address range there and select it explicitly:
+
+```yaml
+parameters:
+  location: southcentralus
+  vnet:
+    name: gpu-vnet
+    resourceGroup: gpu-network-rg
+    subnet:
+      name: cluster
+    peerWithHostVnet: true
+```
+
+`peerWithHostVnet` has CAPZ peer the two VNets and link the cluster's private DNS zone
+to the host VNet, so that the management cluster can reach the API server. CAPZ
+removes both when the cluster is deleted; leave it off if the VNets are already
+peered. The address range must also avoid the pod (`192.168.0.0/16`) and service
+(`10.96.0.0/12`) ranges.
+
 ### Reuse The Host Resource Group
 
 AKS and Azure BYO workload parameters accept `useDiscoveredResourceGroup`:
