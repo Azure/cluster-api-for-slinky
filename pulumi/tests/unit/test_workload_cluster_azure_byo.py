@@ -705,7 +705,6 @@ def test_azure_cluster_spec_reuses_cluster_subnet_and_internal_lb() -> None:
         subnet_name="default",
         address_prefix="10.0.0.0/24",
         network_security_group_id="/networkSecurityGroups/host-nsg",
-        nat_gateway_id="/natGateways/host-nat",
         route_table_id="/routeTables/host-routes",
     )
 
@@ -734,12 +733,12 @@ def test_azure_cluster_spec_reuses_cluster_subnet_and_internal_lb() -> None:
         "vnet": {"name": "host-vnet", "resourceGroup": "network-rg"},
         "subnets": [
             {
+                "id": "/vnet/subnets/default",
                 "name": "default",
                 "role": "cluster",
                 "cidrBlocks": ["10.0.0.0/24"],
                 "securityGroup": {"name": "host-nsg"},
                 "routeTable": {"name": "host-routes"},
-                "natGateway": {"name": "host-nat"},
             }
         ],
         "apiServerLB": {

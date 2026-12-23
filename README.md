@@ -287,14 +287,9 @@ differ by subscription. Set it when creating the cluster.
 ### Azure BYO In Another Region
 
 By default the cluster uses the VNet of the VM hosting the management cluster, which
-ties it to that region. To deploy elsewhere, create a VNet there with:
-
-- an address range that overlaps neither the host VNet nor the pod
-  (`192.168.0.0/16`) and service (`10.96.0.0/12`) ranges;
-- outbound internet access for the subnet, such as a NAT gateway. CAPZ does not attach
-  one to a VNet it does not own, and workers cannot join without it.
-
-Then select it explicitly:
+ties it to that region. To deploy elsewhere, create a VNet there whose address range
+overlaps neither the host VNet nor the pod (`192.168.0.0/16`) and service
+(`10.96.0.0/12`) ranges, and select it explicitly:
 
 ```yaml
 parameters:
@@ -315,6 +310,14 @@ keep that free. Without it, CAPZ assumes the subnet contains `10.0.0.100`.
 to the host VNet, so that the management cluster can reach the API server. CAPZ
 removes both when the cluster is deleted; leave it off if the VNets are already
 peered.
+
+### Azure BYO Outbound Access
+
+Nodes reach the internet through load balancers that belong to the cluster, so the
+subnet can be private and needs no outbound setup of its own. The worker load balancer
+has one public IP and reserves about 1,000 outbound ports per node for up to 50 nodes,
+and fewer beyond that. For larger clusters, or a fixed outbound IP, attach a NAT
+gateway to the subnet; Azure then uses it for everything in that subnet instead.
 
 ### Reuse The Host Resource Group
 

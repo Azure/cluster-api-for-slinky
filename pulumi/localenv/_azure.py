@@ -67,7 +67,6 @@ class AzureHostNetwork(PulumiConfigModel):
     subnet_name: str
     subnet_address_prefix: str
     network_security_group_id: str | None = None
-    nat_gateway_id: str | None = None
     route_table_id: str | None = None
 
 
@@ -427,7 +426,6 @@ def discover_azure_host_network(
             subnet_name=subnet_name,
             subnet_address_prefix=address_prefix,
             network_security_group_id=nested_id("networkSecurityGroup"),
-            nat_gateway_id=nested_id("natGateway"),
             route_table_id=nested_id("routeTable"),
         )
 

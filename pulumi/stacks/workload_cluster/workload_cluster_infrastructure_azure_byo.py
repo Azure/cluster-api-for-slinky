@@ -154,7 +154,6 @@ class AzureBYOSubnet(BaseModel):
     subnet_name: str
     address_prefix: str | None = None
     network_security_group_id: str | None = None
-    nat_gateway_id: str | None = None
     route_table_id: str | None = None
     peer_vnet: AzureBYOPeerVNet | None = None
 
@@ -170,7 +169,6 @@ class AzureBYOSubnet(BaseModel):
             subnet_name=network.subnet_name,
             address_prefix=network.subnet_address_prefix,
             network_security_group_id=network.network_security_group_id,
-            nat_gateway_id=network.nat_gateway_id,
             route_table_id=network.route_table_id,
         )
 
@@ -289,6 +287,11 @@ def _azure_cluster_spec(
     additional_tags: Mapping[str, str],
 ) -> dict[str, object]:
     cluster_subnet: dict[str, object] = {
+        # The ID tells CAPZ the subnet already exists. Without it, CAPZ creates a NAT
+        # gateway that it cannot attach to a subnet it does not own, and then keeps
+        # workers out of nodeOutboundLB, leaving them without explicit outbound access.
+        # A NAT gateway attached to the subnet still takes precedence in Azure.
+        "id": subnet.subnet_id,
         "name": subnet.subnet_name,
         "role": "cluster",
     }
@@ -307,13 +310,10 @@ def _azure_cluster_spec(
         ]
     security_group_name = _resource_id_name(subnet.network_security_group_id)
     route_table_name = _resource_id_name(subnet.route_table_id)
-    nat_gateway_name = _resource_id_name(subnet.nat_gateway_id)
     if security_group_name is not None:
         cluster_subnet["securityGroup"] = {"name": security_group_name}
     if route_table_name is not None:
         cluster_subnet["routeTable"] = {"name": route_table_name}
-    if nat_gateway_name is not None:
-        cluster_subnet["natGateway"] = {"name": nat_gateway_name}
 
     vnet: dict[str, object] = {
         "name": subnet.vnet_name,
