@@ -56,7 +56,7 @@ _WORKSPACE_IMAGE = "pulumi/pulumi-python:3.281.0"
 _HOME = "/share"
 _PULUMI_HOME = "/share/.pulumi"
 _PULUMI_USER = "pulumi"
-_PYTHONPATH = "/share/source/pulumi"
+_PYTHONPATH = "/share/source/pulumi:/share/source/pulumi/stacks/init"
 _PYTHON_VIRTUALENV_PATH = "/share/source/.venv"
 _PYTHON_VIRTUALENV_SUBPATH = "venv"
 
@@ -187,6 +187,15 @@ def build_stack_spec(
             "type": "Literal",
             "literal": {
                 "value": _PYTHONPATH,
+            },
+        },
+        # ``pulumi destroy`` does not launch the Python language host, so
+        # ``pulumi-resource-pulumi-python`` falls back to system ``python3``
+        # unless PULUMI_RUNTIME_VIRTUALENV points at the workspace venv.
+        "PULUMI_RUNTIME_VIRTUALENV": {
+            "type": "Literal",
+            "literal": {
+                "value": _PYTHON_VIRTUALENV_PATH,
             },
         },
     }

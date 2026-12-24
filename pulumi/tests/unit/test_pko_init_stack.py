@@ -249,7 +249,11 @@ def test_build_stack_spec_uses_flux_source_namespace() -> None:
     }
     assert spec["envRefs"]["PYTHONPATH"] == {
         "type": "Literal",
-        "literal": {"value": "/share/source/pulumi"},
+        "literal": {"value": "/share/source/pulumi:/share/source/pulumi/stacks/init"},
+    }
+    assert spec["envRefs"]["PULUMI_RUNTIME_VIRTUALENV"] == {
+        "type": "Literal",
+        "literal": {"value": "/share/source/.venv"},
     }
     assert "PULUMI_K8S_DELETE_UNREACHABLE" not in spec["envRefs"]
     assert "updateTemplate" not in spec
