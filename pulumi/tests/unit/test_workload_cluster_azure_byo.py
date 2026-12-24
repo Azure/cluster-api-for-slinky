@@ -1248,3 +1248,150 @@ def test_control_plane_image_is_validated_like_the_worker_image() -> None:
         _workload_spec(controlPlaneImageId="https://account.blob.core.windows.net/vhds/image.vhd")
     with pytest.raises(ValueError, match="no pinned kubelet/kubeadm checksums"):
         _workload_spec(controlPlaneImageId=_GALLERY_IMAGE_ID, kubernetesVersion="v1.37.99")
+
+
+def test_create_subnet_mode_serializes_and_defaults_name_and_prefix_length(monkeypatch) -> None:
+    monkeypatch.setattr(
+        azure_byo_module, "discover_azure_host_network", lambda **_: _peer_host_network()
+    )
+    parameters = _workload_spec(
+        location="southcentralus",
+        vnet={
+            "name": "southcentralus-vnet",
+            "resourceGroup": "1ES-peered-vnets",
+            "subnet": {"mode": "create"},
+            "peerWithHostVnet": True,
+        },
+    )
+    dumped = parameters.to_config()
+    assert dumped["vnet"]["subnet"] == {"mode": "create"}
+    round_tripped = AzureBYOWorkloadSpec.model_validate(dumped)
+
+    subnet = _resolve_byo_subnet(round_tripped, instance="caps-run-42")
+    assert subnet is not None
+    assert subnet.create is True
+    assert subnet.subnet_name == "caps-run-42-subnet"
+    assert subnet.subnet_id.endswith("/virtualNetworks/southcentralus-vnet/subnets/caps-run-42-subnet")
+    assert subnet.address_prefix is None
+    assert subnet.prefix_length == 24
+    assert subnet.peer_vnet is not None
+
+
+@pytest.mark.parametrize(
+    ("subnet_payload", "match"),
+    [
+        ({"mode": "create", "addressPrefix": "10.0.1.0/24", "prefixLength": 24}, "not both"),
+        ({"mode": "create", "addressPrefix": "10.0.1.5/24"}, "valid IPv4 CIDR"),
+        ({"mode": "create", "addressPrefix": "10.0.1.0/29"}, "/28 or larger"),
+        ({"mode": "create", "prefixLength": 29}, "less than or equal to 28"),
+        ({"name": "default", "prefixLength": 24}, "Extra inputs are not permitted"),
+    ],
+)
+def test_subnet_mode_validation_rejects_invalid_combinations(subnet_payload, match) -> None:
+    with pytest.raises(ValueError, match=match):
+        _workload_spec(
+            vnet={
+                "name": "gpu-vnet",
+                "resourceGroup": "gpu-rg",
+                "subnet": subnet_payload,
+            }
+        )
+
+
+def test_byo_infrastructure_allocates_created_subnet_before_cluster_and_feeds_cidr(
+    monkeypatch,
+) -> None:
+    resources: dict[str, Any] = {}
+    options: dict[str, Any] = {}
+
+    class Mocks(pulumi.runtime.Mocks):
+        def new_resource(self, args):
+            resources[args.name] = args
+            outputs = dict(args.inputs)
+            outputs.setdefault("name", args.name)
+            if args.name == "cluster-subnet":
+                outputs["subnet_id"] = (
+                    f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/1ES-peered-vnets"
+                    "/providers/Microsoft.Network/virtualNetworks/southcentralus-vnet"
+                    "/subnets/caps-self-subnet"
+                )
+                outputs["address_prefix"] = "10.0.42.0/24"
+            elif args.typ == "kubernetes:core/v1:Secret":
+                outputs["data"] = {"value": base64.b64encode(b"{}").decode()}
+            return args.name, outputs
+
+        def call(self, args):
+            raise AssertionError(f"unexpected invoke: {args.token}")
+
+    def record(args):
+        options[args.name] = args.opts
+
+    class Addon(pulumi.ComponentResource):
+        def __init__(self, name, **kwargs):
+            super().__init__("test:Addon", name, opts=kwargs.get("opts"))
+            self.chart_version = pulumi.Output.from_input("test")
+            self.version = pulumi.Output.from_input("test")
+            self.status = pulumi.Output.from_input("ready")
+            self.storage_class_name = pulumi.Output.from_input("local-path")
+
+    for component in ("AzureCloudProvider", "CalicoCNI", "LocalPathStorage"):
+        monkeypatch.setattr(infrastructure_module, component, Addon)
+    pulumi.runtime.set_mocks(Mocks())
+
+    created_subnet = _resolve_byo_subnet(
+        _workload_spec(
+            location="southcentralus",
+            vnet={
+                "name": "southcentralus-vnet",
+                "resourceGroup": "1ES-peered-vnets",
+                "subnet": {"mode": "create"},
+            },
+        ),
+        instance="caps-self",
+    )
+
+    @pulumi.runtime.test
+    def check():
+        infrastructure = infrastructure_module.AzureBYOWorkloadClusterInfrastructure(
+            "infrastructure",
+            instance="caps-self",
+            subscription_id=_SUBSCRIPTION_ID,
+            tenant_id="tenant",
+            client_id="client",
+            node_identity_resource_id="/identities/nodes",
+            identity_name="identity",
+            identity_namespace="default",
+            location="southcentralus",
+            additional_tags={},
+            byo_subnet=created_subnet,
+            kubernetes_version="v1.37.4",
+            node_pools=(
+                _controller_node(),
+                _head_node(),
+                _compute_node().model_copy(update={"autoscaler_bounds": None}),
+            ),
+            opts=pulumi.ResourceOptions(transformations=[record]),
+        )
+        return infrastructure.byo_subnet.apply(
+            lambda value: assert_allocated_subnet(value)
+        )
+
+    def assert_allocated_subnet(value: AzureBYOSubnet) -> str:
+        assert value.address_prefix == "10.0.42.0/24"
+        assert value.subnet_name == "caps-self-subnet"
+        return value.subnet_id
+
+    check()
+    assert "cluster-subnet" in resources
+    assert resources["cluster-subnet"].inputs["reserved_prefixes"] == [
+        "192.168.0.0/16",
+        "10.96.0.0/12",
+    ]
+    # Cluster depends on resource group, allocated subnet, and Flex VMSS so destroy
+    # waits for CAPI to release all NICs and LBs before deleting the subnet.
+    assert len(options["cluster"].depends_on) == 3
+    azure_cluster_spec = resources["azure-cluster"].inputs["spec"]
+    assert azure_cluster_spec["networkSpec"]["subnets"][0]["cidrBlocks"] == ["10.0.42.0/24"]
+    assert azure_cluster_spec["networkSpec"]["apiServerLB"]["frontendIPs"] == [
+        {"name": "caps-self-internal-lb-frontEnd", "privateIP": "10.0.42.100"}
+    ]

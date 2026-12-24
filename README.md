@@ -298,16 +298,22 @@ parameters:
     name: gpu-vnet
     resourceGroup: gpu-network-rg
     subnet:
-      name: cluster
-      addressPrefix: 10.120.0.0/24
+      mode: create # or omit (mode: existing) with name + addressPrefix
+      # optional: name (defaults to <instance>-subnet), prefixLength (default 24),
+      # or addressPrefix to pin a specific CIDR
     peerWithHostVnet: true
 ```
 
+With `subnet.mode: create`, ca4s allocates an unused private subnet inside the
+existing VNet (choosing a random free block of `prefixLength`, avoiding the pod and
+service ranges), persists the allocated CIDR in Pulumi state, and deletes only that
+subnet after the cluster is removed. With an existing subnet (`mode: existing`, the
+default), pass `name` and `addressPrefix`; the API server takes its `.100` address,
+so keep that free. Without `addressPrefix` on an existing subnet, CAPZ assumes the
+subnet contains `10.0.0.100`.
+
 TODO: `LoadBalancer` Services, including Slurm login, do not get an external IP on an
 explicitly selected VNet. Use `kubectl exec` to reach the login pod.
-
-`addressPrefix` is the subnet's own range. The API server takes its `.100` address, so
-keep that free. Without it, CAPZ assumes the subnet contains `10.0.0.100`.
 
 `peerWithHostVnet` has CAPZ peer the two VNets and link the cluster's private DNS zone
 to the host VNet, so that the management cluster can reach the API server. CAPZ

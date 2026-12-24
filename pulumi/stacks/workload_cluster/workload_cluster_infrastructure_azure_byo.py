@@ -47,6 +47,11 @@ from stacks.workload_cluster.workload_cluster_infrastructure import (
 )
 from stacks.workload_cluster.workload_cluster_storage import LocalPathStorage
 
+try:
+    from azure_subnet import AllocatedAzureSubnet
+except ModuleNotFoundError:
+    from stacks.init.azure_subnet import AllocatedAzureSubnet
+
 
 _FLEX_ORCHESTRATION_MODE = "Flexible"
 _DEFAULT_PLATFORM_FAULT_DOMAIN_COUNT = 1
@@ -156,6 +161,8 @@ class AzureBYOSubnet(BaseModel):
     network_security_group_id: str | None = None
     route_table_id: str | None = None
     peer_vnet: AzureBYOPeerVNet | None = None
+    create: bool = False
+    prefix_length: int = 24
 
     @classmethod
     def from_host_network(cls, network: AzureHostNetwork) -> AzureBYOSubnet:
@@ -703,7 +710,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
     resource_group_name: pulumi.Output[str]
     vmss_flex_id: pulumi.Output[str]
     vmss_flex_name: pulumi.Output[str]
-    byo_subnet: AzureBYOSubnet | None
+    byo_subnet: pulumi.Output[AzureBYOSubnet]
     cluster_name: pulumi.Output[str]
     control_plane_name: pulumi.Output[str]
     worker_machine_deployment_names: list[pulumi.Output[str]]
@@ -828,6 +835,62 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
             node_identity_resource_id,
         )
 
+        subnet_dependencies: list[pulumi.Input[pulumi.Resource]] = []
+        if byo_subnet.create:
+            subnet_resource = AllocatedAzureSubnet(
+                "cluster-subnet",
+                subscription_id=byo_subnet.subscription_id,
+                vnet_resource_group=byo_subnet.vnet_resource_group,
+                vnet_name=byo_subnet.vnet_name,
+                subnet_name=byo_subnet.subnet_name,
+                prefix_length=byo_subnet.prefix_length,
+                requested_address_prefix=byo_subnet.address_prefix,
+                reserved_prefixes=(_POD_CIDR, _SERVICE_CIDR),
+                client_id=client_id,
+                opts=pulumi.ResourceOptions(parent=self),
+            )
+            subnet_dependencies = [subnet_resource]
+            resolved_byo_subnet: pulumi.Output[AzureBYOSubnet] = pulumi.Output.all(
+                subnet_id=subnet_resource.subnet_id,
+                address_prefix=subnet_resource.address_prefix,
+            ).apply(
+                lambda values: byo_subnet.model_copy(
+                    update={
+                        "subnet_id": values["subnet_id"],
+                        "address_prefix": values["address_prefix"],
+                    }
+                )
+            )
+            azure_cluster_spec: pulumi.Input[dict[str, object]] = pulumi.Output.all(
+                identity_name=identity_name,
+                identity_namespace=identity_namespace,
+                resource_group=resource_group_name_output,
+                subnet=resolved_byo_subnet,
+            ).apply(
+                lambda values: _azure_cluster_spec(
+                    cluster_name=cluster_name,
+                    identity_name=values["identity_name"],
+                    identity_namespace=values["identity_namespace"],
+                    location=location,
+                    resource_group=values["resource_group"],
+                    subscription_id=subscription_id,
+                    subnet=values["subnet"],
+                    additional_tags=additional_tags,
+                )
+            )
+        else:
+            resolved_byo_subnet = pulumi.Output.from_input(byo_subnet)
+            azure_cluster_spec = _azure_cluster_spec(
+                cluster_name=cluster_name,
+                identity_name=identity_name,
+                identity_namespace=identity_namespace,
+                location=location,
+                resource_group=resource_group_name_output,
+                subscription_id=subscription_id,
+                subnet=byo_subnet,
+                additional_tags=additional_tags,
+            )
+
         def child_options(
             *,
             depends_on: list[pulumi.Input[pulumi.Resource]] | None = None,
@@ -863,7 +926,10 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 "labels": {"cloud-provider": "azure"},
             },
             spec=_cluster_spec(cluster_name=cluster_name, control_plane_name=control_plane_name),
-            opts=child_options(depends_on=[*resource_group_dependencies, flex], capi_lifecycle=True),
+            opts=child_options(
+                depends_on=[*resource_group_dependencies, *subnet_dependencies, flex],
+                capi_lifecycle=True,
+            ),
         )
         azure_cluster = k8s.apiextensions.CustomResource(
             "azure-cluster",
@@ -874,16 +940,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 "namespace": _NAMESPACE,
                 "annotations": background_delete_annotations(),
             },
-            spec=_azure_cluster_spec(
-                cluster_name=cluster_name,
-                identity_name=identity_name,
-                identity_namespace=identity_namespace,
-                location=location,
-                resource_group=resource_group_name_output,
-                subscription_id=subscription_id,
-                subnet=byo_subnet,
-                additional_tags=additional_tags,
-            ),
+            spec=azure_cluster_spec,
             opts=child_options(
                 depends_on=[cluster],
                 deleted_with=cluster,
@@ -1155,7 +1212,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
         self.resource_group_name = resource_group_name_output
         self.vmss_flex_id = flex.id
         self.vmss_flex_name = flex.name
-        self.byo_subnet = byo_subnet
+        self.byo_subnet = resolved_byo_subnet
         self.cluster_name = pulumi.Output.from_input(cluster_name)
         self.control_plane_name = pulumi.Output.from_input(control_plane_name)
         self.worker_machine_deployment_names = [
@@ -1183,8 +1240,8 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 "resource_group_name": self.resource_group_name,
                 "vmss_flex_id": self.vmss_flex_id,
                 "vmss_flex_name": self.vmss_flex_name,
-                "byo_subnet": (
-                    self.byo_subnet.model_dump() if self.byo_subnet is not None else None
+                "byo_subnet": self.byo_subnet.apply(
+                    lambda value: value.model_dump()
                 ),
                 "cluster_name": self.cluster_name,
                 "control_plane_name": self.control_plane_name,

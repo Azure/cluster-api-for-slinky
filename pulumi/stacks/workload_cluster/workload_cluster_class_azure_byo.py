@@ -5,9 +5,10 @@
 
 from __future__ import annotations
 
+import ipaddress
 import re
 from collections.abc import Mapping
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import pulumi
@@ -16,6 +17,7 @@ from azure_container_registry import (
 )
 from pydantic import (
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StrictBool,
@@ -46,6 +48,7 @@ from stacks.workload_cluster.workload_cluster_infrastructure_azure_byo import (
     AzureBYOPeerVNet,
     AzureBYOSubnet,
     AzureBYOWorkloadClusterInfrastructure,
+    _resource_name,
 )
 
 
@@ -64,11 +67,73 @@ _CONTROLLER_NODE_TYPE = "controller"
 _COMPUTE_NODE_TYPE = "compute"
 
 
+_DEFAULT_CREATED_SUBNET_PREFIX_LENGTH = 24
+_MIN_CREATED_SUBNET_PREFIX_LENGTH = 16
+_MAX_CREATED_SUBNET_PREFIX_LENGTH = 28
+
+
 class AzureBYOSubnetConfig(PulumiConfigModel):
     """Existing subnet in the explicitly selected VNet."""
 
+    mode: Literal["existing"] = "existing"
     name: NonEmptyStr
     address_prefix: NonEmptyStr | None = None
+
+
+class AzureBYOCreateSubnetConfig(PulumiConfigModel):
+    """Cluster-owned subnet created inside the explicitly selected VNet."""
+
+    mode: Literal["create"]
+    name: NonEmptyStr | None = None
+    address_prefix: NonEmptyStr | None = None
+    prefix_length: (
+        Annotated[
+            int,
+            Field(
+                ge=_MIN_CREATED_SUBNET_PREFIX_LENGTH,
+                le=_MAX_CREATED_SUBNET_PREFIX_LENGTH,
+                strict=True,
+            ),
+        ]
+        | None
+    ) = None
+
+    @field_validator("address_prefix")
+    @classmethod
+    def validate_address_prefix(cls, value: str | None) -> str | None:
+        if value is not None:
+            try:
+                network = ipaddress.IPv4Network(value, strict=True)
+            except ValueError as exc:
+                raise ValueError(
+                    f"address_prefix must be a valid IPv4 CIDR: {exc}"
+                ) from exc
+            if network.prefixlen > _MAX_CREATED_SUBNET_PREFIX_LENGTH:
+                raise ValueError(
+                    f"address_prefix must be /{_MAX_CREATED_SUBNET_PREFIX_LENGTH} or larger"
+                )
+        return value
+
+    @model_validator(mode="after")
+    def validate_cidr_selection(self) -> AzureBYOCreateSubnetConfig:
+        if self.address_prefix is not None and self.prefix_length is not None:
+            raise ValueError("specify either address_prefix or prefix_length, not both")
+        return self
+
+
+def _default_subnet_mode(value: object) -> object:
+    if isinstance(value, Mapping) and "mode" not in value:
+        return {"mode": "existing", **value}
+    return value
+
+
+AzureBYOVNetSubnetConfig = Annotated[
+    Annotated[
+        AzureBYOSubnetConfig | AzureBYOCreateSubnetConfig,
+        Field(discriminator="mode"),
+    ],
+    BeforeValidator(_default_subnet_mode),
+]
 
 
 class AzureBYOVNetConfig(PulumiConfigModel):
@@ -76,7 +141,7 @@ class AzureBYOVNetConfig(PulumiConfigModel):
 
     name: NonEmptyStr
     resource_group: NonEmptyStr
-    subnet: AzureBYOSubnetConfig
+    subnet: AzureBYOVNetSubnetConfig
     # Lets the management cluster on the host VNet reach the private API server. CAPZ
     # owns both peerings and deletes them with the cluster, so leave this off when the
     # VNets are already peered.
@@ -84,7 +149,11 @@ class AzureBYOVNetConfig(PulumiConfigModel):
 
     @model_validator(mode="after")
     def validate_peered_subnet_range(self) -> AzureBYOVNetConfig:
-        if self.peer_with_host_vnet and self.subnet.address_prefix is None:
+        if (
+            self.peer_with_host_vnet
+            and isinstance(self.subnet, AzureBYOSubnetConfig)
+            and self.subnet.address_prefix is None
+        ):
             raise ValueError("peer_with_host_vnet requires subnet.address_prefix")
         return self
 
@@ -297,7 +366,11 @@ def _azure_resource_id(
     )
 
 
-def _explicit_byo_subnet(parameters: AzureBYOWorkloadSpec) -> AzureBYOSubnet | None:
+def _explicit_byo_subnet(
+    parameters: AzureBYOWorkloadSpec,
+    *,
+    instance: str | None = None,
+) -> AzureBYOSubnet | None:
     if parameters.vnet is None:
         return None
     # TODO: Look up the subnet's network security group, as host discovery does, if
@@ -309,15 +382,32 @@ def _explicit_byo_subnet(parameters: AzureBYOWorkloadSpec) -> AzureBYOSubnet | N
         resource_group=parameters.vnet.resource_group,
         provider_path=f"Microsoft.Network/virtualNetworks/{parameters.vnet.name}",
     )
+    subnet = parameters.vnet.subnet
+    if isinstance(subnet, AzureBYOCreateSubnetConfig):
+        subnet_name = subnet.name or (
+            _resource_name(instance, "subnet") if instance is not None else "cluster-subnet"
+        )
+        return AzureBYOSubnet(
+            subscription_id=str(parameters.subscription_id),
+            location=parameters.location,
+            vnet_id=vnet_id,
+            vnet_name=parameters.vnet.name,
+            vnet_resource_group=parameters.vnet.resource_group,
+            subnet_id=f"{vnet_id}/subnets/{subnet_name}",
+            subnet_name=subnet_name,
+            address_prefix=subnet.address_prefix,
+            create=True,
+            prefix_length=subnet.prefix_length or _DEFAULT_CREATED_SUBNET_PREFIX_LENGTH,
+        )
     return AzureBYOSubnet(
         subscription_id=str(parameters.subscription_id),
         location=parameters.location,
         vnet_id=vnet_id,
         vnet_name=parameters.vnet.name,
         vnet_resource_group=parameters.vnet.resource_group,
-        subnet_id=f"{vnet_id}/subnets/{parameters.vnet.subnet.name}",
-        subnet_name=parameters.vnet.subnet.name,
-        address_prefix=parameters.vnet.subnet.address_prefix,
+        subnet_id=f"{vnet_id}/subnets/{subnet.name}",
+        subnet_name=subnet.name,
+        address_prefix=subnet.address_prefix,
     )
 
 
@@ -337,8 +427,12 @@ def _with_host_peer_vnet(subnet: AzureBYOSubnet) -> AzureBYOSubnet:
     )
 
 
-def _resolve_byo_subnet(parameters: AzureBYOWorkloadSpec) -> AzureBYOSubnet | None:
-    explicit = _explicit_byo_subnet(parameters)
+def _resolve_byo_subnet(
+    parameters: AzureBYOWorkloadSpec,
+    *,
+    instance: str | None = None,
+) -> AzureBYOSubnet | None:
+    explicit = _explicit_byo_subnet(parameters, instance=instance)
     if parameters.use_auto_discovered_vnet is not True and explicit is not None:
         if parameters.vnet is not None and parameters.vnet.peer_with_host_vnet:
             return _with_host_peer_vnet(explicit)
@@ -416,7 +510,7 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             slurm_node_sets = _default_slurm_node_sets(parameters)
         if keda_scaled_node_sets is None:
             keda_scaled_node_sets = _default_keda_scaled_node_sets(parameters)
-        byo_subnet = _resolve_byo_subnet(parameters)
+        byo_subnet = _resolve_byo_subnet(parameters, instance=instance)
         resource_group_name = _resolve_resource_group(parameters)
         infrastructure = AzureBYOWorkloadClusterInfrastructure(
             "infrastructure",
@@ -459,10 +553,8 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             "resource_group_name": infrastructure.resource_group_name,
             "vmss_flex_id": infrastructure.vmss_flex_id,
             "vmss_flex_name": infrastructure.vmss_flex_name,
-            "byo_subnet": (
-                infrastructure.byo_subnet.model_dump()
-                if infrastructure.byo_subnet is not None
-                else None
+            "byo_subnet": infrastructure.byo_subnet.apply(
+                lambda value: value.model_dump()
             ),
             "cluster_name": infrastructure.cluster_name,
             "control_plane_name": infrastructure.control_plane_name,
