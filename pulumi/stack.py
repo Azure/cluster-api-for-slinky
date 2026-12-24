@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import getpass
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Annotated, Literal
 
 import pulumi
@@ -17,7 +17,11 @@ from pydantic import Field, TypeAdapter, model_validator
 from artifacts import PublishedArtifacts, RegistryDestination
 from artifacts import capz, image, slinky
 from azure_container_registry import AzureContainerRegistryConfig, AzureContainerRegistryPullAccess, EphemeralAzureContainerRegistry
-from azure_aks_identity import AKSClusterIdentities, AKSIdentityConfig
+from azure_aks_identity import (
+    AKSClusterIdentities,
+    AKSIdentityConfig,
+    AKSWorkloadResourceGroup,
+)
 from ctlptl import (
     CloudProviderKind,
     CloudProviderKindConfig,
@@ -164,27 +168,55 @@ def run_stack() -> None:
         for instance, workload in configured_init_stack.tenants.workload_clusters.items():
             if isinstance(workload, AKSWorkloadClusterConfig):
                 parameters = workload.parameters
-                identities = AKSClusterIdentities(
-                    f"{instance}-identities", subscription_id=str(parameters.subscription_id),
-                    location=parameters.location, workload_resource_group=_aks_resource_group(parameters),
-                    tags=dict(parameters.additional_tags),
-                    cluster_admin_identity_resource_id=(
-                        runner_identity.resource_id if runner_identity is not None else None
-                    ),
-                )
-                aks_identities[instance] = identities.config
-                aks_resource_groups[instance] = identities.workload_resource_group
+                if workload.identities is not None:
+                    aks_identities[instance] = pulumi.Output.from_input(workload.identities)
+                    resolved_group = _aks_resource_group(parameters)
+                    if resolved_group is not None:
+                        aks_resource_groups[instance] = pulumi.Output.from_input(resolved_group)
+                    else:
+                        aks_resource_groups[instance] = AKSWorkloadResourceGroup(
+                            f"{instance}-workload",
+                            subscription_id=str(parameters.subscription_id),
+                            location=parameters.location,
+                            tags=dict(parameters.additional_tags),
+                        ).workload_resource_group
+                    pull_grants.append(AzureContainerRegistryPullAccess(
+                        f"{instance}-registry", registry=azure_registry.config,
+                        identity_resource_id=workload.identities.kubelet_resource_id,
+                    ))
+                else:
+                    identities = AKSClusterIdentities(
+                        f"{instance}-identities", subscription_id=str(parameters.subscription_id),
+                        location=parameters.location, workload_resource_group=_aks_resource_group(parameters),
+                        tags=dict(parameters.additional_tags),
+                        cluster_admin_identity_resource_id=(
+                            runner_identity.resource_id if runner_identity is not None else None
+                        ),
+                    )
+                    aks_identities[instance] = identities.config
+                    aks_resource_groups[instance] = identities.workload_resource_group
+                    pull_grants.append(AzureContainerRegistryPullAccess(
+                        f"{instance}-registry", registry=azure_registry.config,
+                        principal_id=identities.kubelet_principal_id,
+                    ))
+        byo_workloads = [
+            workload
+            for workload in azure_workloads
+            if isinstance(workload, AzureBYOWorkloadClusterConfig)
+        ]
+        if byo_workloads:
+            byo_identity_ids = _byo_acr_pull_identity_ids(
+                byo_workloads,
+                fallback_identity_resource_id=(
+                    runner_identity.resource_id if runner_identity is not None else None
+                ),
+            )
+            for index, identity_id in enumerate(byo_identity_ids):
+                grant_name = "byo-registry" if index == 0 else f"byo-registry-{index}"
                 pull_grants.append(AzureContainerRegistryPullAccess(
-                    f"{instance}-registry", registry=azure_registry.config,
-                    principal_id=identities.kubelet_principal_id,
+                    grant_name, registry=azure_registry.config,
+                    identity_resource_id=identity_id,
                 ))
-        if any(isinstance(workload, AzureBYOWorkloadClusterConfig) for workload in azure_workloads):
-            if runner_identity is None or runner_identity.resource_id is None:
-                raise ValueError("Azure BYO ACR access requires the node UAMI resource ID")
-            pull_grants.append(AzureContainerRegistryPullAccess(
-                "byo-registry", registry=azure_registry.config,
-                identity_resource_id=runner_identity.resource_id,
-            ))
     slinky_image_keys = {_SLINKY_OPERATOR_IMAGE_KEY, _SLINKY_WEBHOOK_IMAGE_KEY}
     build_destinations = {
         name: (
@@ -385,6 +417,34 @@ def run_stack() -> None:
     )
     if _azure_infrastructure_enabled(base_init_stack_config):
         _export_azure_config_outputs(base_init_stack_config)
+
+
+def _byo_acr_pull_identity_ids(
+    workloads: Sequence[AzureBYOWorkloadClusterConfig],
+    *,
+    fallback_identity_resource_id: str | None,
+) -> tuple[str, ...]:
+    """Deduplicated UAMI resource IDs across all BYO pools needing ephemeral AcrPull."""
+    seen: dict[str, str] = {}
+    for workload in workloads:
+        parameters = workload.parameters
+        for pool_identities in (
+            parameters.control_plane_identity_resource_ids,
+            parameters.worker_identity_resource_ids,
+        ):
+            resolved = pool_identities or (
+                (fallback_identity_resource_id,)
+                if fallback_identity_resource_id is not None
+                else ()
+            )
+            if not resolved:
+                raise ValueError(
+                    "Azure BYO ACR access requires configured pool UAMIs or an "
+                    "auto-discovered runner UAMI resource ID"
+                )
+            for identity_id in resolved:
+                seen.setdefault(identity_id.casefold(), identity_id)
+    return tuple(seen.values())
 
 
 def _merge_azure_build_overrides(

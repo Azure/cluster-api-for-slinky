@@ -12,7 +12,7 @@ from azure_container_registry import (
     AzureContainerRegistryPullAccess,
     EphemeralAzureContainerRegistry,
 )
-from azure_aks_identity import AKSClusterIdentities
+from azure_aks_identity import AKSClusterIdentities, AKSWorkloadResourceGroup
 
 
 @pytest.mark.parametrize("workload_group", [None, "workload"])
@@ -213,5 +213,38 @@ def test_workload_pull_access_targets_managed_registry_and_node_identity(identit
             assert all("clientId" not in item.inputs and "useMsi" not in item.inputs for item in providers)
 
         return access.role_assignment_id.apply(verify)
+
+    check()
+
+
+def test_aks_workload_resource_group_creates_only_group_without_uamis_or_roles() -> None:
+    resources = []
+
+    class Mocks(pulumi.runtime.Mocks):
+        def new_resource(self, args):
+            resources.append(args)
+            outputs = dict(args.inputs)
+            outputs.setdefault("name", args.name)
+            return args.name, outputs
+
+        def call(self, args):
+            raise AssertionError(f"unexpected invoke: {args.token}")
+
+    pulumi.runtime.set_mocks(Mocks())
+
+    @pulumi.runtime.test
+    def check():
+        group = AKSWorkloadResourceGroup(
+            "aks-workload", subscription_id="sub", location="westus2", tags={"Owner": "test"},
+        )
+
+        def verify(name):
+            assert name == "aks-workload-rg"
+            types = {item.typ for item in resources}
+            assert "azure-native:resources:ResourceGroup" in types
+            assert "azure-native:managedidentity:UserAssignedIdentity" not in types
+            assert "azure-native:authorization:RoleAssignment" not in types
+
+        return group.workload_resource_group.apply(verify)
 
     check()

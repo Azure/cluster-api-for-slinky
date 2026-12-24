@@ -19,6 +19,36 @@ class AKSIdentityConfig(PulumiConfigModel):
     kubelet_resource_id: NonEmptyStr
 
 
+class AKSWorkloadResourceGroup(pulumi.ComponentResource):
+    """Outer-stack-owned resource group when pre-baked AKS identities are supplied."""
+
+    workload_resource_group: pulumi.Output[str]
+
+    def __init__(
+        self,
+        name: str,
+        *,
+        subscription_id: str,
+        location: str,
+        tags: dict[str, str],
+        opts: pulumi.ResourceOptions | None = None,
+    ) -> None:
+        super().__init__("ca4s:azure:AKSWorkloadResourceGroup", name, props={}, opts=opts)
+        provider = azure_native.Provider(
+            f"{name}-provider",
+            subscription_id=subscription_id,
+            opts=pulumi.ResourceOptions(parent=self),
+        )
+        group = azure_native.resources.ResourceGroup(
+            f"{name}-rg",
+            location=location,
+            tags=tags,
+            opts=pulumi.ResourceOptions(parent=self, provider=provider),
+        )
+        self.workload_resource_group = group.name
+        self.register_outputs({"workload_resource_group": self.workload_resource_group})
+
+
 class AKSClusterIdentities(pulumi.ComponentResource):
     def __init__(
         self,

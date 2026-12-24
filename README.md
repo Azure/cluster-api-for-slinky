@@ -320,6 +320,29 @@ to the host VNet, so that the management cluster can reach the API server. CAPZ
 removes both when the cluster is deleted; leave it off if the VNets are already
 peered.
 
+### Azure BYO Managed Identities
+
+By default, every Azure BYO node attaches the CAPZ runner's user-assigned managed
+identity. To separate control-plane and worker permissions, pass lists of
+pre-provisioned UAMI ARM resource IDs per role:
+
+```yaml
+parameters:
+  controlPlaneIdentityResourceIds:
+    - /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/<cp-mi>
+  workerIdentityResourceIds:
+    - /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/<worker-mi>
+    - /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.ManagedIdentity/userAssignedIdentities/<ghr-mi>
+```
+
+Each role falls back independently to the runner UAMI when omitted. CAPZ generates
+each pool's `/etc/kubernetes/azure.json` (used by CCM, CNM, and the ACR credential
+provider) from the **first** entry in its list, so place the primary CCM/pull
+identity first. ca4s grants `AcrPull` on its ephemeral ACR to every unique identity
+listed across the BYO pools. On AKS clusters, pre-provisioned `identities`
+(`controlPlaneResourceId` and `kubeletResourceId`) are respected instead of creating
+ephemeral UAMIs, while still granting ephemeral-ACR `AcrPull` to the kubelet MI.
+
 ### Azure BYO Outbound Access
 
 Nodes reach the internet through load balancers that belong to the cluster, so the

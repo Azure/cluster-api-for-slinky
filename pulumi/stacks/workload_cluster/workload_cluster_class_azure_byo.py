@@ -63,6 +63,11 @@ _IMAGE_ID_PATTERN = re.compile(
     r"(?:galleries/[^/\s]+/images/[^/\s]+/versions/\d+\.\d+\.\d+|images/[^/\s]+)",
     re.IGNORECASE,
 )
+_UAMI_ID_PATTERN = re.compile(
+    r"/subscriptions/[^/\s]+/resourceGroups/[^/\s]+/providers/"
+    r"Microsoft\.ManagedIdentity/userAssignedIdentities/[^/\s]+",
+    re.IGNORECASE,
+)
 _CONTROLLER_NODE_TYPE = "controller"
 _COMPUTE_NODE_TYPE = "compute"
 
@@ -176,10 +181,12 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
     control_plane_vm_size: NonEmptyStr = _DEFAULT_CONTROL_PLANE_VM_SIZE
     # Like the VM size, also applies to the head node.
     control_plane_image_id: NonEmptyStr | None = None
+    control_plane_identity_resource_ids: tuple[NonEmptyStr, ...] = ()
     worker_vm_size: NonEmptyStr = _DEFAULT_WORKER_VM_SIZE
     worker_zone: NonEmptyStr | None = None
     worker_image_id: NonEmptyStr | None = None
     worker_security_type: Literal["TrustedLaunch"] | None = None
+    worker_identity_resource_ids: tuple[NonEmptyStr, ...] = ()
     worker_min_replicas: StrictPositiveInt = 1
     worker_max_replicas: StrictPositiveInt = 10
     ssh_username: NonEmptyStr = _DEFAULT_SSH_USERNAME
@@ -213,6 +220,29 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
                 f"{info.field_name} must be the ARM ID of a gallery image version "
                 "(with an exact Major.Minor.Patch version) or a managed image"
             )
+        return value
+
+    @field_validator(
+        "control_plane_identity_resource_ids",
+        "worker_identity_resource_ids",
+    )
+    @classmethod
+    def validate_identity_resource_ids(
+        cls,
+        value: tuple[str, ...],
+        info: ValidationInfo,
+    ) -> tuple[str, ...]:
+        seen: set[str] = set()
+        for resource_id in value:
+            if _UAMI_ID_PATTERN.fullmatch(resource_id) is None:
+                raise ValueError(
+                    f"{info.field_name} entries must be Azure user-assigned "
+                    "managed identity ARM resource IDs"
+                )
+            key = resource_id.casefold()
+            if key in seen:
+                raise ValueError(f"{info.field_name} must not contain duplicate IDs")
+            seen.add(key)
         return value
 
     @model_validator(mode="after")
@@ -297,6 +327,7 @@ def _default_node_pools(
                 "node_type": "control-plane",
                 "vm_size": parameters.control_plane_vm_size,
                 "image_id": parameters.control_plane_image_id,
+                "identity_resource_ids": parameters.control_plane_identity_resource_ids,
                 "replicas": 1,
                 "kubernetes_control_plane": True,
             }
@@ -307,6 +338,7 @@ def _default_node_pools(
                 "node_type": _CONTROLLER_NODE_TYPE,
                 "vm_size": parameters.control_plane_vm_size,
                 "image_id": parameters.control_plane_image_id,
+                "identity_resource_ids": parameters.control_plane_identity_resource_ids,
                 "replicas": 1,
             }
         ),
@@ -317,6 +349,7 @@ def _default_node_pools(
                 "vm_size": parameters.worker_vm_size,
                 "image_id": parameters.worker_image_id,
                 "security_type": parameters.worker_security_type,
+                "identity_resource_ids": parameters.worker_identity_resource_ids,
                 "replicas": parameters.worker_min_replicas,
                 "attach_to_flex": True,
                 "failure_domain": parameters.worker_zone,
@@ -499,13 +532,16 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             raise ValueError("azure-byo workload class requires identity_name")
         if identity_namespace is None:
             raise ValueError("azure-byo workload class requires identity_namespace")
-        if azure_identity_resource_id is None:
-            raise ValueError(
-                "azure-byo workload class requires an auto-discovered UAMI resource ID"
-            )
 
         parameters = config.parameters
         node_pools = node_pools or _default_node_pools(parameters)
+        if azure_identity_resource_id is None and any(
+            not pool.identity_resource_ids for pool in node_pools
+        ):
+            raise ValueError(
+                "azure-byo workload class requires configured pool UAMIs or an "
+                "auto-discovered UAMI resource ID"
+            )
         if slurm_node_sets is None:
             slurm_node_sets = _default_slurm_node_sets(parameters)
         if keda_scaled_node_sets is None:

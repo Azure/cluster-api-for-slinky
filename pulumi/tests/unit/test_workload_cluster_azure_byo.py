@@ -757,7 +757,7 @@ def test_machine_template_attaches_uami_subnet_and_flex_vmss() -> None:
     spec = _machine_template_spec(
         node=_compute_node(),
         subnet_name="default",
-        node_identity_provider_id="azure:///identity",
+        node_identity_provider_ids=("azure:///identity",),
         virtual_machine_scale_set_id="/vmss/flex",
         additional_tags={"Owner": "zheyushen"},
     )
@@ -794,7 +794,7 @@ def test_machine_template_omits_flex_vmss_for_non_flex_node_pool() -> None:
     spec = _machine_template_spec(
         node=node,
         subnet_name="default",
-        node_identity_provider_id="azure:///identity",
+        node_identity_provider_ids=("azure:///identity",),
         additional_tags={},
     )
 
@@ -1014,7 +1014,7 @@ def test_worker_image_and_security_type_reach_only_the_compute_template(image_id
 
     specs = {
         node.name: _machine_template_spec(
-            node=node, subnet_name="default", node_identity_provider_id="azure:///identity",
+            node=node, subnet_name="default", node_identity_provider_ids=("azure:///identity",),
             additional_tags={},
         )["template"]["spec"]
         for node in _default_node_pools(round_tripped)
@@ -1395,3 +1395,106 @@ def test_byo_infrastructure_allocates_created_subnet_before_cluster_and_feeds_ci
     assert azure_cluster_spec["networkSpec"]["apiServerLB"]["frontendIPs"] == [
         {"name": "caps-self-internal-lb-frontEnd", "privateIP": "10.0.42.100"}
     ]
+
+
+_CP_UAMI = (
+    f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/identities-rg"
+    "/providers/Microsoft.ManagedIdentity/userAssignedIdentities/ca4s-cp-mi"
+)
+_WORKER_UAMI = (
+    f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/identities-rg"
+    "/providers/Microsoft.ManagedIdentity/userAssignedIdentities/ca4s-worker-mi"
+)
+_GHR_UAMI = (
+    f"/subscriptions/{_OTHER_SUBSCRIPTION_ID}/resourceGroups/1ES-hosted-pool"
+    "/providers/Microsoft.ManagedIdentity/userAssignedIdentities/GHRMI"
+)
+
+
+def test_byo_pool_identities_serialize_and_attach_per_pool(monkeypatch) -> None:
+    parameters = _workload_spec(
+        controlPlaneIdentityResourceIds=(_CP_UAMI,),
+        workerIdentityResourceIds=(_WORKER_UAMI, _GHR_UAMI),
+    )
+    round_tripped = AzureBYOWorkloadSpec.model_validate(parameters.to_config())
+    pools = _default_node_pools(round_tripped)
+    assert {pool.name: pool.identity_resource_ids for pool in pools} == {
+        "control-plane": (_CP_UAMI,),
+        "head": (_CP_UAMI,),
+        "compute": (_WORKER_UAMI, _GHR_UAMI),
+    }
+
+    resources: dict[str, Any] = {}
+
+    class Mocks(pulumi.runtime.Mocks):
+        def new_resource(self, args):
+            resources[args.name] = args
+            outputs = dict(args.inputs)
+            outputs.setdefault("name", args.name)
+            if args.typ == "kubernetes:core/v1:Secret":
+                outputs["data"] = {"value": base64.b64encode(b"{}").decode()}
+            return args.name, outputs
+
+        def call(self, args):
+            raise AssertionError(f"unexpected invoke: {args.token}")
+
+    class Addon(pulumi.ComponentResource):
+        def __init__(self, name, **kwargs):
+            super().__init__("test:Addon", name, opts=kwargs.get("opts"))
+            self.chart_version = pulumi.Output.from_input("test")
+            self.version = pulumi.Output.from_input("test")
+            self.status = pulumi.Output.from_input("ready")
+            self.storage_class_name = pulumi.Output.from_input("local-path")
+
+    for component in ("AzureCloudProvider", "CalicoCNI", "LocalPathStorage"):
+        monkeypatch.setattr(infrastructure_module, component, Addon)
+    pulumi.runtime.set_mocks(Mocks())
+
+    @pulumi.runtime.test
+    def check():
+        infrastructure = infrastructure_module.AzureBYOWorkloadClusterInfrastructure(
+            "infrastructure",
+            instance="caps-self",
+            subscription_id=_SUBSCRIPTION_ID,
+            tenant_id="tenant",
+            client_id="client",
+            node_identity_resource_id=None,
+            identity_name="identity",
+            identity_namespace="default",
+            location="westus2",
+            additional_tags={},
+            byo_subnet=AzureBYOSubnet.from_host_network(_host_network()),
+            kubernetes_version="v1.37.4",
+            node_pools=(
+                pools[0],
+                pools[1],
+                pools[2].model_copy(update={"autoscaler_bounds": None}),
+            ),
+        )
+        return infrastructure.workload_provider.urn
+
+    check()
+    assert resources["control-plane-machine-template"].inputs["spec"]["template"]["spec"][
+        "userAssignedIdentities"
+    ] == [{"providerID": f"azure://{_CP_UAMI}"}]
+    assert resources["head-machine-template"].inputs["spec"]["template"]["spec"][
+        "userAssignedIdentities"
+    ] == [{"providerID": f"azure://{_CP_UAMI}"}]
+    assert resources["compute-machine-template"].inputs["spec"]["template"]["spec"][
+        "userAssignedIdentities"
+    ] == [
+        {"providerID": f"azure://{_WORKER_UAMI}"},
+        {"providerID": f"azure://{_GHR_UAMI}"},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("overrides", "match"),
+    [
+        ({"workerIdentityResourceIds": ("/not/a/uami",)}, "ARM resource IDs"),
+        ({"controlPlaneIdentityResourceIds": (_CP_UAMI, _CP_UAMI.upper())}, "duplicate IDs"),
+    ],
+)
+def test_byo_pool_identity_validation_rejects_bad_or_duplicate_ids(overrides, match) -> None:
+    with pytest.raises(ValueError, match=match):
+        _workload_spec(**overrides)

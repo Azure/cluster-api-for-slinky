@@ -15,6 +15,7 @@ from stack import (
     CAPZBundleBuildConfig,
     SlinkyChartsBuildConfig,
     _azure_infrastructure_enabled,
+    _byo_acr_pull_identity_ids,
     _discover_username,
     _merge_capz_provider_overrides,
     _merge_local_slinky_overrides,
@@ -475,3 +476,39 @@ def test_discover_username_falls_back_to_logname(monkeypatch: pytest.MonkeyPatch
     monkeypatch.setenv("LOGNAME", "zheyushen")
 
     assert _discover_username() == "zheyushen"
+
+
+def test_byo_acr_pull_identity_ids_grants_all_unique_pool_identities_and_fallbacks() -> None:
+    cp_mi = f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/cp"
+    worker_mi = f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/worker"
+    ghr_mi = f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/ghr"
+    runner_mi = f"/subscriptions/{_SUBSCRIPTION_ID}/resourceGroups/rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/runner"
+
+    explicit = AzureBYOWorkloadClusterConfig(
+        parameters=AzureBYOWorkloadSpec(
+            subscription_id=_SUBSCRIPTION_ID,
+            location=_LOCATION,
+            control_plane_identity_resource_ids=(cp_mi,),
+            worker_identity_resource_ids=(worker_mi, ghr_mi, cp_mi.upper()),
+        )
+    )
+    assert _byo_acr_pull_identity_ids([explicit], fallback_identity_resource_id=None) == (
+        cp_mi,
+        worker_mi,
+        ghr_mi,
+    )
+
+    partial = AzureBYOWorkloadClusterConfig(
+        parameters=AzureBYOWorkloadSpec(
+            subscription_id=_SUBSCRIPTION_ID,
+            location=_LOCATION,
+            worker_identity_resource_ids=(worker_mi,),
+        )
+    )
+    assert _byo_acr_pull_identity_ids([partial], fallback_identity_resource_id=runner_mi) == (
+        runner_mi,
+        worker_mi,
+    )
+
+    with pytest.raises(ValueError, match="Azure BYO ACR access requires"):
+        _byo_acr_pull_identity_ids([partial], fallback_identity_resource_id=None)

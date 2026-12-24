@@ -9,7 +9,7 @@ import base64
 import ipaddress
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Literal
 
 import pulumi
@@ -115,6 +115,7 @@ class AzureBYONodePoolSpec(PulumiConfigModel):
     vm_size: NonEmptyStr
     image_id: NonEmptyStr | None = None
     security_type: Literal["TrustedLaunch"] | None = None
+    identity_resource_ids: tuple[NonEmptyStr, ...] = ()
     replicas: StrictPositiveInt
     kubernetes_control_plane: StrictBool = False
     attach_to_flex: StrictBool = False
@@ -372,10 +373,14 @@ def _machine_template_spec(
     *,
     node: AzureBYONodePoolSpec,
     subnet_name: str,
-    node_identity_provider_id: pulumi.Input[str],
+    node_identity_provider_ids: Sequence[pulumi.Input[str]],
     additional_tags: Mapping[str, str],
     virtual_machine_scale_set_id: pulumi.Input[str] | None = None,
 ) -> dict[str, object]:
+    if not node_identity_provider_ids:
+        raise ValueError(
+            f"node pool {node.name!r} requires at least one user-assigned identity"
+        )
     spec: dict[str, object] = {
         "vmSize": node.vm_size,
         "osDisk": {
@@ -384,7 +389,11 @@ def _machine_template_spec(
             "osType": "Linux",
         },
         "identity": "UserAssigned",
-        "userAssignedIdentities": [{"providerID": node_identity_provider_id}],
+        # CAPZ populates /etc/kubernetes/azure.json from userAssignedIdentities[0].
+        "userAssignedIdentities": [
+            {"providerID": provider_id}
+            for provider_id in node_identity_provider_ids
+        ],
         "networkInterfaces": [{"subnetName": subnet_name}],
         "additionalTags": dict(additional_tags),
     }
@@ -733,7 +742,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
         subscription_id: str,
         tenant_id: pulumi.Input[str],
         client_id: pulumi.Input[str],
-        node_identity_resource_id: pulumi.Input[str],
+        node_identity_resource_id: pulumi.Input[str] | None = None,
         identity_name: pulumi.Input[str],
         identity_namespace: pulumi.Input[str],
         location: str,
@@ -830,10 +839,26 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
 
         cluster_name = _cluster_name(instance)
         control_plane_name = _resource_name(instance, controller_node.name)
-        node_identity_provider_id = pulumi.Output.concat(
-            _AZURE_PROVIDER_ID_PREFIX,
-            node_identity_resource_id,
+        fallback_identity_provider_id = (
+            pulumi.Output.concat(_AZURE_PROVIDER_ID_PREFIX, node_identity_resource_id)
+            if node_identity_resource_id is not None
+            else None
         )
+
+        def pool_identity_provider_ids(
+            node: AzureBYONodePoolSpec,
+        ) -> list[pulumi.Input[str]]:
+            if node.identity_resource_ids:
+                return [
+                    f"{_AZURE_PROVIDER_ID_PREFIX}{resource_id}"
+                    for resource_id in node.identity_resource_ids
+                ]
+            if fallback_identity_provider_id is None:
+                raise ValueError(
+                    f"node pool {node.name!r} requires identity_resource_ids when "
+                    "no fallback runner UAMI resource ID is available"
+                )
+            return [fallback_identity_provider_id]
 
         subnet_dependencies: list[pulumi.Input[pulumi.Resource]] = []
         if byo_subnet.create:
@@ -966,7 +991,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
             spec=_machine_template_spec(
                 node=controller_node,
                 subnet_name=byo_subnet.subnet_name,
-                node_identity_provider_id=node_identity_provider_id,
+                node_identity_provider_ids=pool_identity_provider_ids(controller_node),
                 additional_tags=additional_tags,
             ),
             opts=child_options(
@@ -1036,7 +1061,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 spec=_machine_template_spec(
                     node=worker_node,
                     subnet_name=byo_subnet.subnet_name,
-                    node_identity_provider_id=node_identity_provider_id,
+                    node_identity_provider_ids=pool_identity_provider_ids(worker_node),
                     virtual_machine_scale_set_id=(
                         flex.id if worker_node.attach_to_flex else None
                     ),
