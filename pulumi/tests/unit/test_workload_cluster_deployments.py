@@ -451,3 +451,140 @@ def test_slurm_capacity_collector_is_wired_to_scaled_partitions() -> None:
     assert objects["ServiceMonitor"]["spec"]["selector"]["matchLabels"] == objects["Service"]["metadata"]["labels"]
     assert objects["ServiceMonitor"]["spec"]["endpoints"][0]["port"] == sidecar["ports"][0]["name"]
     assert "extraObjects" not in _slurm_values(())
+
+
+def test_jobset_and_dra_configs_default_disabled_and_round_trip() -> None:
+    from stacks.workload_cluster.workload_cluster_class_azure_byo import (
+        AzureBYOWorkloadClusterConfig,
+        AzureBYOWorkloadSpec,
+    )
+    from stacks.workload_cluster.workload_cluster_deployments import (
+        DRADeploymentConfig,
+        DRANETConfig,
+        JobSetDeploymentConfig,
+        NvidiaGpuDRAConfig,
+        _dranet_device_class_specs,
+        _dranet_values,
+        _jobset_values,
+        _nvidia_dra_values,
+    )
+
+    default_cluster = AzureBYOWorkloadClusterConfig(
+        parameters=AzureBYOWorkloadSpec(
+            subscription_id="44444444-4444-4444-4444-444444444444",
+            location="westus2",
+        )
+    )
+    dumped_default = default_cluster.to_config()
+    assert "jobset" not in dumped_default
+    assert "dra" not in dumped_default
+
+    enabled_cluster = AzureBYOWorkloadClusterConfig.model_validate(
+        {
+            "className": "azure-byo",
+            "parameters": {
+                "subscriptionId": "44444444-4444-4444-4444-444444444444",
+                "location": "southcentralus",
+            },
+            "jobset": {"enabled": True},
+            "dra": {
+                "nvidiaGpu": {"enabled": True, "computeDomainsEnabled": True},
+                "dranet": {"enabled": True},
+            },
+        }
+    )
+    round_tripped = AzureBYOWorkloadClusterConfig.model_validate(enabled_cluster.to_config())
+    assert round_tripped.jobset == JobSetDeploymentConfig(enabled=True)
+    assert round_tripped.dra == DRADeploymentConfig(
+        nvidia_gpu=NvidiaGpuDRAConfig(enabled=True, compute_domains_enabled=True),
+        dranet=DRANETConfig(enabled=True),
+    )
+
+    jobset_vals = _jobset_values()
+    assert jobset_vals["certManager"] == {"enable": False}
+    assert jobset_vals["controller"]["affinity"]["nodeAffinity"][
+        "requiredDuringSchedulingIgnoredDuringExecution"
+    ]["nodeSelectorTerms"][0]["matchExpressions"][0]["values"] == ["controller"]
+
+    nvidia_vals = _nvidia_dra_values(NvidiaGpuDRAConfig(enabled=True))
+    assert nvidia_vals["gpuResourcesEnabledOverride"] is True
+    assert nvidia_vals["nvidiaDriverRoot"] == "/"
+    assert nvidia_vals["resources"] == {
+        "gpus": {"enabled": True},
+        "computeDomains": {"enabled": False},
+    }
+    assert nvidia_vals["kubeletPlugin"]["affinity"]["nodeAffinity"][
+        "requiredDuringSchedulingIgnoredDuringExecution"
+    ]["nodeSelectorTerms"][0]["matchExpressions"][0]["values"] == ["compute"]
+
+    dranet_vals = _dranet_values(DRANETConfig(enabled=True))
+    assert dranet_vals["args"] == {"moveIBInterfaces": False}
+    assert dranet_vals["affinity"]["nodeAffinity"][
+        "requiredDuringSchedulingIgnoredDuringExecution"
+    ]["nodeSelectorTerms"][0]["matchExpressions"][0]["values"] == ["compute"]
+
+    classes = _dranet_device_class_specs()
+    assert set(classes) == {"dra.net", "rdma.dra.net"}
+    assert 'device.driver == "dra.net"' in classes["dra.net"]["selectors"][0]["cel"]["expression"]
+    assert 'device.attributes["dra.net"].rdma == true' in classes["rdma.dra.net"]["selectors"][0]["cel"]["expression"]
+
+
+def test_workload_cluster_deployments_installs_jobset_and_dra_only_when_enabled() -> None:
+    import pulumi
+    from stacks.workload_cluster.workload_cluster_deployments import (
+        DRADeploymentConfig,
+        DRANETConfig,
+        JobSetDeploymentConfig,
+        NvidiaGpuDRAConfig,
+        WorkloadClusterDeployments,
+    )
+
+    def run_case(enabled: bool) -> list[Any]:
+        resources: list[Any] = []
+
+        class Mocks(pulumi.runtime.Mocks):
+            def new_resource(self, args):
+                resources.append(args)
+                outputs = dict(args.inputs)
+                outputs.setdefault("name", args.name)
+                if args.typ == "kubernetes:helm.sh/v3:Release":
+                    outputs["status"] = {"name": args.inputs.get("name", args.name), "status": "deployed"}
+                return args.name, outputs
+
+            def call(self, args):
+                raise AssertionError(f"unexpected invoke: {args.token}")
+
+        pulumi.runtime.set_mocks(Mocks())
+
+        @pulumi.runtime.test
+        def check():
+            import pulumi_kubernetes as k8s
+
+            deployments = WorkloadClusterDeployments(
+                "deployments",
+                instance="caps-self",
+                slurm_node_sets=(SlurmNodeSetSpec(name="compute", node_type="compute", replicas=2),),
+                jobset=JobSetDeploymentConfig(enabled=enabled),
+                dra=DRADeploymentConfig(
+                    nvidia_gpu=NvidiaGpuDRAConfig(enabled=enabled),
+                    dranet=DRANETConfig(enabled=enabled),
+                ),
+                workload_provider=k8s.Provider("workload", kubeconfig="{}"),
+            )
+            return deployments.workload_cluster_ready
+
+        check()
+        return resources
+
+    disabled_names = {r.name for r in run_case(False)}
+    assert not {"jobset", "dra-driver-nvidia-gpu", "dranet"} & disabled_names
+
+    enabled_resources = {r.name: r for r in run_case(True)}
+    assert {"jobset", "dra-driver-nvidia-gpu", "dranet"} <= set(enabled_resources)
+    assert enabled_resources["dra-driver-nvidia-gpu"].inputs["version"] == "0.5.1"
+    assert enabled_resources["dranet"].inputs["version"] == "v1.6.0"
+    assert enabled_resources["jobset"].inputs["version"] == "0.13.1"
+    assert {"dranet-device-class-dra-net", "dranet-device-class-rdma-dra-net"} <= set(enabled_resources)
+    assert enabled_resources["nvidia-dra-namespace"].inputs["metadata"]["labels"][
+        "pod-security.kubernetes.io/enforce"
+    ] == "privileged"

@@ -383,6 +383,36 @@ Destroy removes that group after the cluster, including resources created by
 Azure Policy. Shared groups are preserved, so policy-created resources outside
 CAPZ ownership may require separate cleanup.
 
+### JobSet And GPU / RDMA DRA Drivers
+
+Workload clusters can optionally install JobSet and Dynamic Resource Allocation
+(DRA) drivers for NVIDIA GPUs (`dra-driver-nvidia-gpu`) and InfiniBand/RDMA NICs
+(`dranet`) beside `slinky`:
+
+```yaml
+tenants:
+  workloadClusters:
+    caps-self:
+      className: azure-byo
+      parameters: ...
+      jobset:
+        enabled: true
+      dra:
+        nvidiaGpu:
+          enabled: true
+          # computeDomainsEnabled: false (enable only for MNNVL / GB200+ systems)
+        dranet:
+          enabled: true
+          # moveIbInterfaces: false (keep false for Azure IB-mode ConnectX VFs)
+```
+
+All three are disabled by default so CPU-only and local clusters stay lightweight.
+The NVIDIA GPU DRA driver uses the host image's existing driver (`nvidiaDriverRoot: /`)
+without overwriting host drivers or containerd configuration, and schedules its
+kubelet plugin onto `slinky.slurm.net/node-type=compute` nodes without requiring NFD.
+DRANET runs on compute nodes and exposes `dra.net` and `rdma.dra.net` `DeviceClass`es
+(requiring containerd with NRI enabled, which containerd 2.x enables by default).
+
 ### Autoscaling
 
 Azure BYO scales compute workers between `workerMinReplicas` (default 1) and

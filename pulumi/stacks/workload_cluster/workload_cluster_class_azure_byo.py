@@ -33,6 +33,10 @@ from stacks.workload_cluster.kubernetes_node_install import (
     validate_kubernetes_install_version,
 )
 from stacks.workload_cluster.workload_cluster_deployments import (
+    DRADeploymentConfig,
+    DRAOutputs,
+    JobSetDeploymentConfig,
+    JobSetOutputs,
     KEDAOutputs,
     KEDANodeSetScalerSpec,
     SlinkyDeploymentConfig,
@@ -276,6 +280,8 @@ class AzureBYOWorkloadClusterConfig(PulumiConfigModel):
     class_name: Literal["azure-byo"] = _CLUSTER_CLASS
     parameters: AzureBYOWorkloadSpec
     slinky: SlinkyDeploymentConfig = SlinkyDeploymentConfig()
+    jobset: JobSetDeploymentConfig = JobSetDeploymentConfig()
+    dra: DRADeploymentConfig = DRADeploymentConfig()
     acr: AzureContainerRegistryConfig | None = None
 
     @field_serializer("class_name")
@@ -304,6 +310,8 @@ class AzureBYOWorkloadClusterOutputs(BaseModel):
     local_path_storage_class_name: str
     cluster_autoscaler: ClusterAPIAutoscalerOutputs | None
     keda: KEDAOutputs | None
+    jobset: JobSetOutputs | None = None
+    dra: DRAOutputs | None = None
     prometheus_chart_version: str
     prometheus_namespace: str
     prometheus_status: Any
@@ -574,6 +582,8 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             slurm_node_sets=slurm_node_sets,
             keda_scaled_node_sets=keda_scaled_node_sets,
             slinky=config.slinky,
+            jobset=config.jobset,
+            dra=config.dra,
             workload_provider=infrastructure.workload_provider,
             pin_coredns_to_controller=True,
             opts=pulumi.ResourceOptions(
@@ -617,6 +627,16 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             "keda": (
                 deployments.keda.apply(lambda value: value.model_dump())
                 if deployments.keda is not None
+                else None
+            ),
+            "jobset": (
+                deployments.jobset.apply(lambda value: value.model_dump())
+                if deployments.jobset is not None
+                else None
+            ),
+            "dra": (
+                deployments.dra.apply(lambda value: value.model_dump())
+                if deployments.dra is not None
                 else None
             ),
             "prometheus_chart_version": _PROMETHEUS_CHART_VERSION,

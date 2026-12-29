@@ -21,6 +21,7 @@ from lib.config import (
     StrictPositiveInt,
 )
 from stacks.workload_cluster.workload_cluster_infrastructure import (
+    COMPUTE_NODE_TYPE,
     POD_SECURITY_PRIVILEGED_LABELS,
     controller_node_affinity,
     controller_node_selector,
@@ -63,6 +64,21 @@ _SLURM_BRIDGE_SCHEDULER_NAME = "slurm-bridge-scheduler"
 _SLURM_BRIDGE_TOKEN_NAME = "slurm-bridge-token"
 _SLURM_BRIDGE_TOKEN_API_VERSION = "slinky.slurm.net/v1beta1"
 
+_JOBSET_CHART = "oci://registry.k8s.io/jobset/charts/jobset"
+_JOBSET_CHART_VERSION = "0.13.1"
+_JOBSET_NAMESPACE = "jobset-system"
+
+_NVIDIA_DRA_CHART = "oci://registry.k8s.io/dra-driver-nvidia/charts/dra-driver-nvidia-gpu"
+_NVIDIA_DRA_CHART_VERSION = "0.5.1"
+_NVIDIA_DRA_NAMESPACE = "dra-driver-nvidia-gpu"
+
+_DRANET_CHART = "oci://registry.k8s.io/networking/charts/dranet"
+_DRANET_CHART_VERSION = "v1.6.0"
+_DRANET_NAMESPACE = "kube-system"
+_DRA_API_VERSION = "resource.k8s.io/v1"
+_DRANET_DEVICE_CLASS_ALL = "dra.net"
+_DRANET_DEVICE_CLASS_RDMA = "rdma.dra.net"
+
 
 class SlinkyImageConfig(PulumiConfigModel):
     repository: NonEmptyStr
@@ -104,6 +120,62 @@ class SlinkyDeploymentConfig(PulumiConfigModel):
 
     def chart(self, name: str) -> str:
         return f"{self.chart_oci_prefix.rstrip('/')}/{name}"
+
+
+class JobSetDeploymentConfig(PulumiConfigModel):
+    enabled: StrictBool = False
+    chart_version: NonEmptyStr = _JOBSET_CHART_VERSION
+
+
+class NvidiaGpuDRAConfig(PulumiConfigModel):
+    enabled: StrictBool = False
+    chart_version: NonEmptyStr = _NVIDIA_DRA_CHART_VERSION
+    compute_domains_enabled: StrictBool = False
+    nvidia_driver_root: NonEmptyStr = "/"
+
+
+class DRANETConfig(PulumiConfigModel):
+    enabled: StrictBool = False
+    chart_version: NonEmptyStr = _DRANET_CHART_VERSION
+    move_ib_interfaces: StrictBool = False
+
+
+class DRADeploymentConfig(PulumiConfigModel):
+    nvidia_gpu: NvidiaGpuDRAConfig = NvidiaGpuDRAConfig()
+    dranet: DRANETConfig = DRANETConfig()
+
+
+class JobSetOutputs(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    chart_version: str
+    namespace: str
+    status: Any
+
+
+class NvidiaGpuDRAOutputs(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    chart_version: str
+    namespace: str
+    compute_domains_enabled: bool
+    status: Any
+
+
+class DRANETOutputs(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    chart_version: str
+    namespace: str
+    device_classes: list[str]
+    status: Any
+
+
+class DRAOutputs(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    nvidia_gpu: NvidiaGpuDRAOutputs | None = None
+    dranet: DRANETOutputs | None = None
 
 
 class SlurmNodeSetSpec(PulumiConfigModel):
@@ -331,6 +403,83 @@ def _prometheus_values() -> dict[str, object]:
 
 def _coredns_controller_placement_spec() -> dict[str, object]:
     return {"template": {"spec": controller_pod_spec()}}
+
+
+def _jobset_values() -> dict[str, object]:
+    return {
+        "controller": {
+            **controller_pod_spec(),
+        },
+        "certManager": {"enable": False},
+    }
+
+
+def _nvidia_dra_values(
+    config: NvidiaGpuDRAConfig,
+    *,
+    worker_node_type: str = COMPUTE_NODE_TYPE,
+) -> dict[str, object]:
+    return {
+        "gpuResourcesEnabledOverride": True,
+        "nvidiaDriverRoot": config.nvidia_driver_root,
+        "resources": {
+            "gpus": {"enabled": True},
+            "computeDomains": {"enabled": config.compute_domains_enabled},
+        },
+        "controller": {
+            **controller_pod_spec(),
+        },
+        "kubeletPlugin": {
+            # Override the chart's default NFD/GPU-Operator label affinity so the
+            # kubelet plugin schedules directly onto ca4s compute workers without NFD.
+            "affinity": node_type_affinity(worker_node_type),
+            "tolerations": [
+                {"key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule"},
+                _slurm_bridge_toleration(),
+            ],
+        },
+    }
+
+
+def _dranet_values(
+    config: DRANETConfig,
+    *,
+    worker_node_type: str = COMPUTE_NODE_TYPE,
+) -> dict[str, object]:
+    return {
+        "args": {
+            "moveIBInterfaces": config.move_ib_interfaces,
+        },
+        "affinity": node_type_affinity(worker_node_type),
+        "tolerations": [
+            {"operator": "Exists", "effect": "NoSchedule"},
+            _slurm_bridge_toleration(),
+        ],
+    }
+
+
+def _dranet_device_class_specs() -> dict[str, dict[str, object]]:
+    return {
+        _DRANET_DEVICE_CLASS_ALL: {
+            "selectors": [
+                {"cel": {"expression": 'device.driver == "dra.net"'}},
+            ],
+        },
+        _DRANET_DEVICE_CLASS_RDMA: {
+            "selectors": [
+                {
+                    "cel": {
+                        "expression": (
+                            'device.driver == "dra.net" && '
+                            'has(device.attributes["dra.net"].pciAddress) && '
+                            'has(device.attributes["dra.net"].rdma) && '
+                            'device.attributes["dra.net"].rdma == true'
+                        )
+                    }
+                },
+            ],
+        },
+    }
 
 
 def _slurm_nodeset_values(node_set: SlurmNodeSetSpec) -> dict[str, object]:
@@ -619,6 +768,8 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
     slurm_operator_status: pulumi.Output[Any]
     slurm_status: pulumi.Output[Any]
     slurm_bridge_status: pulumi.Output[Any]
+    jobset: pulumi.Output[JobSetOutputs] | None
+    dra: pulumi.Output[DRAOutputs] | None
     workload_cluster_ready: pulumi.Output[bool]
 
     def __init__(
@@ -629,6 +780,8 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
         slurm_node_sets: tuple[SlurmNodeSetSpec, ...],
         keda_scaled_node_sets: tuple[KEDANodeSetScalerSpec, ...] = (),
         slinky: SlinkyDeploymentConfig | None = None,
+        jobset: JobSetDeploymentConfig | None = None,
+        dra: DRADeploymentConfig | None = None,
         workload_provider: k8s.Provider,
         pin_coredns_to_controller: bool = False,
         opts: pulumi.ResourceOptions | None = None,
@@ -640,6 +793,8 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
             opts=opts,
         )
         slinky = slinky or SlinkyDeploymentConfig()
+        jobset_config = jobset or JobSetDeploymentConfig()
+        dra_config = dra or DRADeploymentConfig()
         def child_options(
             *,
             provider: pulumi.ProviderResource | None = None,
@@ -921,7 +1076,146 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                 opts=child_options(provider=workload_provider),
             )
 
+        jobset_outputs: pulumi.Output[JobSetOutputs] | None = None
+        jobset_ready: list[pulumi.Input[Any]] = []
+        if jobset_config.enabled:
+            jobset_namespace = k8s.core.v1.Namespace(
+                "jobset-namespace",
+                metadata={"name": _JOBSET_NAMESPACE},
+                opts=child_options(
+                    provider=workload_provider,
+                    retain_on_delete=True,
+                ),
+            )
+            jobset_release = k8s.helm.v3.Release(
+                "jobset",
+                name="jobset",
+                chart=_JOBSET_CHART,
+                version=jobset_config.chart_version,
+                namespace=_JOBSET_NAMESPACE,
+                cleanup_on_fail=True,
+                atomic=True,
+                wait_for_jobs=True,
+                timeout=600,
+                values=_jobset_values(),
+                opts=child_options(
+                    provider=workload_provider,
+                    depends_on=[jobset_namespace],
+                    retain_on_delete=True,
+                ),
+            )
+            jobset_ready.append(jobset_release.status)
+            jobset_outputs = jobset_release.status.apply(
+                lambda status: JobSetOutputs(
+                    chart_version=jobset_config.chart_version,
+                    namespace=_JOBSET_NAMESPACE,
+                    status=status,
+                )
+            )
+
+        nvidia_dra_outputs: pulumi.Output[NvidiaGpuDRAOutputs] | None = None
+        dranet_outputs: pulumi.Output[DRANETOutputs] | None = None
+        dra_ready: list[pulumi.Input[Any]] = []
+        if dra_config.nvidia_gpu.enabled:
+            nvidia_dra_namespace = k8s.core.v1.Namespace(
+                "nvidia-dra-namespace",
+                metadata={
+                    "name": _NVIDIA_DRA_NAMESPACE,
+                    "labels": POD_SECURITY_PRIVILEGED_LABELS,
+                },
+                opts=child_options(
+                    provider=workload_provider,
+                    retain_on_delete=True,
+                ),
+            )
+            nvidia_dra_release = k8s.helm.v3.Release(
+                "dra-driver-nvidia-gpu",
+                name="dra-driver-nvidia-gpu",
+                chart=_NVIDIA_DRA_CHART,
+                version=dra_config.nvidia_gpu.chart_version,
+                namespace=_NVIDIA_DRA_NAMESPACE,
+                cleanup_on_fail=True,
+                atomic=True,
+                wait_for_jobs=True,
+                timeout=600,
+                values=_nvidia_dra_values(dra_config.nvidia_gpu),
+                opts=child_options(
+                    provider=workload_provider,
+                    depends_on=[nvidia_dra_namespace],
+                    retain_on_delete=True,
+                ),
+            )
+            dra_ready.append(nvidia_dra_release.status)
+            nvidia_dra_outputs = nvidia_dra_release.status.apply(
+                lambda status: NvidiaGpuDRAOutputs(
+                    chart_version=dra_config.nvidia_gpu.chart_version,
+                    namespace=_NVIDIA_DRA_NAMESPACE,
+                    compute_domains_enabled=dra_config.nvidia_gpu.compute_domains_enabled,
+                    status=status,
+                )
+            )
+
+        if dra_config.dranet.enabled:
+            dranet_release = k8s.helm.v3.Release(
+                "dranet",
+                name="dranet",
+                chart=_DRANET_CHART,
+                version=dra_config.dranet.chart_version,
+                namespace=_DRANET_NAMESPACE,
+                cleanup_on_fail=True,
+                atomic=True,
+                wait_for_jobs=True,
+                timeout=600,
+                values=_dranet_values(dra_config.dranet),
+                opts=child_options(
+                    provider=workload_provider,
+                    retain_on_delete=True,
+                ),
+            )
+            device_class_specs = _dranet_device_class_specs()
+            dranet_device_classes = [
+                k8s.apiextensions.CustomResource(
+                    f"dranet-device-class-{class_name.replace('.', '-')}",
+                    api_version=_DRA_API_VERSION,
+                    kind="DeviceClass",
+                    metadata={"name": class_name},
+                    spec=spec,
+                    opts=child_options(
+                        provider=workload_provider,
+                        depends_on=[dranet_release],
+                        retain_on_delete=True,
+                    ),
+                )
+                for class_name, spec in device_class_specs.items()
+            ]
+            dra_ready.extend([dranet_release.status, *(dc.id for dc in dranet_device_classes)])
+            dranet_outputs = dranet_release.status.apply(
+                lambda status, names=list(device_class_specs): DRANETOutputs(
+                    chart_version=dra_config.dranet.chart_version,
+                    namespace=_DRANET_NAMESPACE,
+                    device_classes=names,
+                    status=status,
+                )
+            )
+
+        dra_outputs: pulumi.Output[DRAOutputs] | None = None
+        if nvidia_dra_outputs is not None or dranet_outputs is not None:
+            dra_outputs = pulumi.Output.all(
+                nvidia_gpu=(
+                    nvidia_dra_outputs.apply(lambda value: value.model_dump())
+                    if nvidia_dra_outputs is not None
+                    else None
+                ),
+                dranet=(
+                    dranet_outputs.apply(lambda value: value.model_dump())
+                    if dranet_outputs is not None
+                    else None
+                ),
+            ).apply(DRAOutputs.model_validate)
+
         self.keda = keda.outputs if keda is not None else None
+        self.jobset = jobset_outputs
+        self.dra = dra_outputs
         self.prometheus_namespace = pulumi.Output.from_input(_PROMETHEUS_NAMESPACE)
         self.prometheus_status = prometheus.status
         self.slurm_operator_status = slurm_operator_status
@@ -935,6 +1229,8 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
             slurm_operator_status,
             slurm_ready,
             slurm_bridge.status,
+            *jobset_ready,
+            *dra_ready,
         ]
         if keda is not None:
             ready_inputs.append(keda.status)
@@ -945,6 +1241,16 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                 "keda": (
                     self.keda.apply(lambda outputs: outputs.model_dump())
                     if self.keda is not None
+                    else None
+                ),
+                "jobset": (
+                    self.jobset.apply(lambda outputs: outputs.model_dump())
+                    if self.jobset is not None
+                    else None
+                ),
+                "dra": (
+                    self.dra.apply(lambda outputs: outputs.model_dump())
+                    if self.dra is not None
                     else None
                 ),
                 "prometheus_chart_version": _PROMETHEUS_CHART_VERSION,
