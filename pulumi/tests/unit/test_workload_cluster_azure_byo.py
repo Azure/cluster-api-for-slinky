@@ -730,7 +730,11 @@ def test_azure_cluster_spec_reuses_cluster_subnet_and_internal_lb() -> None:
         zone: {"controlPlane": False} for zone in ("1", "2", "3", "4")
     }
     assert spec["networkSpec"] == {
-        "vnet": {"name": "host-vnet", "resourceGroup": "network-rg"},
+        "vnet": {
+            "name": "host-vnet",
+            "resourceGroup": "network-rg",
+            "cidrBlocks": ["10.0.0.0/24"],
+        },
         "subnets": [
             {
                 "id": "/vnet/subnets/default",
@@ -1170,6 +1174,7 @@ def test_explicit_vnet_in_another_region_can_peer_with_host_vnet(monkeypatch) ->
     assert spec["networkSpec"]["vnet"] == {
         "name": "gpu-vnet",
         "resourceGroup": "gpu-rg",
+        "cidrBlocks": ["10.120.0.0/24"],
         "peerings": [
             {
                 "remoteVnetName": "host-vnet",

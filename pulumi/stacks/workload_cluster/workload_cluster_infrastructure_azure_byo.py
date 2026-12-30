@@ -327,6 +327,10 @@ def _azure_cluster_spec(
         "name": subnet.vnet_name,
         "resourceGroup": subnet.vnet_resource_group,
     }
+    if subnet.address_prefix is not None:
+        # Without cidrBlocks, CAPZ defaults vnet.cidrBlocks to ["10.0.0.0/8"] and its
+        # validating webhook rejects subnets inside non-10/8 BYO VNets (e.g. 172.16/16).
+        vnet["cidrBlocks"] = [subnet.address_prefix]
     if subnet.peer_vnet is not None:
         vnet["peerings"] = [
             {
