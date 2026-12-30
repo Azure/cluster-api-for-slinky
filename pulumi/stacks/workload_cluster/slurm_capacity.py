@@ -18,7 +18,37 @@ from typing import Any
 
 _BUSY_STATES = {"ALLOCATED", "MIXED", "COMPLETING"}
 _CAPACITY_REASONS = {"Resources", "Priority", "PartitionNodeLimit"}
+_BRIDGE_HELD_REASONS = {"JobHeldUser", "JobHeldAdmin"}
+_BRIDGE_EXTERNAL_JOB_FLAG = "EXTERNAL_JOB"
 _LOG = logging.getLogger(__name__)
+
+
+def _is_bridge_held_job(job: dict[str, Any]) -> bool:
+    """Detect held slurm-bridge external jobs waiting on Kubernetes feasibility.
+
+    TEMPORARY WORKAROUND: slurm-bridge 1.3.1 registers every Kubernetes workload
+    as a held EXTERNAL_JOB (priority=0, JobHeldAdmin/JobHeldUser) and only
+    releases the hold once enough Kubernetes nodes already exist to satisfy the
+    gang/pod count (populateComponentWithFeasibleNodes). Counting these held
+    external jobs as pending demand lets KEDA -> Cluster Autoscaler scale out
+    compute nodes for Bridge workloads that exceed current capacity.
+
+    Replace once slurm-bridge or Cluster Autoscaler supports native Bridge-driven
+    scale-out without relying on held external Slurm jobs.
+    """
+    flags = job.get("flags")
+    if not isinstance(flags, list) or _BRIDGE_EXTERNAL_JOB_FLAG not in flags:
+        return False
+    if job.get("state_reason") not in _BRIDGE_HELD_REASONS:
+        return False
+    comment = job.get("admin_comment")
+    if not isinstance(comment, str) or not comment:
+        return False
+    try:
+        payload = json.loads(comment)
+    except json.JSONDecodeError:
+        return False
+    return isinstance(payload, dict) and bool(payload.get("pods"))
 
 
 class CollectionError(ValueError):
@@ -92,7 +122,11 @@ def calculate_demand(
             continue
         count = _array_size(job["array_task_string"]) if job["array_task_string"] else 1
         reason = job["state_reason"]
-        if reason not in _CAPACITY_REASONS or job["dependency"] or _number(job["priority"]) == 0:
+        bridge_held = _is_bridge_held_job(job)
+        if job["dependency"] or (
+            not bridge_held
+            and (reason not in _CAPACITY_REASONS or _number(job["priority"]) == 0)
+        ):
             result[candidates[0]].excluded[reason] += count
             continue
         if job["required_nodes"]:

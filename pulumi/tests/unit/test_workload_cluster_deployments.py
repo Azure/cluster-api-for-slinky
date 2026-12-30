@@ -518,15 +518,105 @@ def test_jobset_and_dra_configs_default_disabled_and_round_trip() -> None:
     ]["nodeSelectorTerms"][0]["matchExpressions"][0]["values"] == ["compute"]
 
     dranet_vals = _dranet_values(DRANETConfig(enabled=True))
-    assert dranet_vals["args"] == {"moveIBInterfaces": False}
+    assert dranet_vals["args"] == {
+        "moveIBInterfaces": False,
+        "featureGates": "PersistentResourceSliceAttributes=true",
+    }
     assert dranet_vals["affinity"]["nodeAffinity"][
         "requiredDuringSchedulingIgnoredDuringExecution"
     ]["nodeSelectorTerms"][0]["matchExpressions"][0]["values"] == ["compute"]
 
     classes = _dranet_device_class_specs()
     assert set(classes) == {"dra.net", "rdma.dra.net"}
-    assert 'device.driver == "dra.net"' in classes["dra.net"]["selectors"][0]["cel"]["expression"]
-    assert 'device.attributes["dra.net"].rdma == true' in classes["rdma.dra.net"]["selectors"][0]["cel"]["expression"]
+    assert classes["dra.net"]["selectors"][0]["cel"]["expression"] == (
+        "device.driver == 'dra.net'"
+    )
+    assert classes["rdma.dra.net"]["selectors"][0]["cel"]["expression"] == (
+        "device.driver == 'dra.net' && "
+        "has(device.attributes['dra.net'].pciAddress) && "
+        "has(device.attributes['dra.net'].rdma) && "
+        "device.attributes['dra.net'].rdma == true"
+    )
+
+
+def test_dra_slurm_gres_count_requires_enabled() -> None:
+    from stacks.workload_cluster.workload_cluster_deployments import (
+        DRANETConfig,
+        NvidiaGpuDRAConfig,
+    )
+
+    with pytest.raises(ValueError, match="slurmGresCount requires enabled: true"):
+        NvidiaGpuDRAConfig(enabled=False, slurm_gres_count=8)
+
+    with pytest.raises(ValueError, match="slurmGresCount requires enabled: true"):
+        DRANETConfig(enabled=False, slurm_gres_count=1)
+
+
+def test_slurm_values_wire_mcs_and_dra_gres_for_hybrid_nodes() -> None:
+    from stacks.workload_cluster.workload_cluster_deployments import (
+        DRADeploymentConfig,
+        DRANETConfig,
+        NvidiaGpuDRAConfig,
+    )
+
+    node_sets = (SlurmNodeSetSpec(name="compute", node_type="compute", replicas=2),)
+
+    base = _slurm_values(node_sets)
+    assert base["controller"]["extraConfMap"] == {
+        "ReturnToService": "2",
+        "MCSPlugin": "mcs/label",
+        "MCSParameters": ["ondemand", "ondemandselect"],
+    }
+    assert "gres.conf" not in base["configFiles"]
+    assert "extraConfMap" not in base["nodesets"]["compute"]
+
+    # Enabled without explicit counts declares GresTypes without static gres.conf.
+    types_only = _slurm_values(
+        node_sets,
+        dra=DRADeploymentConfig(
+            nvidia_gpu=NvidiaGpuDRAConfig(enabled=True),
+            dranet=DRANETConfig(enabled=True),
+        ),
+    )
+    assert types_only["controller"]["extraConfMap"]["GresTypes"] == ["gpu", "nic"]
+    assert "gres.conf" not in types_only["configFiles"]
+    assert "extraConfMap" not in types_only["nodesets"]["compute"]
+
+    # V100-shaped node: 8 GPUs, 1 RDMA NIC.
+    v100 = _slurm_values(
+        node_sets,
+        dra=DRADeploymentConfig(
+            nvidia_gpu=NvidiaGpuDRAConfig(enabled=True, slurm_gres_count=8),
+            dranet=DRANETConfig(enabled=True, slurm_gres_count=1),
+        ),
+    )
+    assert v100["controller"]["extraConfMap"]["GresTypes"] == ["gpu", "nic"]
+    assert v100["configFiles"]["gres.conf"] == (
+        "Name=gpu Type=gpu.nvidia.com File=/dev/nvidia[0-7]\n"
+        "Name=nic Type=dranet-rdma File=/dev/infiniband/uverbs0\n"
+    )
+    assert v100["nodesets"]["compute"]["extraConfMap"] == {
+        "Gres": "gpu:gpu.nvidia.com:8,nic:dranet-rdma:1",
+    }
+
+    # >10 GPUs match slurm-bridge's lexicographic gpu-<n> device-name order,
+    # and multi-NIC nodes expand into a single uverbs range.
+    multi = _slurm_values(
+        node_sets,
+        dra=DRADeploymentConfig(
+            nvidia_gpu=NvidiaGpuDRAConfig(enabled=True, slurm_gres_count=12),
+            dranet=DRANETConfig(enabled=True, slurm_gres_count=8),
+        ),
+    )
+    assert multi["configFiles"]["gres.conf"] == (
+        "Name=gpu Type=gpu.nvidia.com File=/dev/nvidia[0-1]\n"
+        "Name=gpu Type=gpu.nvidia.com File=/dev/nvidia[10-11]\n"
+        "Name=gpu Type=gpu.nvidia.com File=/dev/nvidia[2-9]\n"
+        "Name=nic Type=dranet-rdma File=/dev/infiniband/uverbs[0-7]\n"
+    )
+    assert multi["nodesets"]["compute"]["extraConfMap"] == {
+        "Gres": "gpu:gpu.nvidia.com:12,nic:dranet-rdma:8",
+    }
 
 
 def test_workload_cluster_deployments_installs_jobset_and_dra_only_when_enabled() -> None:
@@ -566,8 +656,14 @@ def test_workload_cluster_deployments_installs_jobset_and_dra_only_when_enabled(
                 slurm_node_sets=(SlurmNodeSetSpec(name="compute", node_type="compute", replicas=2),),
                 jobset=JobSetDeploymentConfig(enabled=enabled),
                 dra=DRADeploymentConfig(
-                    nvidia_gpu=NvidiaGpuDRAConfig(enabled=enabled),
-                    dranet=DRANETConfig(enabled=enabled),
+                    nvidia_gpu=NvidiaGpuDRAConfig(
+                        enabled=enabled,
+                        slurm_gres_count=8 if enabled else None,
+                    ),
+                    dranet=DRANETConfig(
+                        enabled=enabled,
+                        slurm_gres_count=1 if enabled else None,
+                    ),
                 ),
                 workload_provider=k8s.Provider("workload", kubeconfig="{}"),
             )
@@ -588,3 +684,8 @@ def test_workload_cluster_deployments_installs_jobset_and_dra_only_when_enabled(
     assert enabled_resources["nvidia-dra-namespace"].inputs["metadata"]["labels"][
         "pod-security.kubernetes.io/enforce"
     ] == "privileged"
+    slurm_vals = enabled_resources["slurm"].inputs["values"]
+    assert slurm_vals["controller"]["extraConfMap"]["GresTypes"] == ["gpu", "nic"]
+    assert slurm_vals["nodesets"]["compute"]["extraConfMap"] == {
+        "Gres": "gpu:gpu.nvidia.com:8,nic:dranet-rdma:1",
+    }

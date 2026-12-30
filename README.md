@@ -400,18 +400,29 @@ tenants:
       dra:
         nvidiaGpu:
           enabled: true
-          # computeDomainsEnabled: false (enable only for MNNVL / GB200+ systems)
+          # slurmGresCount: 8              # set to register gpu:gpu.nvidia.com:<n> on hybrid Slurm nodes
+          # computeDomainsEnabled: false   # enable only for MNNVL / GB200+ systems
         dranet:
           enabled: true
-          # moveIbInterfaces: false (keep false for Azure IB-mode ConnectX VFs)
+          # slurmGresCount: 1              # set to register nic:dranet-rdma:<n> on hybrid Slurm nodes
+          # moveIbInterfaces: false        # keep false for Azure IB-mode ConnectX VFs
 ```
 
 All three are disabled by default so CPU-only and local clusters stay lightweight.
 The NVIDIA GPU DRA driver uses the host image's existing driver (`nvidiaDriverRoot: /`)
 without overwriting host drivers or containerd configuration, and schedules its
 kubelet plugin onto `slinky.slurm.net/node-type=compute` nodes without requiring NFD.
-DRANET runs on compute nodes and exposes `dra.net` and `rdma.dra.net` `DeviceClass`es
-(requiring containerd with NRI enabled, which containerd 2.x enables by default).
+DRANET runs on compute nodes with `PersistentResourceSliceAttributes=true` and
+exposes `dra.net` and `rdma.dra.net` `DeviceClass`es (requiring containerd with NRI
+enabled, which containerd 2.x enables by default).
+
+When `slurmGresCount` is set on a DRA driver, ca4s also generates `gres.conf`
+(`/dev/nvidia*` and `/dev/infiniband/uverbs*`) and `NodeSet` `Gres=` config so
+`slurm-bridge` marks the hybrid compute nodes `slurm_bridge_gres_compatible`.
+Workloads submitted through `slurm-bridge` request DRA devices via `DeviceClass`
+extended resources (`deviceclass.resource.kubernetes.io/gpu.nvidia.com` and
+`deviceclass.resource.kubernetes.io/rdma.dra.net`, GA on Kubernetes 1.37) rather
+than `spec.resourceClaims`.
 
 ### Autoscaling
 

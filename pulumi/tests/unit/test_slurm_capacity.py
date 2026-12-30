@@ -120,6 +120,49 @@ def test_hold_and_dependency_are_checked_even_with_capacity_reason(updates):
     assert demand["compute"].pending == 0
 
 
+@pytest.mark.parametrize("reason", ["JobHeldUser", "JobHeldAdmin"])
+def test_bridge_held_external_jobs_count_as_pending_demand(reason):
+    bridge_job = job(
+        state_reason=reason,
+        priority=number(0),
+        node_count=number(2),
+        flags=["EXTERNAL_JOB"],
+        admin_comment=json.dumps({"pods": ["slurm-bridge/nccl-0", "slurm-bridge/nccl-1"]}),
+    )
+    demand = calculate_demand([bridge_job], [node()], [partition()], {"compute": 10})["compute"]
+    assert demand.busy == 1
+    assert demand.pending == 2
+    assert demand.excluded == {}
+
+
+def test_bridge_held_external_jobs_still_respect_dependencies_and_limits():
+    base = dict(
+        state_reason="JobHeldAdmin",
+        priority=number(0),
+        flags=["EXTERNAL_JOB"],
+        admin_comment=json.dumps({"pods": ["slurm-bridge/nccl-0"]}),
+    )
+    dependent = calculate_demand(
+        [job(**base, dependency="afterok:42")], [], [partition()], {"compute": 10},
+    )["compute"]
+    assert dependent.pending == 0
+    assert dependent.excluded == {"JobHeldAdmin": 1}
+
+    oversized = calculate_demand(
+        [job(**base, node_count=number(4))], [], [partition()], {"compute": 2},
+    )["compute"]
+    assert oversized.pending == 0
+    assert oversized.excluded == {"PartitionLimit": 1}
+
+    # Non-bridge held external jobs without Bridge ExternalJobInfo stay excluded.
+    non_bridge = calculate_demand(
+        [job(state_reason="JobHeldAdmin", priority=number(0), flags=["EXTERNAL_JOB"], admin_comment="")],
+        [], [partition()], {"compute": 10},
+    )["compute"]
+    assert non_bridge.pending == 0
+    assert non_bridge.excluded == {"JobHeldAdmin": 1}
+
+
 @pytest.mark.parametrize("reason", ["Resources", "Priority", "PartitionNodeLimit"])
 def test_valid_node_shortages_are_included(reason):
     demand = calculate_demand(

@@ -132,12 +132,26 @@ class NvidiaGpuDRAConfig(PulumiConfigModel):
     chart_version: NonEmptyStr = _NVIDIA_DRA_CHART_VERSION
     compute_domains_enabled: StrictBool = False
     nvidia_driver_root: NonEmptyStr = "/"
+    slurm_gres_count: StrictPositiveInt | None = None
+
+    @model_validator(mode="after")
+    def validate_slurm_gres(self) -> NvidiaGpuDRAConfig:
+        if self.slurm_gres_count is not None and not self.enabled:
+            raise ValueError("slurmGresCount requires enabled: true")
+        return self
 
 
 class DRANETConfig(PulumiConfigModel):
     enabled: StrictBool = False
     chart_version: NonEmptyStr = _DRANET_CHART_VERSION
     move_ib_interfaces: StrictBool = False
+    slurm_gres_count: StrictPositiveInt | None = None
+
+    @model_validator(mode="after")
+    def validate_slurm_gres(self) -> DRANETConfig:
+        if self.slurm_gres_count is not None and not self.enabled:
+            raise ValueError("slurmGresCount requires enabled: true")
+        return self
 
 
 class DRADeploymentConfig(PulumiConfigModel):
@@ -449,6 +463,9 @@ def _dranet_values(
     return {
         "args": {
             "moveIBInterfaces": config.move_ib_interfaces,
+            # Retain allocated devices and attributes in ResourceSlices so
+            # slurm-bridge keeps a stable GRES inventory on active nodes.
+            "featureGates": "PersistentResourceSliceAttributes=true",
         },
         "affinity": node_type_affinity(worker_node_type),
         "tolerations": [
@@ -462,18 +479,20 @@ def _dranet_device_class_specs() -> dict[str, dict[str, object]]:
     return {
         _DRANET_DEVICE_CLASS_ALL: {
             "selectors": [
-                {"cel": {"expression": 'device.driver == "dra.net"'}},
+                {"cel": {"expression": "device.driver == 'dra.net'"}},
             ],
         },
         _DRANET_DEVICE_CLASS_RDMA: {
             "selectors": [
                 {
                     "cel": {
+                        # Single quotes match slurm-bridge's built-in
+                        # dranet-rdma deviceProfile selector verbatim.
                         "expression": (
-                            'device.driver == "dra.net" && '
-                            'has(device.attributes["dra.net"].pciAddress) && '
-                            'has(device.attributes["dra.net"].rdma) && '
-                            'device.attributes["dra.net"].rdma == true'
+                            "device.driver == 'dra.net' && "
+                            "has(device.attributes['dra.net'].pciAddress) && "
+                            "has(device.attributes['dra.net'].rdma) && "
+                            "device.attributes['dra.net'].rdma == true"
                         )
                     }
                 },
@@ -482,8 +501,89 @@ def _dranet_device_class_specs() -> dict[str, dict[str, object]]:
     }
 
 
-def _slurm_nodeset_values(node_set: SlurmNodeSetSpec) -> dict[str, object]:
-    return {
+def _gres_file_ranges(
+    count: int,
+    *,
+    file_prefix: str,
+    sort_by_name_prefix: str | None = None,
+) -> list[str]:
+    indices = list(range(count))
+    if sort_by_name_prefix is not None:
+        # Without AutoDetect, Slurm indexes gres.conf File= entries in record
+        # order; match slurm-bridge's lexicographic DRA device-name order
+        # (e.g. gpu-0, gpu-1, gpu-10, gpu-11, gpu-2...).
+        indices.sort(key=lambda idx: f"{sort_by_name_prefix}{idx}")
+
+    ranges: list[str] = []
+    start = prev = indices[0]
+    for idx in indices[1:]:
+        if idx == prev + 1:
+            prev = idx
+            continue
+        ranges.append(
+            f"{file_prefix}{start}"
+            if start == prev
+            else f"{file_prefix}[{start}-{prev}]"
+        )
+        start = prev = idx
+    ranges.append(
+        f"{file_prefix}{start}"
+        if start == prev
+        else f"{file_prefix}[{start}-{prev}]"
+    )
+    return ranges
+
+
+def _slurm_dra_gres_config(
+    dra: DRADeploymentConfig | None,
+) -> tuple[list[str], str | None, str | None]:
+    if dra is None:
+        return [], None, None
+
+    gres_types: list[str] = []
+    gres_conf_lines: list[str] = []
+    nodeset_gres_entries: list[str] = []
+
+    if dra.nvidia_gpu.enabled:
+        gres_types.append("gpu")
+        if dra.nvidia_gpu.slurm_gres_count is not None:
+            for file_range in _gres_file_ranges(
+                dra.nvidia_gpu.slurm_gres_count,
+                file_prefix="/dev/nvidia",
+                sort_by_name_prefix="gpu-",
+            ):
+                gres_conf_lines.append(
+                    f"Name=gpu Type=gpu.nvidia.com File={file_range}"
+                )
+            nodeset_gres_entries.append(
+                f"gpu:gpu.nvidia.com:{dra.nvidia_gpu.slurm_gres_count}"
+            )
+
+    if dra.dranet.enabled:
+        gres_types.append("nic")
+        if dra.dranet.slurm_gres_count is not None:
+            for file_range in _gres_file_ranges(
+                dra.dranet.slurm_gres_count,
+                file_prefix="/dev/infiniband/uverbs",
+            ):
+                gres_conf_lines.append(
+                    f"Name=nic Type=dranet-rdma File={file_range}"
+                )
+            nodeset_gres_entries.append(
+                f"nic:dranet-rdma:{dra.dranet.slurm_gres_count}"
+            )
+
+    gres_conf = "\n".join(gres_conf_lines) + "\n" if gres_conf_lines else None
+    nodeset_gres = ",".join(nodeset_gres_entries) if nodeset_gres_entries else None
+    return gres_types, gres_conf, nodeset_gres
+
+
+def _slurm_nodeset_values(
+    node_set: SlurmNodeSetSpec,
+    *,
+    gres: str | None = None,
+) -> dict[str, object]:
+    values: dict[str, object] = {
         "enabled": True,
         "replicas": node_set.replicas,
         "slurmd": {
@@ -518,18 +618,36 @@ def _slurm_nodeset_values(node_set: SlurmNodeSetSpec) -> dict[str, object]:
             "tolerations": [_slurm_bridge_toleration()],
         },
     }
+    if gres:
+        values["extraConfMap"] = {"Gres": gres}
+    return values
 
 
 def _slurm_values(
     node_sets: tuple[SlurmNodeSetSpec, ...],
     scaled_node_sets: tuple[KEDANodeSetScalerSpec, ...] = (),
+    *,
+    dra: DRADeploymentConfig | None = None,
 ) -> dict[str, object]:
+    gres_types, gres_conf, nodeset_gres = _slurm_dra_gres_config(dra)
+    config_files: dict[str, str] = {
+        "cgroup.conf": "CgroupPlugin=cgroup/v2\nIgnoreSystemd=yes\n",
+    }
+    if gres_conf is not None:
+        config_files["gres.conf"] = gres_conf
+
+    controller_extra_conf: dict[str, object] = {
+        "ReturnToService": "2",
+        "MCSPlugin": "mcs/label",
+        "MCSParameters": ["ondemand", "ondemandselect"],
+    }
+    if gres_types:
+        controller_extra_conf["GresTypes"] = gres_types
+
     values = {
-        "configFiles": {
-            "cgroup.conf": "CgroupPlugin=cgroup/v2\nIgnoreSystemd=yes\n",
-        },
+        "configFiles": config_files,
         "controller": {
-            "extraConfMap": {"ReturnToService": "2"},
+            "extraConfMap": controller_extra_conf,
             "logfile": {
                 "image": {
                     "repository": "public.ecr.aws/docker/library/alpine",
@@ -572,7 +690,7 @@ auth_provider = none
         "nodesets": {
             "slinky": {"enabled": False},
             **{
-                node_set.name: _slurm_nodeset_values(node_set)
+                node_set.name: _slurm_nodeset_values(node_set, gres=nodeset_gres)
                 for node_set in node_sets
             },
         },
@@ -946,7 +1064,11 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                 version=slinky.slurm_chart_version,
                 namespace=_SLURM_NAMESPACE,
                 plain_http=True,
-                values=_slurm_values(slurm_node_sets, keda_scaled_node_sets),
+                values=_slurm_values(
+                    slurm_node_sets,
+                    keda_scaled_node_sets,
+                    dra=dra_config,
+                ),
                 opts=child_options(
                     provider=workload_provider,
                     depends_on=[slurm_namespace, slurm_operator],
@@ -1013,7 +1135,11 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                 atomic=True,
                 wait_for_jobs=True,
                 timeout=900,
-                values=_slurm_values(slurm_node_sets, keda_scaled_node_sets),
+                values=_slurm_values(
+                    slurm_node_sets,
+                    keda_scaled_node_sets,
+                    dra=dra_config,
+                ),
                 opts=child_options(
                     provider=workload_provider,
                     depends_on=[slurm_namespace, slurm_operator],
