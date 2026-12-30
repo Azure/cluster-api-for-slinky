@@ -541,6 +541,7 @@ def test_jobset_and_dra_configs_default_disabled_and_round_trip() -> None:
 
 def test_dra_slurm_gres_count_requires_enabled() -> None:
     from stacks.workload_cluster.workload_cluster_deployments import (
+        AmdGpuDRAConfig,
         DRANETConfig,
         NvidiaGpuDRAConfig,
     )
@@ -549,7 +550,59 @@ def test_dra_slurm_gres_count_requires_enabled() -> None:
         NvidiaGpuDRAConfig(enabled=False, slurm_gres_count=8)
 
     with pytest.raises(ValueError, match="slurmGresCount requires enabled: true"):
+        AmdGpuDRAConfig(enabled=False, slurm_gres_count=8)
+
+    with pytest.raises(ValueError, match="slurmGresCount requires enabled: true"):
         DRANETConfig(enabled=False, slurm_gres_count=1)
+
+
+def test_amd_gpu_dra_values_gres_and_bridge_device_profiles() -> None:
+    from stacks.workload_cluster.workload_cluster_deployments import (
+        AmdGpuDRAConfig,
+        DRADeploymentConfig,
+        DRANETConfig,
+        _amd_dra_values,
+    )
+
+    amd_vals = _amd_dra_values(AmdGpuDRAConfig(enabled=True))
+    assert amd_vals["kubeletPlugin"]["affinity"]["nodeAffinity"][
+        "requiredDuringSchedulingIgnoredDuringExecution"
+    ]["nodeSelectorTerms"][0]["matchExpressions"][0]["values"] == ["compute"]
+    assert amd_vals["kubeletPlugin"]["tolerations"] == [
+        {"key": "amd.com/gpu", "operator": "Exists", "effect": "NoSchedule"},
+        _slurm_bridge_toleration(),
+    ]
+
+    dra = DRADeploymentConfig(
+        amd_gpu=AmdGpuDRAConfig(enabled=True, slurm_gres_count=8),
+        dranet=DRANETConfig(enabled=True, slurm_gres_count=8),
+    )
+    bridge_vals = _slurm_bridge_values(dra)
+    profiles = bridge_vals["sharedConfig"]["deviceProfiles"]
+    assert [p["name"] for p in profiles] == [
+        "cpu",
+        "gpu.nvidia.com",
+        "dranet-rdma",
+        "gpu.amd.com",
+    ]
+    assert profiles[-1] == {
+        "name": "gpu.amd.com",
+        "driver": "gpu.amd.com",
+        "selector": "device.driver == 'gpu.amd.com'",
+        "backend": {"type": "indexed-gres", "gresName": "gpu"},
+    }
+    assert "deviceProfiles" not in _slurm_bridge_values(DRADeploymentConfig())["sharedConfig"]
+
+    node_sets = (SlurmNodeSetSpec(name="compute", node_type="compute", replicas=2),)
+    mi300x = _slurm_values(node_sets, dra=dra)
+    assert mi300x["controller"]["extraConfMap"]["GresTypes"] == ["gpu", "nic"]
+    assert mi300x["configFiles"]["gres.conf"] == (
+        "Name=gpu Type=gpu.amd.com File=/dev/dri/renderD[128-135]\n"
+        "Name=nic Type=dranet-rdma File=/dev/infiniband/uverbs[0-7]\n"
+    )
+    assert mi300x["nodesets"]["compute"]["extraConfMap"] == {
+        "Gres": "gpu:gpu.amd.com:8,nic:dranet-rdma:8",
+    }
 
 
 def test_slurm_values_wire_mcs_and_dra_gres_for_hybrid_nodes() -> None:
@@ -622,6 +675,7 @@ def test_slurm_values_wire_mcs_and_dra_gres_for_hybrid_nodes() -> None:
 def test_workload_cluster_deployments_installs_jobset_and_dra_only_when_enabled() -> None:
     import pulumi
     from stacks.workload_cluster.workload_cluster_deployments import (
+        AmdGpuDRAConfig,
         DRADeploymentConfig,
         DRANETConfig,
         JobSetDeploymentConfig,
@@ -660,6 +714,7 @@ def test_workload_cluster_deployments_installs_jobset_and_dra_only_when_enabled(
                         enabled=enabled,
                         slurm_gres_count=8 if enabled else None,
                     ),
+                    amd_gpu=AmdGpuDRAConfig(enabled=enabled),
                     dranet=DRANETConfig(
                         enabled=enabled,
                         slurm_gres_count=1 if enabled else None,
@@ -673,15 +728,19 @@ def test_workload_cluster_deployments_installs_jobset_and_dra_only_when_enabled(
         return resources
 
     disabled_names = {r.name for r in run_case(False)}
-    assert not {"jobset", "dra-driver-nvidia-gpu", "dranet"} & disabled_names
+    assert not {"jobset", "dra-driver-nvidia-gpu", "k8s-gpu-dra-driver", "dranet"} & disabled_names
 
     enabled_resources = {r.name: r for r in run_case(True)}
-    assert {"jobset", "dra-driver-nvidia-gpu", "dranet"} <= set(enabled_resources)
+    assert {"jobset", "dra-driver-nvidia-gpu", "k8s-gpu-dra-driver", "dranet"} <= set(enabled_resources)
     assert enabled_resources["dra-driver-nvidia-gpu"].inputs["version"] == "0.5.1"
+    assert enabled_resources["k8s-gpu-dra-driver"].inputs["version"] == "v1.1.0"
     assert enabled_resources["dranet"].inputs["version"] == "v1.6.0"
     assert enabled_resources["jobset"].inputs["version"] == "0.13.1"
     assert {"dranet-device-class-dra-net", "dranet-device-class-rdma-dra-net"} <= set(enabled_resources)
     assert enabled_resources["nvidia-dra-namespace"].inputs["metadata"]["labels"][
+        "pod-security.kubernetes.io/enforce"
+    ] == "privileged"
+    assert enabled_resources["amd-dra-namespace"].inputs["metadata"]["labels"][
         "pod-security.kubernetes.io/enforce"
     ] == "privileged"
     slurm_vals = enabled_resources["slurm"].inputs["values"]

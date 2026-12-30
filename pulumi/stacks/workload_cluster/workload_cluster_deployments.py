@@ -72,6 +72,12 @@ _NVIDIA_DRA_CHART = "oci://registry.k8s.io/dra-driver-nvidia/charts/dra-driver-n
 _NVIDIA_DRA_CHART_VERSION = "0.5.1"
 _NVIDIA_DRA_NAMESPACE = "dra-driver-nvidia-gpu"
 
+_AMD_DRA_CHART_REPO = "https://rocm.github.io/k8s-gpu-dra-driver"
+_AMD_DRA_CHART_NAME = "k8s-gpu-dra-driver"
+_AMD_DRA_CHART_VERSION = "v1.1.0"
+_AMD_DRA_NAMESPACE = "kube-amd-gpu"
+_AMD_DRM_RENDER_START = 128
+
 _DRANET_CHART = "oci://registry.k8s.io/networking/charts/dranet"
 _DRANET_CHART_VERSION = "v1.6.0"
 _DRANET_NAMESPACE = "kube-system"
@@ -141,6 +147,18 @@ class NvidiaGpuDRAConfig(PulumiConfigModel):
         return self
 
 
+class AmdGpuDRAConfig(PulumiConfigModel):
+    enabled: StrictBool = False
+    chart_version: NonEmptyStr = _AMD_DRA_CHART_VERSION
+    slurm_gres_count: StrictPositiveInt | None = None
+
+    @model_validator(mode="after")
+    def validate_slurm_gres(self) -> AmdGpuDRAConfig:
+        if self.slurm_gres_count is not None and not self.enabled:
+            raise ValueError("slurmGresCount requires enabled: true")
+        return self
+
+
 class DRANETConfig(PulumiConfigModel):
     enabled: StrictBool = False
     chart_version: NonEmptyStr = _DRANET_CHART_VERSION
@@ -156,6 +174,7 @@ class DRANETConfig(PulumiConfigModel):
 
 class DRADeploymentConfig(PulumiConfigModel):
     nvidia_gpu: NvidiaGpuDRAConfig = NvidiaGpuDRAConfig()
+    amd_gpu: AmdGpuDRAConfig = AmdGpuDRAConfig()
     dranet: DRANETConfig = DRANETConfig()
 
 
@@ -176,6 +195,14 @@ class NvidiaGpuDRAOutputs(BaseModel):
     status: Any
 
 
+class AmdGpuDRAOutputs(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    chart_version: str
+    namespace: str
+    status: Any
+
+
 class DRANETOutputs(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -189,6 +216,7 @@ class DRAOutputs(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     nvidia_gpu: NvidiaGpuDRAOutputs | None = None
+    amd_gpu: AmdGpuDRAOutputs | None = None
     dranet: DRANETOutputs | None = None
 
 
@@ -251,16 +279,61 @@ def _slurm_bridge_toleration() -> dict[str, str]:
     }
 
 
-def _slurm_bridge_values() -> dict[str, object]:
+def _slurm_bridge_device_profiles_with_amd() -> list[dict[str, object]]:
+    # Setting sharedConfig.deviceProfiles replaces slurm-bridge's built-in list,
+    # so keep the built-in cpu, gpu.nvidia.com, and dranet-rdma profiles alongside
+    # gpu.amd.com.
+    return [
+        {
+            "name": "cpu",
+            "driver": "dra.cpu",
+            "selector": 'device.driver == "dra.cpu"',
+            "backend": {"type": "core-bitmap"},
+        },
+        {
+            "name": "gpu.nvidia.com",
+            "driver": "gpu.nvidia.com",
+            "selector": (
+                "device.driver == 'gpu.nvidia.com' && "
+                "device.attributes['gpu.nvidia.com'].type == 'gpu'"
+            ),
+            "backend": {"type": "indexed-gres", "gresName": "gpu"},
+        },
+        {
+            "name": "dranet-rdma",
+            "driver": "dra.net",
+            "selector": (
+                "device.driver == 'dra.net' && "
+                "has(device.attributes['dra.net'].pciAddress) && "
+                "has(device.attributes['dra.net'].rdma) && "
+                "device.attributes['dra.net'].rdma == true"
+            ),
+            "backend": {"type": "indexed-gres", "gresName": "nic"},
+        },
+        {
+            "name": "gpu.amd.com",
+            "driver": "gpu.amd.com",
+            "selector": "device.driver == 'gpu.amd.com'",
+            "backend": {"type": "indexed-gres", "gresName": "gpu"},
+        },
+    ]
+
+
+def _slurm_bridge_values(
+    dra: DRADeploymentConfig | None = None,
+) -> dict[str, object]:
     placement = controller_pod_spec()
+    shared_config: dict[str, object] = {
+        "slurmJwtSecret": {
+            "name": _SLURM_BRIDGE_TOKEN_NAME,
+            "key": "auth-token",
+        },
+    }
+    if dra is not None and dra.amd_gpu.enabled:
+        shared_config["deviceProfiles"] = _slurm_bridge_device_profiles_with_amd()
     return {
         "schedulerConfig": {"partition": _SLURM_BRIDGE_PARTITION},
-        "sharedConfig": {
-            "slurmJwtSecret": {
-                "name": _SLURM_BRIDGE_TOKEN_NAME,
-                "key": "auth-token",
-            },
-        },
+        "sharedConfig": shared_config,
         "upgradeHook": {
             "nodeSelector": controller_node_selector(),
             "tolerations": controller_tolerations(),
@@ -455,6 +528,23 @@ def _nvidia_dra_values(
     }
 
 
+def _amd_dra_values(
+    config: AmdGpuDRAConfig,
+    *,
+    worker_node_type: str = COMPUTE_NODE_TYPE,
+) -> dict[str, object]:
+    _ = config
+    return {
+        "kubeletPlugin": {
+            "affinity": node_type_affinity(worker_node_type),
+            "tolerations": [
+                {"key": "amd.com/gpu", "operator": "Exists", "effect": "NoSchedule"},
+                _slurm_bridge_toleration(),
+            ],
+        },
+    }
+
+
 def _dranet_values(
     config: DRANETConfig,
     *,
@@ -505,9 +595,10 @@ def _gres_file_ranges(
     count: int,
     *,
     file_prefix: str,
+    start_index: int = 0,
     sort_by_name_prefix: str | None = None,
 ) -> list[str]:
-    indices = list(range(count))
+    indices = list(range(start_index, start_index + count))
     if sort_by_name_prefix is not None:
         # Without AutoDetect, Slurm indexes gres.conf File= entries in record
         # order; match slurm-bridge's lexicographic DRA device-name order
@@ -544,20 +635,32 @@ def _slurm_dra_gres_config(
     gres_conf_lines: list[str] = []
     nodeset_gres_entries: list[str] = []
 
-    if dra.nvidia_gpu.enabled:
+    if dra.nvidia_gpu.enabled or dra.amd_gpu.enabled:
         gres_types.append("gpu")
-        if dra.nvidia_gpu.slurm_gres_count is not None:
-            for file_range in _gres_file_ranges(
-                dra.nvidia_gpu.slurm_gres_count,
-                file_prefix="/dev/nvidia",
-                sort_by_name_prefix="gpu-",
-            ):
-                gres_conf_lines.append(
-                    f"Name=gpu Type=gpu.nvidia.com File={file_range}"
-                )
-            nodeset_gres_entries.append(
-                f"gpu:gpu.nvidia.com:{dra.nvidia_gpu.slurm_gres_count}"
+    if dra.nvidia_gpu.enabled and dra.nvidia_gpu.slurm_gres_count is not None:
+        for file_range in _gres_file_ranges(
+            dra.nvidia_gpu.slurm_gres_count,
+            file_prefix="/dev/nvidia",
+            sort_by_name_prefix="gpu-",
+        ):
+            gres_conf_lines.append(
+                f"Name=gpu Type=gpu.nvidia.com File={file_range}"
             )
+        nodeset_gres_entries.append(
+            f"gpu:gpu.nvidia.com:{dra.nvidia_gpu.slurm_gres_count}"
+        )
+    if dra.amd_gpu.enabled and dra.amd_gpu.slurm_gres_count is not None:
+        for file_range in _gres_file_ranges(
+            dra.amd_gpu.slurm_gres_count,
+            file_prefix="/dev/dri/renderD",
+            start_index=_AMD_DRM_RENDER_START,
+        ):
+            gres_conf_lines.append(
+                f"Name=gpu Type=gpu.amd.com File={file_range}"
+            )
+        nodeset_gres_entries.append(
+            f"gpu:gpu.amd.com:{dra.amd_gpu.slurm_gres_count}"
+        )
 
     if dra.dranet.enabled:
         gres_types.append("nic")
@@ -1177,7 +1280,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
             atomic=True,
             wait_for_jobs=True,
             timeout=600,
-            values=_slurm_bridge_values(),
+            values=_slurm_bridge_values(dra_config),
             opts=child_options(
                 provider=workload_provider,
                 depends_on=[
@@ -1240,6 +1343,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
             )
 
         nvidia_dra_outputs: pulumi.Output[NvidiaGpuDRAOutputs] | None = None
+        amd_dra_outputs: pulumi.Output[AmdGpuDRAOutputs] | None = None
         dranet_outputs: pulumi.Output[DRANETOutputs] | None = None
         dra_ready: list[pulumi.Input[Any]] = []
         if dra_config.nvidia_gpu.enabled:
@@ -1277,6 +1381,45 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                     chart_version=dra_config.nvidia_gpu.chart_version,
                     namespace=_NVIDIA_DRA_NAMESPACE,
                     compute_domains_enabled=dra_config.nvidia_gpu.compute_domains_enabled,
+                    status=status,
+                )
+            )
+
+        if dra_config.amd_gpu.enabled:
+            amd_dra_namespace = k8s.core.v1.Namespace(
+                "amd-dra-namespace",
+                metadata={
+                    "name": _AMD_DRA_NAMESPACE,
+                    "labels": POD_SECURITY_PRIVILEGED_LABELS,
+                },
+                opts=child_options(
+                    provider=workload_provider,
+                    retain_on_delete=True,
+                ),
+            )
+            amd_dra_release = k8s.helm.v3.Release(
+                "k8s-gpu-dra-driver",
+                name="k8s-gpu-dra-driver",
+                chart=_AMD_DRA_CHART_NAME,
+                repository_opts={"repo": _AMD_DRA_CHART_REPO},
+                version=dra_config.amd_gpu.chart_version,
+                namespace=_AMD_DRA_NAMESPACE,
+                cleanup_on_fail=True,
+                atomic=True,
+                wait_for_jobs=True,
+                timeout=600,
+                values=_amd_dra_values(dra_config.amd_gpu),
+                opts=child_options(
+                    provider=workload_provider,
+                    depends_on=[amd_dra_namespace],
+                    retain_on_delete=True,
+                ),
+            )
+            dra_ready.append(amd_dra_release.status)
+            amd_dra_outputs = amd_dra_release.status.apply(
+                lambda status: AmdGpuDRAOutputs(
+                    chart_version=dra_config.amd_gpu.chart_version,
+                    namespace=_AMD_DRA_NAMESPACE,
                     status=status,
                 )
             )
@@ -1325,11 +1468,20 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
             )
 
         dra_outputs: pulumi.Output[DRAOutputs] | None = None
-        if nvidia_dra_outputs is not None or dranet_outputs is not None:
+        if (
+            nvidia_dra_outputs is not None
+            or amd_dra_outputs is not None
+            or dranet_outputs is not None
+        ):
             dra_outputs = pulumi.Output.all(
                 nvidia_gpu=(
                     nvidia_dra_outputs.apply(lambda value: value.model_dump())
                     if nvidia_dra_outputs is not None
+                    else None
+                ),
+                amd_gpu=(
+                    amd_dra_outputs.apply(lambda value: value.model_dump())
+                    if amd_dra_outputs is not None
                     else None
                 ),
                 dranet=(
