@@ -78,6 +78,7 @@ _UAMI_ID_PATTERN = re.compile(
     r"Microsoft\.ManagedIdentity/userAssignedIdentities/[^/\s]+",
     re.IGNORECASE,
 )
+_ACR_MATCH_IMAGE_PATTERN = re.compile(r"^(?:\*\.)?[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::\d+)?$", re.IGNORECASE)
 _CONTROLLER_NODE_TYPE = "controller"
 _COMPUTE_NODE_TYPE = "compute"
 
@@ -201,6 +202,7 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
     worker_max_replicas: StrictPositiveInt = 10
     ssh_username: NonEmptyStr = _DEFAULT_SSH_USERNAME
     ssh_authorized_keys: tuple[NonEmptyStr, ...] = ()
+    additional_acr_servers: tuple[NonEmptyStr, ...] = ()
     vnet: AzureBYOVNetConfig | None = None
     use_auto_discovered_vnet: StrictBool | None = None
     use_discovered_resource_group: StrictBool = False
@@ -255,6 +257,24 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
             key = resource_id.casefold()
             if key in seen:
                 raise ValueError(f"{info.field_name} must not contain duplicate IDs")
+            seen.add(key)
+        return value
+
+    @field_validator("additional_acr_servers")
+    @classmethod
+    def validate_additional_acr_servers(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        seen: set[str] = set()
+        for entry in value:
+            if _ACR_MATCH_IMAGE_PATTERN.fullmatch(entry) is None:
+                raise ValueError(
+                    "additional_acr_servers entries must be registry hostnames or "
+                    f"wildcard patterns (e.g. 'hpcimageacr.azurecr.io' or '*.azurecr.io'), got {entry!r}"
+                )
+            key = entry.casefold()
+            if key in seen:
+                raise ValueError(
+                    f"additional_acr_servers must not contain duplicate entries: {entry!r}"
+                )
             seen.add(key)
         return value
 
@@ -594,6 +614,7 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             byo_subnet=byo_subnet,
             kubernetes_version=parameters.kubernetes_version,
             acr_server=config.acr.server if config.acr is not None else None,
+            additional_acr_servers=parameters.additional_acr_servers,
             ssh_username=parameters.ssh_username,
             ssh_authorized_keys=parameters.ssh_authorized_keys,
             node_pools=node_pools,

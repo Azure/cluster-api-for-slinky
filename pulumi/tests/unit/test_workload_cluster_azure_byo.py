@@ -1611,3 +1611,69 @@ def test_byo_machine_health_check_targets_only_compute_pool(monkeypatch) -> None
     ]
     assert compute_md_spec["template"]["spec"]["nodeDrainTimeout"] == "3m"
     assert "nodeDrainTimeout" not in head_md_spec["template"]["spec"]
+
+
+def test_byo_additional_acr_servers_configure_kubelet_credential_provider() -> None:
+    from stacks.workload_cluster.workload_cluster_infrastructure_azure_byo import (
+        _kubeadm_config_template_spec,
+        _kubeadm_control_plane_spec,
+    )
+
+    spec = _workload_spec(
+        additionalAcrServers=("hpcimageacr.azurecr.io", "*.azurecr.io"),
+    )
+    assert spec.additional_acr_servers == ("hpcimageacr.azurecr.io", "*.azurecr.io")
+
+    # Merges ephemeral ACR + additional servers (case-insensitively deduplicated).
+    worker_with_both = _kubeadm_config_template_spec(
+        node=_compute_node(),
+        worker_name="caps-self-compute",
+        kubernetes_version="v1.37.4",
+        acr_server="ephemeral.azurecr.io",
+        additional_acr_servers=("EPHEMERAL.azurecr.io", "hpcimageacr.azurecr.io"),
+    )["template"]["spec"]
+    cred_file = next(
+        f for f in worker_with_both["files"]
+        if f["path"] == "/var/lib/kubelet/credential-provider-config.yaml"
+    )
+    assert json.loads(cred_file["content"])["providers"][0]["matchImages"] == [
+        "ephemeral.azurecr.io",
+        "hpcimageacr.azurecr.io",
+    ]
+
+    # Works even without an ephemeral ACR (e.g. released Slinky charts + internal workload ACR).
+    cp_only_extra = _kubeadm_control_plane_spec(
+        node=_controller_node(),
+        cluster_name="caps-self",
+        control_plane_name="caps-self-control-plane",
+        kubernetes_version="v1.37.4",
+        acr_server=None,
+        additional_acr_servers=("hpcimageacr.azurecr.io",),
+    )["kubeadmConfigSpec"]
+    cp_cred_file = next(
+        f for f in cp_only_extra["files"]
+        if f["path"] == "/var/lib/kubelet/credential-provider-config.yaml"
+    )
+    assert json.loads(cp_cred_file["content"])["providers"][0]["matchImages"] == [
+        "hpcimageacr.azurecr.io",
+    ]
+    assert (
+        cp_only_extra["initConfiguration"]["nodeRegistration"]["kubeletExtraArgs"][
+            "image-credential-provider-config"
+        ]
+        == "/var/lib/kubelet/credential-provider-config.yaml"
+    )
+    assert any("acr-credential-provider" in cmd for cmd in cp_only_extra["preKubeadmCommands"])
+
+
+@pytest.mark.parametrize(
+    ("servers", "match"),
+    [
+        (("https://hpcimageacr.azurecr.io",), "registry hostnames"),
+        (("hpcimageacr.azurecr.io/repo",), "registry hostnames"),
+        (("hpcimageacr.azurecr.io", "HPCIMAGEACR.azurecr.io"), "duplicate"),
+    ],
+)
+def test_byo_additional_acr_servers_validation(servers, match) -> None:
+    with pytest.raises(ValueError, match=match):
+        _workload_spec(additionalAcrServers=servers)

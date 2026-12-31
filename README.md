@@ -339,7 +339,17 @@ Each role falls back independently to the runner UAMI when omitted. CAPZ generat
 each pool's `/etc/kubernetes/azure.json` (used by CCM, CNM, and the ACR credential
 provider) from the **first** entry in its list, so place the primary CCM/pull
 identity first. ca4s grants `AcrPull` on its ephemeral ACR to every unique identity
-listed across the BYO pools. On AKS clusters, pre-provisioned `identities`
+listed across the BYO pools. To pull workload images from pre-existing internal
+ACRs using the pool's primary identity (without CA4S managing RBAC), add their
+hostnames or wildcard patterns to `additionalAcrServers`:
+
+```yaml
+parameters:
+  additionalAcrServers:
+    - hpcimageacr.azurecr.io
+```
+
+On AKS clusters, pre-provisioned `identities`
 (`controlPlaneResourceId` and `kubeletResourceId`) are respected instead of creating
 ephemeral UAMIs, while still granting ephemeral-ACR `AcrPull` to the kubelet MI.
 

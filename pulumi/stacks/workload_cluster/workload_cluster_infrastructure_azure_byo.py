@@ -473,8 +473,29 @@ def _kubernetes_install_commands(
     return [kubernetes_install_command(kubernetes_version)] if node.image_id is not None else []
 
 
-def _acr_provider_files(server: str | None) -> list[dict[str, object]]:
-    if server is None:
+def _acr_match_images(
+    server: str | None,
+    additional_servers: Sequence[str] = (),
+) -> list[str]:
+    match_images: list[str] = []
+    seen: set[str] = set()
+    for candidate in (server, *additional_servers):
+        if not candidate:
+            continue
+        key = candidate.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        match_images.append(candidate)
+    return match_images
+
+
+def _acr_provider_files(
+    server: str | None,
+    additional_servers: Sequence[str] = (),
+) -> list[dict[str, object]]:
+    match_images = _acr_match_images(server, additional_servers)
+    if not match_images:
         return []
     return [{
         "path": _ACR_PROVIDER_CONFIG,
@@ -485,7 +506,7 @@ def _acr_provider_files(server: str | None) -> list[dict[str, object]]:
             "kind": "CredentialProviderConfig",
             "providers": [{
                 "name": "acr-credential-provider",
-                "matchImages": [server],
+                "matchImages": match_images,
                 "defaultCacheDuration": "10m",
                 "apiVersion": "credentialprovider.kubelet.k8s.io/v1",
                 "args": ["/etc/kubernetes/azure.json"],
@@ -494,9 +515,14 @@ def _acr_provider_files(server: str | None) -> list[dict[str, object]]:
     }]
 
 
-def _node_registration(*, node_type: str | None = None, acr_server: str | None = None) -> dict[str, object]:
+def _node_registration(
+    *,
+    node_type: str | None = None,
+    acr_server: str | None = None,
+    additional_acr_servers: Sequence[str] = (),
+) -> dict[str, object]:
     extra_args: dict[str, str] = {"cloud-provider": "external"}
-    if acr_server is not None:
+    if _acr_match_images(acr_server, additional_acr_servers):
         extra_args.update({
             "image-credential-provider-bin-dir": _ACR_PROVIDER_DIR,
             "image-credential-provider-config": _ACR_PROVIDER_CONFIG,
@@ -534,9 +560,11 @@ def _kubeadm_control_plane_spec(
     control_plane_name: str,
     kubernetes_version: str,
     acr_server: str | None = None,
+    additional_acr_servers: Sequence[str] = (),
     ssh_username: str = "capi",
     ssh_authorized_keys: tuple[str, ...] = (),
 ) -> dict[str, object]:
+    has_acr_provider = bool(_acr_match_images(acr_server, additional_acr_servers))
     kubeadm_config_spec: dict[str, object] = {
         "clusterConfiguration": {
             "apiServer": {
@@ -565,13 +593,19 @@ def _kubeadm_control_plane_spec(
                 key="control-plane-azure.json",
             ),
             *_kubernetes_install_files(node, kubernetes_version),
-            *_acr_provider_files(acr_server),
+            *_acr_provider_files(acr_server, additional_acr_servers),
         ],
         "initConfiguration": {
-            "nodeRegistration": _node_registration(acr_server=acr_server)
+            "nodeRegistration": _node_registration(
+                acr_server=acr_server,
+                additional_acr_servers=additional_acr_servers,
+            )
         },
         "joinConfiguration": {
-            "nodeRegistration": _node_registration(acr_server=acr_server)
+            "nodeRegistration": _node_registration(
+                acr_server=acr_server,
+                additional_acr_servers=additional_acr_servers,
+            )
         },
         "preKubeadmCommands": [
             (
@@ -581,7 +615,7 @@ def _kubeadm_control_plane_spec(
                 ">> /etc/hosts; fi"
             ),
             *_kubernetes_install_commands(node, kubernetes_version),
-            *([_INSTALL_ACR_PROVIDER] if acr_server is not None else []),
+            *([_INSTALL_ACR_PROVIDER] if has_acr_provider else []),
         ],
         "postKubeadmCommands": [
             (
@@ -720,9 +754,11 @@ def _kubeadm_config_template_spec(
     worker_name: str,
     kubernetes_version: str,
     acr_server: str | None = None,
+    additional_acr_servers: Sequence[str] = (),
     ssh_username: str = "capi",
     ssh_authorized_keys: tuple[str, ...] = (),
 ) -> dict[str, object]:
+    has_acr_provider = bool(_acr_match_images(acr_server, additional_acr_servers))
     template_spec: dict[str, object] = {
         "files": [
             _cloud_config_file(
@@ -730,15 +766,19 @@ def _kubeadm_config_template_spec(
                 key="worker-node-azure.json",
             ),
             *_kubernetes_install_files(node, kubernetes_version),
-            *_acr_provider_files(acr_server),
+            *_acr_provider_files(acr_server, additional_acr_servers),
         ],
         "joinConfiguration": {
-            "nodeRegistration": _node_registration(node_type=node.node_type, acr_server=acr_server)
+            "nodeRegistration": _node_registration(
+                node_type=node.node_type,
+                acr_server=acr_server,
+                additional_acr_servers=additional_acr_servers,
+            )
         },
     }
     pre_kubeadm_commands = [
         *_kubernetes_install_commands(node, kubernetes_version),
-        *([_INSTALL_ACR_PROVIDER] if acr_server is not None else []),
+        *([_INSTALL_ACR_PROVIDER] if has_acr_provider else []),
     ]
     if pre_kubeadm_commands:
         template_spec["preKubeadmCommands"] = pre_kubeadm_commands
@@ -845,6 +885,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
         byo_subnet: AzureBYOSubnet | None = None,
         kubernetes_version: str,
         acr_server: str | None = None,
+        additional_acr_servers: Sequence[str] = (),
         ssh_username: str = "capi",
         ssh_authorized_keys: tuple[str, ...] = (),
         node_pools: tuple[AzureBYONodePoolSpec, ...],
@@ -1111,6 +1152,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 control_plane_name=control_plane_name,
                 kubernetes_version=kubernetes_version,
                 acr_server=acr_server,
+                additional_acr_servers=additional_acr_servers,
                 ssh_username=ssh_username,
                 ssh_authorized_keys=ssh_authorized_keys,
             ),
@@ -1181,6 +1223,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                     worker_name=worker_name,
                     kubernetes_version=kubernetes_version,
                     acr_server=acr_server,
+                    additional_acr_servers=additional_acr_servers,
                     ssh_username=ssh_username,
                     ssh_authorized_keys=ssh_authorized_keys,
                 ),
