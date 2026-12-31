@@ -146,20 +146,25 @@ class JobSetDeploymentConfig(PulumiConfigModel):
 
 
 class NvidiaGpuOperatorConfig(PulumiConfigModel):
-    """NVIDIA GPU Operator settings (auto-enabled whenever dra.nvidiaGpu is enabled)."""
+    """NVIDIA GPU Operator settings (auto-enabled whenever dra.nvidiaGpu is enabled).
+
+    Omitted fields stay unset so upstream nvidia/gpu-operator Helm chart defaults
+    apply; CA4S only injects placement, slurm-bridge tolerations, and DRA
+    devicePlugin mutual exclusion automatically.
+    """
 
     enabled: StrictBool = False
     chart_version: NonEmptyStr = _NVIDIA_GPU_OPERATOR_CHART_VERSION
-    driver_enabled: StrictBool = False
-    toolkit_enabled: StrictBool = False
+    driver_enabled: StrictBool | None = None
+    toolkit_enabled: StrictBool | None = None
     device_plugin_enabled: StrictBool | None = None
-    cdi_enabled: StrictBool = True
-    dcgm_enabled: StrictBool = True
-    dcgm_exporter_enabled: StrictBool = True
-    gfd_enabled: StrictBool = True
-    mig_manager_enabled: StrictBool = False
-    nfd_enabled: StrictBool = True
-    driver_install_dir: NonEmptyStr = "/run/nvidia/driver"
+    cdi_enabled: StrictBool | None = None
+    dcgm_enabled: StrictBool | None = None
+    dcgm_exporter_enabled: StrictBool | None = None
+    gfd_enabled: StrictBool | None = None
+    mig_manager_enabled: StrictBool | None = None
+    nfd_enabled: StrictBool | None = None
+    driver_install_dir: NonEmptyStr | None = None
     extra_values: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -221,9 +226,9 @@ class NvidiaGpuOperatorOutputs(BaseModel):
 
     chart_version: str
     namespace: str
-    driver_enabled: bool
-    toolkit_enabled: bool
-    device_plugin_enabled: bool
+    driver_enabled: bool | None
+    toolkit_enabled: bool | None
+    device_plugin_enabled: bool | None
     status: Any
 
 
@@ -577,18 +582,23 @@ def _deep_merge(
     return merged
 
 
+_DEFAULT_GPU_OPERATOR_DRIVER_INSTALL_DIR = "/run/nvidia/driver"
+
+
 def _resolve_gpu_operator_device_plugin(
     config: NvidiaGpuOperatorConfig,
     *,
     dra_enabled: bool,
-) -> bool:
+) -> bool | None:
     if dra_enabled and config.device_plugin_enabled is True:
         raise ValueError(
             "gpuOperator.devicePluginEnabled cannot be true when dra.nvidiaGpu.enabled is true"
         )
     if config.device_plugin_enabled is not None:
         return config.device_plugin_enabled
-    return not dra_enabled
+    if dra_enabled:
+        return False
+    return None
 
 
 def _resolve_nvidia_driver_root(
@@ -597,8 +607,19 @@ def _resolve_nvidia_driver_root(
 ) -> str:
     if dra_config.nvidia_driver_root is not None:
         return dra_config.nvidia_driver_root
-    if gpu_operator is not None and gpu_operator.driver_enabled:
-        return gpu_operator.driver_install_dir
+    # Upstream gpu-operator enables driver management by default (installing
+    # under /run/nvidia/driver); only switch to "/" when driverEnabled is False.
+    driver_enabled = (
+        True
+        if gpu_operator is None or gpu_operator.driver_enabled is None
+        else gpu_operator.driver_enabled
+    )
+    if driver_enabled:
+        return (
+            gpu_operator.driver_install_dir
+            if gpu_operator is not None and gpu_operator.driver_install_dir is not None
+            else _DEFAULT_GPU_OPERATOR_DRIVER_INSTALL_DIR
+        )
     return "/"
 
 
@@ -621,18 +642,6 @@ def _nvidia_gpu_operator_values(
         _slurm_bridge_toleration(),
     ]
     values: dict[str, Any] = {
-        "hostPaths": {
-            "driverInstallDir": config.driver_install_dir,
-        },
-        "nfd": {"enabled": config.nfd_enabled},
-        "cdi": {"enabled": config.cdi_enabled},
-        "driver": {"enabled": config.driver_enabled},
-        "toolkit": {"enabled": config.toolkit_enabled},
-        "devicePlugin": {"enabled": device_plugin_enabled},
-        "dcgm": {"enabled": config.dcgm_enabled},
-        "dcgmExporter": {"enabled": config.dcgm_exporter_enabled},
-        "gfd": {"enabled": config.gfd_enabled},
-        "migManager": {"enabled": config.mig_manager_enabled},
         "operator": {
             # nodeSelector + tolerations are also inherited by the pre-upgrade CRD Job.
             "nodeSelector": {
@@ -653,6 +662,21 @@ def _nvidia_gpu_operator_values(
             },
         },
     }
+    if config.driver_install_dir is not None:
+        values["hostPaths"] = {"driverInstallDir": config.driver_install_dir}
+    for key, toggle in (
+        ("nfd", config.nfd_enabled),
+        ("cdi", config.cdi_enabled),
+        ("driver", config.driver_enabled),
+        ("toolkit", config.toolkit_enabled),
+        ("devicePlugin", device_plugin_enabled),
+        ("dcgm", config.dcgm_enabled),
+        ("dcgmExporter", config.dcgm_exporter_enabled),
+        ("gfd", config.gfd_enabled),
+        ("migManager", config.mig_manager_enabled),
+    ):
+        if toggle is not None:
+            values[key] = {"enabled": toggle}
     if config.extra_values:
         values = _deep_merge(values, config.extra_values)
     return values
@@ -671,7 +695,12 @@ def _nvidia_dra_values(
             "values": [worker_node_type],
         }
     ]
-    if gpu_operator is None or gpu_operator.nfd_enabled:
+    nfd_enabled = (
+        True
+        if gpu_operator is None or gpu_operator.nfd_enabled is None
+        else gpu_operator.nfd_enabled
+    )
+    if nfd_enabled:
         match_expressions.append(
             {
                 "key": _NVIDIA_NFD_PCI_LABEL,

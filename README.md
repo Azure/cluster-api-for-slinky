@@ -397,9 +397,10 @@ tenants:
       parameters: ...
       jobset:
         enabled: true
-      gpuOperator:                       # auto-enabled whenever dra.nvidiaGpu.enabled is true
-        # driverEnabled: false           # set true on images without pre-installed NVIDIA drivers
-        # toolkitEnabled: false          # set true if containerd/nvidia-container-toolkit isn't pre-baked
+      gpuOperator:                       # auto-enabled whenever dra.nvidiaGpu.enabled is true; omitted fields use upstream chart defaults
+        # driverEnabled: false           # override for pre-baked host-driver images (also switches DRA nvidiaDriverRoot to "/")
+        # toolkitEnabled: false          # override when containerd/nvidia-container-toolkit is pre-baked
+        # migManagerEnabled: false       # override if MIG manager isn't needed
         # dcgmEnabled: true              # standalone DCGM hostengine (used by NVSentinel)
         # extraValues: {}                # arbitrary Helm values merged into nvidia/gpu-operator
       dra:
@@ -417,13 +418,14 @@ tenants:
 ```
 
 All addons are disabled by default so CPU-only and local clusters stay lightweight.
-Enabling `dra.nvidiaGpu` automatically installs the NVIDIA GPU Operator (providing
-NFD, GFD, DCGM, and `dcgm-exporter`) with `devicePlugin.enabled=false` so DRA owns
-GPU allocation exclusively, and adjusts `dra-driver-nvidia-gpu`'s `nvidiaDriverRoot`
-(`/` for host drivers or `gpuOperator.driverInstallDir` when `driverEnabled: true`)
-and NFD PCI affinity accordingly. Every GPU Operator knob (`driverEnabled`,
-`toolkitEnabled`, `dcgmEnabled`, `migManagerEnabled`, `extraValues`, etc.) can be
-adjusted independently of pre-baked HPC images.
+Enabling `dra.nvidiaGpu` automatically installs the NVIDIA GPU Operator with
+upstream chart defaults—injecting only CA4S node placement, `slurm-bridge`
+tolerations, and `devicePlugin.enabled=false` so DRA owns GPU allocation
+exclusively—and adjusts `dra-driver-nvidia-gpu`'s `nvidiaDriverRoot`
+(`/run/nvidia/driver` by default, or `/` when `gpuOperator.driverEnabled: false`)
+and NFD PCI affinity accordingly. Keep image-specific overrides (such as
+`driverEnabled: false` / `toolkitEnabled: false` for pre-baked HPC images) in the
+outer stack YAML.
 The AMD GPU DRA driver uses the host image's existing `amdgpu` driver without
 overwriting host drivers or containerd configuration.
 DRANET runs on compute nodes with `PersistentResourceSliceAttributes=true` and
