@@ -12,9 +12,11 @@ from stacks.workload_cluster.node_health import (
     HealthEvaluation,
     build_condition_patch,
     check_amd_gpus,
+    check_aznhc_result,
     check_nvidia_gpus,
     check_rdma_links,
     check_slurm_gres_condition,
+    check_unhealthy_node_conditions,
     evaluate_node_health,
 )
 
@@ -220,3 +222,50 @@ def test_synthetic_failure_annotation_forces_false_even_during_grace() -> None:
         node_annotations={INJECT_FAILURE_ANNOTATION: "   "},
     )
     assert healthy.status == "True"
+
+
+def test_nvsentinel_fatal_conditions_and_aznhc_failures_bypass_grace(tmp_path: Path) -> None:
+    conditions = [
+        {"type": "Ready", "status": "True"},
+        {"type": "CA4SNodeHealthy", "status": "True"},
+        {"type": "GpuMemWatch", "status": "False"},
+        {
+            "type": "SysLogsXIDError",
+            "status": "True",
+            "reason": "Xid79",
+            "message": "GPU has fallen off the bus",
+        },
+    ]
+    assert check_unhealthy_node_conditions(conditions, ("Gpu", "SysLogs")) == [
+        "SysLogsXIDError=True (Xid79): GPU has fallen off the bus"
+    ]
+
+    ev = evaluate_node_health(
+        HealthCheckSpec(
+            unhealthy_condition_prefixes=("Gpu", "SysLogs"),
+            startup_grace_seconds=300,
+        ),
+        node_conditions=conditions,
+        uptime_seconds=30.0,
+    )
+    assert ev.status == "False"
+    assert ev.reason == "UnhealthyNodeCondition"
+    assert "SysLogsXIDError=True" in ev.message
+
+    # AZNHC pass vs fail.
+    result_file = tmp_path / "result.json"
+    result_file.write_text('{"passed":true,"exit_code":0,"summary":"AZNHC passed"}\n', encoding="utf-8")
+    assert check_aznhc_result(result_file) == []
+
+    result_file.write_text(
+        '{"passed":false,"exit_code":1,"summary":"ERROR: check_ib_bw_non_gdr failed (7 Gb/s < 78)"}\n',
+        encoding="utf-8",
+    )
+    aznhc_ev = evaluate_node_health(
+        HealthCheckSpec(aznhc_result_file=result_file, startup_grace_seconds=300),
+        node_conditions=[],
+        uptime_seconds=20.0,
+    )
+    assert aznhc_ev.status == "False"
+    assert aznhc_ev.reason == "AZNHCFailed"
+    assert "check_ib_bw_non_gdr" in aznhc_ev.message

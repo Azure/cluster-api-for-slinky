@@ -933,3 +933,93 @@ def test_nvidia_gpu_operator_adjusts_dra_and_validates_device_plugin_conflict() 
             NvidiaGpuOperatorConfig(device_plugin_enabled=True),
             dra_enabled=True,
         )
+
+
+def test_nvsentinel_and_aznhc_wiring_in_health_check() -> None:
+    from stacks.workload_cluster.workload_cluster_deployments import (
+        AZNHCConfig,
+        AmdGpuDRAConfig,
+        DRADeploymentConfig,
+        DRANETConfig,
+        NVSentinelConfig,
+        NodeHealthCheckConfig,
+        NvidiaGpuDRAConfig,
+        _node_health_args,
+        _node_health_daemonset_spec,
+        _nvsentinel_values,
+        _resolve_aznhc_image,
+    )
+
+    nvs_vals = _nvsentinel_values(NVSentinelConfig(enabled=True))
+    assert nvs_vals["global"]["systemNodeSelector"] == {
+        "slinky.slurm.net/node-type": "controller",
+    }
+    assert nvs_vals["global"]["systemNodeTolerations"] == controller_tolerations()
+
+    nv_dra = DRADeploymentConfig(
+        nvidia_gpu=NvidiaGpuDRAConfig(enabled=True, slurm_gres_count=8),
+        dranet=DRANETConfig(enabled=True, slurm_gres_count=1),
+    )
+    amd_dra = DRADeploymentConfig(
+        amd_gpu=AmdGpuDRAConfig(enabled=True, slurm_gres_count=8),
+        dranet=DRANETConfig(enabled=True, slurm_gres_count=8),
+    )
+    assert _resolve_aznhc_image(AZNHCConfig(enabled=True), nv_dra) == "mcr.microsoft.com/aznhc/aznhc-nv:1.3.0"
+    assert _resolve_aznhc_image(AZNHCConfig(enabled=True), amd_dra) == "mcr.microsoft.com/aznhc/aznhc-rocm:1.1.0"
+
+    hc = NodeHealthCheckConfig(
+        nvsentinel=NVSentinelConfig(enabled=True),
+        aznhc=AZNHCConfig(enabled=True, conf="* || check_gpu_count 8\n"),
+    )
+    args = _node_health_args(hc, nv_dra)
+    assert "--unhealthy-condition-prefix=Gpu" in args
+    assert "--unhealthy-condition-prefix=SysLogs" in args
+    assert "--aznhc-result-file=/var/run/ca4s-aznhc/result.json" in args
+
+    ds_spec = _node_health_daemonset_spec(
+        config=hc,
+        dra=nv_dra,
+        script="# test",
+        gpu_operator_installed=True,
+    )["template"]["spec"]
+    assert ds_spec["hostNetwork"] is True
+    assert ds_spec["runtimeClassName"] == "nvidia"
+    assert ds_spec["initContainers"][0]["name"] == "ca4s-aznhc"
+    assert ds_spec["initContainers"][0]["image"] == "mcr.microsoft.com/aznhc/aznhc-nv:1.3.0"
+
+    resources: dict[str, Any] = {}
+
+    class Mocks(pulumi.runtime.Mocks):
+        def new_resource(self, args):
+            resources[args.name] = args
+            outputs = dict(args.inputs)
+            outputs.setdefault("name", args.name)
+            if args.typ == "kubernetes:helm.sh/v3:Release":
+                outputs["status"] = {"name": args.inputs.get("name", args.name), "status": "deployed"}
+            return args.name, outputs
+
+        def call(self, args):
+            raise AssertionError(f"unexpected invoke: {args.token}")
+
+    pulumi.runtime.set_mocks(Mocks())
+
+    @pulumi.runtime.test
+    def check():
+        deployments = WorkloadClusterDeployments(
+            "deployments",
+            instance="caps-self",
+            slurm_node_sets=(SlurmNodeSetSpec(name="compute", node_type="compute", replicas=2),),
+            dra=nv_dra,
+            health_check=hc,
+            workload_provider=k8s.Provider("workload", kubeconfig="{}"),
+        )
+        return deployments.workload_cluster_ready
+
+    check()
+    assert {
+        "nvsentinel-namespace",
+        "nvsentinel",
+        "node-health-aznhc-conf",
+        "node-health-daemonset",
+    } <= set(resources)
+    assert resources["nvsentinel"].inputs["version"] == "v1.38.0"

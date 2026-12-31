@@ -97,6 +97,17 @@ _NODE_HEALTH_NAMESPACE = "ca4s-node-health"
 _NODE_HEALTH_NAME = "ca4s-node-health"
 _NODE_HEALTH_IMAGE = "mcr.microsoft.com/azurelinux/base/python:3.12.9-9-azl3.0.20260304"
 
+_NVSENTINEL_CHART = "oci://ghcr.io/nvidia/nvsentinel"
+_NVSENTINEL_CHART_VERSION = "v1.38.0"
+_NVSENTINEL_NAMESPACE = "nvsentinel"
+_NVSENTINEL_CONDITION_PREFIXES = ("Gpu", "SysLogs")
+
+_AZNHC_NV_IMAGE = "mcr.microsoft.com/aznhc/aznhc-nv:1.3.0"
+_AZNHC_ROCM_IMAGE = "mcr.microsoft.com/aznhc/aznhc-rocm:1.1.0"
+_AZNHC_RESULT_DIR = "/var/run/ca4s-aznhc"
+_AZNHC_RESULT_FILE = f"{_AZNHC_RESULT_DIR}/result.json"
+_AZNHC_CONF_CONFIGMAP_NAME = "ca4s-aznhc-conf"
+
 
 class SlinkyImageConfig(PulumiConfigModel):
     repository: NonEmptyStr
@@ -267,6 +278,40 @@ class DRAOutputs(BaseModel):
     dranet: DRANETOutputs | None = None
 
 
+class NVSentinelConfig(PulumiConfigModel):
+    """Detect-only NVIDIA NVSentinel monitor; fatal Gpu*/SysLogs* conditions feed CA4SNodeHealthy."""
+
+    enabled: StrictBool = False
+    chart_version: NonEmptyStr = _NVSENTINEL_CHART_VERSION
+    extra_values: dict[str, Any] = Field(default_factory=dict)
+
+
+class AZNHCConfig(PulumiConfigModel):
+    """Boot-time one-shot Azure HPC Health Checks gate on compute nodes."""
+
+    enabled: StrictBool = False
+    image: NonEmptyStr | None = None
+    timeout_seconds: StrictPositiveInt = 500
+    conf: NonEmptyStr | None = None
+    runtime_class_name: NonEmptyStr | None = None
+
+
+class NVSentinelOutputs(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    chart_version: str
+    namespace: str
+    status: Any
+
+
+class AZNHCOutputs(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    image: str
+    timeout_seconds: int
+    custom_conf: bool
+
+
 class NodeHealthCheckConfig(PulumiConfigModel):
     enabled: StrictBool = False
     startup_grace_seconds: StrictNonNegativeInt = 300
@@ -274,6 +319,9 @@ class NodeHealthCheckConfig(PulumiConfigModel):
     check_slurm_gres: StrictBool | None = None
     expected_gpus: StrictPositiveInt | None = None
     expected_rdma_nics: StrictNonNegativeInt | None = None
+    unhealthy_condition_prefixes: tuple[NonEmptyStr, ...] | None = None
+    nvsentinel: NVSentinelConfig = NVSentinelConfig()
+    aznhc: AZNHCConfig = AZNHCConfig()
 
 
 class NodeHealthCheckOutputs(BaseModel):
@@ -286,6 +334,9 @@ class NodeHealthCheckOutputs(BaseModel):
     expected_gpus: int | None
     expected_rdma_nics: int
     check_slurm_gres: bool
+    unhealthy_condition_prefixes: list[str] = Field(default_factory=list)
+    nvsentinel: NVSentinelOutputs | None = None
+    aznhc: AZNHCOutputs | None = None
 
 
 class SlurmNodeSetSpec(PulumiConfigModel):
@@ -889,10 +940,46 @@ def _slurm_dra_gres_config(
     return gres_types, gres_conf, nodeset_gres
 
 
+def _nvsentinel_values(config: NVSentinelConfig) -> dict[str, object]:
+    values: dict[str, Any] = {
+        "global": {
+            "systemNodeSelector": controller_node_selector(),
+            "systemNodeTolerations": controller_tolerations(),
+        },
+    }
+    if config.extra_values:
+        values = _deep_merge(values, config.extra_values)
+    return values
+
+
+def _resolve_aznhc_image(
+    config: AZNHCConfig,
+    dra: DRADeploymentConfig,
+) -> str:
+    if config.image is not None:
+        return config.image
+    if dra.amd_gpu.enabled and not dra.nvidia_gpu.enabled:
+        return _AZNHC_ROCM_IMAGE
+    return _AZNHC_NV_IMAGE
+
+
+def _resolve_aznhc_runtime_class(
+    config: AZNHCConfig,
+    *,
+    dra: DRADeploymentConfig,
+    gpu_operator_installed: bool,
+) -> str | None:
+    if config.runtime_class_name is not None:
+        return config.runtime_class_name
+    if (gpu_operator_installed or dra.nvidia_gpu.enabled) and not dra.amd_gpu.enabled:
+        return "nvidia"
+    return None
+
+
 def _resolve_node_health_settings(
     config: NodeHealthCheckConfig,
     dra: DRADeploymentConfig,
-) -> tuple[str, int | None, int, bool]:
+) -> tuple[str, int | None, int, bool, tuple[str, ...]]:
     if dra.nvidia_gpu.enabled and not dra.amd_gpu.enabled:
         gpu_vendor = "nvidia"
         default_gpus = dra.nvidia_gpu.slurm_gres_count
@@ -923,16 +1010,31 @@ def _resolve_node_health_settings(
         if config.check_slurm_gres is not None
         else has_slurm_gres
     )
-    return gpu_vendor, expected_gpus, expected_rdma_nics, check_slurm_gres
+    unhealthy_prefixes = (
+        config.unhealthy_condition_prefixes
+        if config.unhealthy_condition_prefixes is not None
+        else (_NVSENTINEL_CONDITION_PREFIXES if config.nvsentinel.enabled else ())
+    )
+    return (
+        gpu_vendor,
+        expected_gpus,
+        expected_rdma_nics,
+        check_slurm_gres,
+        unhealthy_prefixes,
+    )
 
 
 def _node_health_args(
     config: NodeHealthCheckConfig,
     dra: DRADeploymentConfig,
 ) -> list[str]:
-    gpu_vendor, expected_gpus, expected_rdma_nics, check_slurm_gres = (
-        _resolve_node_health_settings(config, dra)
-    )
+    (
+        gpu_vendor,
+        expected_gpus,
+        expected_rdma_nics,
+        check_slurm_gres,
+        unhealthy_prefixes,
+    ) = _resolve_node_health_settings(config, dra)
     args = [
         "/opt/ca4s/node_health.py",
         "--node-name=$(NODE_NAME)",
@@ -946,7 +1048,78 @@ def _node_health_args(
         args.append(f"--expected-gpus={expected_gpus}")
     if check_slurm_gres:
         args.append("--check-slurm-gres")
+    for prefix in unhealthy_prefixes:
+        args.append(f"--unhealthy-condition-prefix={prefix}")
+    if config.aznhc.enabled:
+        args.append(f"--aznhc-result-file={_AZNHC_RESULT_FILE}")
     return args
+
+
+def _aznhc_init_container(
+    config: AZNHCConfig,
+    *,
+    dra: DRADeploymentConfig,
+) -> dict[str, object]:
+    image = _resolve_aznhc_image(config, dra)
+    wait_amd = (
+        "while [ ! -d /sys/class/kfd ] || [ ! -d /sys/module/amdgpu/drivers ]; do "
+        "echo 'waiting for amdgpu driver before AZNHC'; sleep 2; done\n"
+        if dra.amd_gpu.enabled and not dra.nvidia_gpu.enabled
+        else ""
+    )
+    script = (
+        "set -u\n"
+        f"{wait_amd}"
+        "if [ -f /host/var/log/syslog ]; then ln -sf /host/var/log/syslog /azure-nhc/syslog; "
+        "elif [ -f /host/var/log/messages ]; then ln -sf /host/var/log/messages /azure-nhc/syslog; fi\n"
+        "mkdir -p /azure-nhc/output\n"
+        "bash /azure-nhc/aznhc-entrypoint.sh\n"
+        "rc=$?\n"
+        "summary=$(grep -E 'ERROR:|not supported' /azure-nhc/output/aznhc.log 2>/dev/null | tail -n 3 | tr '\\n' ' ' | sed 's/\"/\\\\\"/g')\n"
+        "if [ -z \"$summary\" ] && [ -f /azure-nhc/output/aznhc.log ]; then "
+        "summary=$(tail -n 3 /azure-nhc/output/aznhc.log | tr '\\n' ' ' | sed 's/\"/\\\\\"/g'); fi\n"
+        "passed=false\n"
+        "if [ \"$rc\" -eq 0 ]; then passed=true; summary=\"AZNHC passed\"; fi\n"
+        f"printf '{{\"passed\":%s,\"exit_code\":%d,\"summary\":\"%s\"}}\\n' \"$passed\" \"$rc\" \"$summary\" > {_AZNHC_RESULT_FILE}\n"
+        f"cat {_AZNHC_RESULT_FILE}\n"
+        "exit 0\n"
+    )
+    env: list[dict[str, str]] = [
+        {"name": "TIMEOUT", "value": str(config.timeout_seconds)},
+        {"name": "NHC_ARGS", "value": "-v"},
+    ]
+    if not dra.amd_gpu.enabled:
+        env.extend([
+            {"name": "NVIDIA_VISIBLE_DEVICES", "value": "all"},
+            {"name": "NVIDIA_DRIVER_CAPABILITIES", "value": "all"},
+        ])
+    volume_mounts: list[dict[str, object]] = [
+        {"name": "aznhc-result", "mountPath": _AZNHC_RESULT_DIR},
+        {"name": "dshm", "mountPath": "/dev/shm"},
+        {"name": "host-var-log", "mountPath": "/host/var/log", "readOnly": True},
+    ]
+    if config.conf is not None:
+        volume_mounts.append(
+            {
+                "name": "aznhc-conf",
+                "mountPath": "/azure-nhc/conf/aznhc.conf",
+                "subPath": "aznhc.conf",
+                "readOnly": True,
+            }
+        )
+    return {
+        "name": "ca4s-aznhc",
+        "image": image,
+        "command": ["bash", "-c", script],
+        "env": env,
+        "securityContext": {
+            "privileged": True,
+            "capabilities": {
+                "add": ["SYS_ADMIN", "SYS_NICE", "IPC_LOCK"],
+            },
+        },
+        "volumeMounts": volume_mounts,
+    }
 
 
 def _node_health_daemonset_spec(
@@ -954,11 +1127,91 @@ def _node_health_daemonset_spec(
     config: NodeHealthCheckConfig,
     dra: DRADeploymentConfig,
     script: str,
+    gpu_operator_installed: bool = False,
     worker_node_type: str = COMPUTE_NODE_TYPE,
 ) -> dict[str, object]:
     args = _node_health_args(config, dra)
-    checksum = hashlib.sha256((script + json.dumps(args)).encode()).hexdigest()
+    checksum_material = (
+        script
+        + json.dumps(args)
+        + (config.aznhc.conf or "")
+        + (_resolve_aznhc_image(config.aznhc, dra) if config.aznhc.enabled else "")
+    )
+    checksum = hashlib.sha256(checksum_material.encode()).hexdigest()
     labels = {"app.kubernetes.io/name": _NODE_HEALTH_NAME}
+    volume_mounts: list[dict[str, object]] = [
+        {"name": "script", "mountPath": "/opt/ca4s", "readOnly": True},
+        {"name": "host-dev", "mountPath": "/host/dev", "readOnly": True},
+        {"name": "host-sys", "mountPath": "/host/sys", "readOnly": True},
+    ]
+    volumes: list[dict[str, object]] = [
+        {"name": "script", "configMap": {"name": _NODE_HEALTH_NAME}},
+        {"name": "host-dev", "hostPath": {"path": "/dev"}},
+        {"name": "host-sys", "hostPath": {"path": "/sys"}},
+    ]
+    pod_spec: dict[str, Any] = {
+        "serviceAccountName": _NODE_HEALTH_NAME,
+        "priorityClassName": "system-node-critical",
+        "affinity": node_type_affinity(worker_node_type),
+        "tolerations": [
+            {"operator": "Exists", "effect": "NoSchedule"},
+            _slurm_bridge_toleration(),
+        ],
+    }
+    if config.aznhc.enabled:
+        runtime_class = _resolve_aznhc_runtime_class(
+            config.aznhc,
+            dra=dra,
+            gpu_operator_installed=gpu_operator_installed,
+        )
+        pod_spec["hostNetwork"] = True
+        pod_spec["dnsPolicy"] = "ClusterFirstWithHostNet"
+        if runtime_class is not None:
+            pod_spec["runtimeClassName"] = runtime_class
+        pod_spec["initContainers"] = [
+            _aznhc_init_container(config.aznhc, dra=dra),
+        ]
+        volume_mounts.append(
+            {
+                "name": "aznhc-result",
+                "mountPath": _AZNHC_RESULT_DIR,
+                "readOnly": True,
+            }
+        )
+        volumes.extend([
+            {"name": "aznhc-result", "emptyDir": {}},
+            {"name": "dshm", "emptyDir": {"medium": "Memory", "sizeLimit": "8Gi"}},
+            {"name": "host-var-log", "hostPath": {"path": "/var/log"}},
+        ])
+        if config.aznhc.conf is not None:
+            volumes.append(
+                {
+                    "name": "aznhc-conf",
+                    "configMap": {"name": _AZNHC_CONF_CONFIGMAP_NAME},
+                }
+            )
+    pod_spec["containers"] = [
+        {
+            "name": _NODE_HEALTH_NAME,
+            "image": _NODE_HEALTH_IMAGE,
+            "command": ["python3"],
+            "args": args,
+            "env": [
+                {
+                    "name": "NODE_NAME",
+                    "valueFrom": {
+                        "fieldRef": {"fieldPath": "spec.nodeName"},
+                    },
+                }
+            ],
+            "resources": {
+                "requests": {"cpu": "10m", "memory": "32Mi"},
+                "limits": {"cpu": "100m", "memory": "128Mi"},
+            },
+            "volumeMounts": volume_mounts,
+        }
+    ]
+    pod_spec["volumes"] = volumes
     return {
         "selector": {"matchLabels": labels},
         "template": {
@@ -966,57 +1219,7 @@ def _node_health_daemonset_spec(
                 "labels": labels,
                 "annotations": {"checksum/ca4s-node-health": checksum},
             },
-            "spec": {
-                "serviceAccountName": _NODE_HEALTH_NAME,
-                "priorityClassName": "system-node-critical",
-                "affinity": node_type_affinity(worker_node_type),
-                "tolerations": [
-                    {"operator": "Exists", "effect": "NoSchedule"},
-                    _slurm_bridge_toleration(),
-                ],
-                "containers": [
-                    {
-                        "name": _NODE_HEALTH_NAME,
-                        "image": _NODE_HEALTH_IMAGE,
-                        "command": ["python3"],
-                        "args": args,
-                        "env": [
-                            {
-                                "name": "NODE_NAME",
-                                "valueFrom": {
-                                    "fieldRef": {"fieldPath": "spec.nodeName"},
-                                },
-                            }
-                        ],
-                        "resources": {
-                            "requests": {"cpu": "10m", "memory": "32Mi"},
-                            "limits": {"cpu": "100m", "memory": "128Mi"},
-                        },
-                        "volumeMounts": [
-                            {
-                                "name": "script",
-                                "mountPath": "/opt/ca4s",
-                                "readOnly": True,
-                            },
-                            {
-                                "name": "host-dev",
-                                "mountPath": "/host/dev",
-                                "readOnly": True,
-                            },
-                            {
-                                "name": "host-sys",
-                                "mountPath": "/host/sys",
-                                "readOnly": True,
-                            },
-                        ],
-                    }
-                ],
-                "volumes": [
-                    {"name": "script", "configMap": {"name": _NODE_HEALTH_NAME}},
-                    {"name": "host-dev", "hostPath": {"path": "/dev"}},
-                    {"name": "host-sys", "hostPath": {"path": "/sys"}},
-                ],
-            },
+            "spec": pod_spec,
         },
     }
 
@@ -1912,11 +2115,65 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
 
         health_check_outputs: pulumi.Output[NodeHealthCheckOutputs] | None = None
         health_check_ready: list[pulumi.Input[Any]] = []
-        if health_check_config.enabled:
-            script = Path(__file__).with_name("node_health.py").read_text()
-            gpu_vendor, expected_gpus, expected_rdma_nics, check_slurm_gres = (
-                _resolve_node_health_settings(health_check_config, dra_config)
+        install_health_check = (
+            health_check_config.enabled
+            or health_check_config.nvsentinel.enabled
+            or health_check_config.aznhc.enabled
+        )
+        nvsentinel_outputs: pulumi.Output[NVSentinelOutputs] | None = None
+        if health_check_config.nvsentinel.enabled:
+            nvsentinel_namespace = k8s.core.v1.Namespace(
+                "nvsentinel-namespace",
+                metadata={
+                    "name": _NVSENTINEL_NAMESPACE,
+                    "labels": POD_SECURITY_PRIVILEGED_LABELS,
+                },
+                opts=child_options(
+                    provider=workload_provider,
+                    retain_on_delete=True,
+                ),
             )
+            nvsentinel_deps: list[pulumi.Input[pulumi.Resource]] = [
+                nvsentinel_namespace,
+                prometheus,
+            ]
+            if gpu_operator_release is not None:
+                nvsentinel_deps.append(gpu_operator_release)
+            nvsentinel_release = k8s.helm.v3.Release(
+                "nvsentinel",
+                name="nvsentinel",
+                chart=_NVSENTINEL_CHART,
+                version=health_check_config.nvsentinel.chart_version,
+                namespace=_NVSENTINEL_NAMESPACE,
+                cleanup_on_fail=True,
+                atomic=True,
+                wait_for_jobs=True,
+                timeout=600,
+                values=_nvsentinel_values(health_check_config.nvsentinel),
+                opts=child_options(
+                    provider=workload_provider,
+                    depends_on=nvsentinel_deps,
+                    retain_on_delete=True,
+                ),
+            )
+            health_check_ready.append(nvsentinel_release.status)
+            nvsentinel_outputs = nvsentinel_release.status.apply(
+                lambda status: NVSentinelOutputs(
+                    chart_version=health_check_config.nvsentinel.chart_version,
+                    namespace=_NVSENTINEL_NAMESPACE,
+                    status=status,
+                )
+            )
+
+        if install_health_check:
+            script = Path(__file__).with_name("node_health.py").read_text()
+            (
+                gpu_vendor,
+                expected_gpus,
+                expected_rdma_nics,
+                check_slurm_gres,
+                unhealthy_prefixes,
+            ) = _resolve_node_health_settings(health_check_config, dra_config)
             health_namespace = k8s.core.v1.Namespace(
                 "node-health-namespace",
                 metadata={
@@ -1995,6 +2252,29 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                     retain_on_delete=True,
                 ),
             )
+            daemonset_deps: list[pulumi.Input[pulumi.Resource]] = [
+                health_binding,
+                health_configmap,
+            ]
+            if health_check_config.aznhc.enabled:
+                if gpu_operator_release is not None:
+                    daemonset_deps.append(gpu_operator_release)
+                if health_check_config.aznhc.conf is not None:
+                    aznhc_conf_cm = k8s.core.v1.ConfigMap(
+                        "node-health-aznhc-conf",
+                        metadata={
+                            "name": _AZNHC_CONF_CONFIGMAP_NAME,
+                            "namespace": _NODE_HEALTH_NAMESPACE,
+                            "annotations": pulumi_patch_force(),
+                        },
+                        data={"aznhc.conf": health_check_config.aznhc.conf},
+                        opts=child_options(
+                            provider=workload_provider,
+                            depends_on=[health_namespace],
+                            retain_on_delete=True,
+                        ),
+                    )
+                    daemonset_deps.append(aznhc_conf_cm)
             health_daemonset = k8s.apps.v1.DaemonSet(
                 "node-health-daemonset",
                 metadata={
@@ -2005,23 +2285,45 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                     config=health_check_config,
                     dra=dra_config,
                     script=script,
+                    gpu_operator_installed=gpu_operator_release is not None,
                 ),
                 opts=child_options(
                     provider=workload_provider,
-                    depends_on=[health_binding, health_configmap],
+                    depends_on=daemonset_deps,
                     retain_on_delete=True,
                 ),
             )
             health_check_ready.append(health_daemonset.id)
-            health_check_outputs = health_daemonset.id.apply(
-                lambda _: NodeHealthCheckOutputs(
-                    namespace=_NODE_HEALTH_NAMESPACE,
-                    daemonset_name=_NODE_HEALTH_NAME,
-                    condition_type=NODE_HEALTH_CONDITION_TYPE,
-                    gpu_vendor=gpu_vendor,
-                    expected_gpus=expected_gpus,
-                    expected_rdma_nics=expected_rdma_nics,
-                    check_slurm_gres=check_slurm_gres,
+            aznhc_output = (
+                AZNHCOutputs(
+                    image=_resolve_aznhc_image(health_check_config.aznhc, dra_config),
+                    timeout_seconds=health_check_config.aznhc.timeout_seconds,
+                    custom_conf=health_check_config.aznhc.conf is not None,
+                ).model_dump()
+                if health_check_config.aznhc.enabled
+                else None
+            )
+            health_check_outputs = pulumi.Output.all(
+                ds_id=health_daemonset.id,
+                nvsentinel=(
+                    nvsentinel_outputs.apply(lambda value: value.model_dump())
+                    if nvsentinel_outputs is not None
+                    else None
+                ),
+            ).apply(
+                lambda values: NodeHealthCheckOutputs.model_validate(
+                    {
+                        "namespace": _NODE_HEALTH_NAMESPACE,
+                        "daemonset_name": _NODE_HEALTH_NAME,
+                        "condition_type": NODE_HEALTH_CONDITION_TYPE,
+                        "gpu_vendor": gpu_vendor,
+                        "expected_gpus": expected_gpus,
+                        "expected_rdma_nics": expected_rdma_nics,
+                        "check_slurm_gres": check_slurm_gres,
+                        "unhealthy_condition_prefixes": list(unhealthy_prefixes),
+                        "nvsentinel": values["nvsentinel"],
+                        "aznhc": aznhc_output,
+                    }
                 )
             )
 

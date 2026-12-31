@@ -467,18 +467,25 @@ tenants:
         enabled: true
         # startupGraceSeconds: 300   # waits for driver init (e.g. MI300X amdgpu) before marking False
         # intervalSeconds: 60
+        nvsentinel:
+          enabled: false             # detect-only NVIDIA NVSentinel (v1.38.0); bridges fatal Gpu*/SysLogs* conditions
+        aznhc:
+          enabled: false             # boot-time one-shot AZNHC gate (auto-detects Azure SKU via IMDS)
+          # timeoutSeconds: 500
+          # conf: null               # optional custom NHC .conf content
 ```
 
 - `parameters.machineHealthCheck` creates a CAPI `MachineHealthCheck` scoped to
   the `compute` `MachineDeployment` watching `Ready=False`, `Ready=Unknown`, and
   `CA4SNodeHealthy=False`, and sets `nodeDrainTimeout` on compute Machines.
-- `healthCheck` deploys a lightweight read-only `ca4s-node-health` DaemonSet on
-  compute nodes that checks GPU devices, active InfiniBand HCAs, and
-  `SlinkySlurmGRESCompatible` (auto-sized from `dra.*` config) and patches the
-  `CA4SNodeHealthy` node status condition. Any other detector (NVSentinel, NPD,
-  or `aznhc`) can plug into the same `CA4SNodeHealthy` condition. To test
-  remediation end-to-end, annotate a compute node with
-  `ca4s.azure.com/inject-health-failure="<reason>"` to force
+- `healthCheck` deploys a lightweight `ca4s-node-health` DaemonSet on compute
+  nodes (auto-enabled whenever `nvsentinel` or `aznhc` is enabled) that checks
+  GPU devices, active InfiniBand HCAs, and `SlinkySlurmGRESCompatible`
+  (auto-sized from `dra.*` config), aggregates boot-time `aznhc` results and
+  fatal `nvsentinel` `Gpu*`/`SysLogs*` Node conditions, and patches the
+  `CA4SNodeHealthy` condition. To test remediation end-to-end, annotate a
+  compute node with `ca4s.azure.com/inject-health-failure="<reason>"` (or patch
+  a `Gpu*`/`SysLogs*` condition to `True` when NVSentinel is enabled) to force
   `CA4SNodeHealthy=False` without fighting the DaemonSet's poll loop.
 
 ### Autoscaling

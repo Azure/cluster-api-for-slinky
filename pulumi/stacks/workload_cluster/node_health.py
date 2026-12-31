@@ -45,6 +45,8 @@ class HealthCheckSpec:
     expected_gpus: int | None = None
     expected_rdma_nics: int = 0
     check_slurm_gres: bool = False
+    unhealthy_condition_prefixes: tuple[str, ...] = ()
+    aznhc_result_file: Path | None = None
     startup_grace_seconds: int = 300
     host_dev: Path = Path("/host/dev")
     host_sys: Path = Path("/host/sys")
@@ -167,6 +169,52 @@ def check_slurm_gres_condition(node_conditions: list[dict[str, Any]]) -> list[st
     return [f"{_SLURM_GRES_CONDITION} condition missing"]
 
 
+def check_unhealthy_node_conditions(
+    node_conditions: list[dict[str, Any]],
+    prefixes: tuple[str, ...],
+    *,
+    self_condition_type: str = "CA4SNodeHealthy",
+) -> list[str]:
+    """Detect fatal Node conditions posted by external monitors (e.g. NVSentinel Gpu*/SysLogs*)."""
+    if not prefixes:
+        return []
+    failures: list[str] = []
+    for condition in node_conditions:
+        cond_type = condition.get("type")
+        if (
+            not isinstance(cond_type, str)
+            or cond_type in (self_condition_type, _SLURM_GRES_CONDITION)
+            or not cond_type.startswith(prefixes)
+        ):
+            continue
+        if condition.get("status") == "True":
+            reason = condition.get("reason") or "Unhealthy"
+            message = condition.get("message") or ""
+            detail = f"{cond_type}=True ({reason}): {message}".rstrip(": ")
+            failures.append(detail)
+    return failures
+
+
+def check_aznhc_result(result_file: Path | None) -> list[str]:
+    """Read structured boot-time AZNHC gate output written by the ca4s-aznhc initContainer."""
+    if result_file is None:
+        return []
+    text = _read_text(result_file)
+    if not text:
+        return [f"AZNHC result missing at {result_file}"]
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return [f"AZNHC result unreadable at {result_file}"]
+    if not isinstance(payload, dict):
+        return [f"AZNHC result invalid at {result_file}"]
+    if payload.get("passed") is True:
+        return []
+    exit_code = payload.get("exit_code", "unknown")
+    summary = str(payload.get("summary") or "health checks failed").strip()
+    return [f"AZNHC failed (exit={exit_code}): {summary}"]
+
+
 def read_host_uptime_seconds(proc_uptime: Path = Path("/proc/uptime")) -> float | None:
     text = _read_text(proc_uptime)
     if not text:
@@ -183,6 +231,7 @@ def evaluate_node_health(
     node_conditions: list[dict[str, Any]],
     uptime_seconds: float | None,
     node_annotations: dict[str, str] | None = None,
+    self_condition_type: str = "CA4SNodeHealthy",
 ) -> HealthEvaluation:
     injected = (node_annotations or {}).get(INJECT_FAILURE_ANNOTATION, "").strip()
     if injected:
@@ -190,6 +239,27 @@ def evaluate_node_health(
             status="False",
             reason="InjectedFailure",
             message=f"Synthetic failure injected via {INJECT_FAILURE_ANNOTATION}: {injected}",
+        )
+
+    # Confirmed active/fatal failures bypass startup grace immediately.
+    aznhc_failures = check_aznhc_result(spec.aznhc_result_file)
+    if aznhc_failures:
+        return HealthEvaluation(
+            status="False",
+            reason="AZNHCFailed",
+            message="; ".join(aznhc_failures),
+        )
+
+    condition_failures = check_unhealthy_node_conditions(
+        node_conditions,
+        spec.unhealthy_condition_prefixes,
+        self_condition_type=self_condition_type,
+    )
+    if condition_failures:
+        return HealthEvaluation(
+            status="False",
+            reason="UnhealthyNodeCondition",
+            message="; ".join(condition_failures),
         )
 
     failures: list[str] = []
@@ -339,6 +409,13 @@ def main() -> None:
     parser.add_argument("--expected-gpus", type=int, default=None)
     parser.add_argument("--expected-rdma-nics", type=int, default=0)
     parser.add_argument("--check-slurm-gres", action="store_true")
+    parser.add_argument(
+        "--unhealthy-condition-prefix",
+        action="append",
+        default=[],
+        help="Node condition type prefix whose status=True marks the node unhealthy",
+    )
+    parser.add_argument("--aznhc-result-file", type=Path, default=None)
     parser.add_argument("--startup-grace-seconds", type=int, default=300)
     parser.add_argument("--interval-seconds", type=int, default=60)
     parser.add_argument("--host-dev", type=Path, default=Path("/host/dev"))
@@ -351,6 +428,8 @@ def main() -> None:
         expected_gpus=args.expected_gpus,
         expected_rdma_nics=args.expected_rdma_nics,
         check_slurm_gres=args.check_slurm_gres,
+        unhealthy_condition_prefixes=tuple(args.unhealthy_condition_prefix),
+        aznhc_result_file=args.aznhc_result_file,
         startup_grace_seconds=args.startup_grace_seconds,
         host_dev=args.host_dev,
         host_sys=args.host_sys,
@@ -366,6 +445,7 @@ def main() -> None:
                 node_conditions=conditions,
                 uptime_seconds=uptime,
                 node_annotations=annotations,
+                self_condition_type=args.condition_type,
             )
             patch = build_condition_patch(
                 condition_type=args.condition_type,
