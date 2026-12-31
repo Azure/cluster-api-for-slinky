@@ -13,6 +13,7 @@ import pulumi_kubernetes as k8s
 from pydantic import BaseModel, ConfigDict
 
 NODE_TYPE_LABEL = "slinky.slurm.net/node-type"
+NODE_HEALTH_CONDITION_TYPE = "CA4SNodeHealthy"
 CRITICAL_ADDONS_ONLY_TAINT_KEY = "CriticalAddonsOnly"
 CRITICAL_ADDONS_ONLY_TAINT_VALUE = "true"
 CONTROLLER_NODE_TYPE = "controller"

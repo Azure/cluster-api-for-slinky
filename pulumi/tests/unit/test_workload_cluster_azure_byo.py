@@ -1503,3 +1503,111 @@ def test_byo_pool_identities_serialize_and_attach_per_pool(monkeypatch) -> None:
 def test_byo_pool_identity_validation_rejects_bad_or_duplicate_ids(overrides, match) -> None:
     with pytest.raises(ValueError, match=match):
         _workload_spec(**overrides)
+
+
+def test_byo_machine_health_check_config_validation() -> None:
+    from stacks.workload_cluster.workload_cluster_infrastructure_azure_byo import (
+        AzureBYOMachineHealthCheckConfig,
+    )
+
+    default = AzureBYOMachineHealthCheckConfig(enabled=True)
+    assert default.node_startup_timeout == "15m"
+    assert default.max_unhealthy == 1
+
+    pct = AzureBYOMachineHealthCheckConfig(enabled=True, max_unhealthy="50%")
+    assert pct.max_unhealthy == "50%"
+
+    with pytest.raises(ValueError, match="duration must use positive"):
+        AzureBYOMachineHealthCheckConfig(enabled=True, node_startup_timeout="0m")
+
+    with pytest.raises(ValueError, match="percentage between 1% and 100%"):
+        AzureBYOMachineHealthCheckConfig(enabled=True, max_unhealthy="150%")
+
+
+def test_byo_machine_health_check_targets_only_compute_pool(monkeypatch) -> None:
+    from stacks.workload_cluster.workload_cluster_infrastructure_azure_byo import (
+        AzureBYOMachineHealthCheckConfig,
+    )
+
+    resources: dict[str, Any] = {}
+
+    class Mocks(pulumi.runtime.Mocks):
+        def new_resource(self, args):
+            resources[args.name] = args
+            outputs = dict(args.inputs)
+            outputs.setdefault("name", args.name)
+            if args.typ == "kubernetes:core/v1:Secret":
+                outputs["data"] = {"value": base64.b64encode(b"{}").decode()}
+            return args.name, outputs
+
+        def call(self, args):
+            raise AssertionError(f"unexpected invoke: {args.token}")
+
+    class Addon(pulumi.ComponentResource):
+        def __init__(self, name, **kwargs):
+            super().__init__("test:Addon", name, opts=kwargs.get("opts"))
+            self.chart_version = pulumi.Output.from_input("test")
+            self.version = pulumi.Output.from_input("test")
+            self.status = pulumi.Output.from_input("deployed")
+            self.storage_class_name = pulumi.Output.from_input("local-path")
+
+    for component in ("AzureCloudProvider", "CalicoCNI", "LocalPathStorage"):
+        monkeypatch.setattr(infrastructure_module, component, Addon)
+    pulumi.runtime.set_mocks(Mocks())
+
+    subnet = AzureBYOSubnet(
+        subscription_id=_SUBSCRIPTION_ID,
+        location="southcentralus",
+        vnet_id="/vnet",
+        vnet_name="vnet",
+        vnet_resource_group="rg",
+        subnet_id="/vnet/subnets/s1",
+        subnet_name="s1",
+        address_prefix="172.16.10.0/24",
+    )
+
+    @pulumi.runtime.test
+    def check():
+        infra = infrastructure_module.AzureBYOWorkloadClusterInfrastructure(
+            "infrastructure",
+            instance="caps-self",
+            subscription_id=_SUBSCRIPTION_ID,
+            tenant_id="tenant",
+            client_id="client",
+            node_identity_resource_id="/identities/nodes",
+            identity_name="identity",
+            identity_namespace="default",
+            location="southcentralus",
+            additional_tags={},
+            byo_subnet=subnet,
+            kubernetes_version="v1.37.4",
+            node_pools=(
+                _controller_node(),
+                _head_node(),
+                _compute_node().model_copy(update={"autoscaler_bounds": None}),
+            ),
+            machine_health_check=AzureBYOMachineHealthCheckConfig(
+                enabled=True,
+                max_unhealthy="50%",
+                node_drain_timeout="3m",
+            ),
+        )
+        return infra.workload_provider.urn
+
+    check()
+    assert "compute-machine-health-check" in resources
+    assert "head-machine-health-check" not in resources
+    mhc_spec = resources["compute-machine-health-check"].inputs["spec"]
+    compute_md_spec = resources["compute-machine-deployment"].inputs["spec"]
+    head_md_spec = resources["head-machine-deployment"].inputs["spec"]
+
+    assert mhc_spec["selector"] == compute_md_spec["selector"]
+    assert mhc_spec["maxUnhealthy"] == "50%"
+    assert mhc_spec["nodeStartupTimeout"] == "15m"
+    assert mhc_spec["unhealthyConditions"] == [
+        {"type": "Ready", "status": "False", "timeout": "5m"},
+        {"type": "Ready", "status": "Unknown", "timeout": "5m"},
+        {"type": "CA4SNodeHealthy", "status": "False", "timeout": "2m"},
+    ]
+    assert compute_md_spec["template"]["spec"]["nodeDrainTimeout"] == "3m"
+    assert "nodeDrainTimeout" not in head_md_spec["template"]["spec"]

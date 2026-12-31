@@ -430,6 +430,44 @@ hybrid compute nodes `slurm_bridge_gres_compatible`. Workloads submitted through
 `deviceclass.resource.kubernetes.io/rdma.dra.net`, GA on Kubernetes 1.37) rather
 than `spec.resourceClaims`.
 
+### Node Health Detection And MachineHealthCheck
+
+To automatically replace unhealthy Azure BYO compute nodes (e.g. wedged nodes,
+missing GPUs, down InfiniBand links, or broken DRA plugins), enable the two
+decoupled layers:
+
+```yaml
+tenants:
+  workloadClusters:
+    caps-self:
+      className: azure-byo
+      parameters:
+        ...
+        machineHealthCheck:
+          enabled: true
+          # nodeStartupTimeout: "15m"
+          # unhealthyTimeout: "5m"
+          # hardwareUnhealthyTimeout: "2m"
+          # maxUnhealthy: 1          # int or "50%"; caps remediation so broken images don't thrash
+          # nodeDrainTimeout: "2m"
+      healthCheck:
+        enabled: true
+        # startupGraceSeconds: 300   # waits for driver init (e.g. MI300X amdgpu) before marking False
+        # intervalSeconds: 60
+```
+
+- `parameters.machineHealthCheck` creates a CAPI `MachineHealthCheck` scoped to
+  the `compute` `MachineDeployment` watching `Ready=False`, `Ready=Unknown`, and
+  `CA4SNodeHealthy=False`, and sets `nodeDrainTimeout` on compute Machines.
+- `healthCheck` deploys a lightweight read-only `ca4s-node-health` DaemonSet on
+  compute nodes that checks GPU devices, active InfiniBand HCAs, and
+  `SlinkySlurmGRESCompatible` (auto-sized from `dra.*` config) and patches the
+  `CA4SNodeHealthy` node status condition. Any other detector (NVSentinel, NPD,
+  or `aznhc`) can plug into the same `CA4SNodeHealthy` condition. To test
+  remediation end-to-end, annotate a compute node with
+  `ca4s.azure.com/inject-health-failure="<reason>"` to force
+  `CA4SNodeHealthy=False` without fighting the DaemonSet's poll loop.
+
 ### Autoscaling
 
 Azure BYO scales compute workers between `workerMinReplicas` (default 1) and

@@ -39,6 +39,8 @@ from stacks.workload_cluster.workload_cluster_deployments import (
     JobSetOutputs,
     KEDAOutputs,
     KEDANodeSetScalerSpec,
+    NodeHealthCheckConfig,
+    NodeHealthCheckOutputs,
     SlinkyDeploymentConfig,
     SlurmNodeSetSpec,
     _PROMETHEUS_CHART_VERSION,
@@ -48,6 +50,7 @@ from stacks.workload_cluster.workload_cluster_infrastructure import (
     ClusterAPIAutoscalerOutputs,
 )
 from stacks.workload_cluster.workload_cluster_infrastructure_azure_byo import (
+    AzureBYOMachineHealthCheckConfig,
     AzureBYONodePoolSpec,
     AzureBYOPeerVNet,
     AzureBYOSubnet,
@@ -198,6 +201,9 @@ class AzureBYOWorkloadSpec(PulumiConfigModel):
     vnet: AzureBYOVNetConfig | None = None
     use_auto_discovered_vnet: StrictBool | None = None
     use_discovered_resource_group: StrictBool = False
+    machine_health_check: AzureBYOMachineHealthCheckConfig = (
+        AzureBYOMachineHealthCheckConfig()
+    )
 
     @field_serializer("subscription_id")
     def serialize_subscription_id(self, value: UUID) -> str:
@@ -282,6 +288,7 @@ class AzureBYOWorkloadClusterConfig(PulumiConfigModel):
     slinky: SlinkyDeploymentConfig = SlinkyDeploymentConfig()
     jobset: JobSetDeploymentConfig = JobSetDeploymentConfig()
     dra: DRADeploymentConfig = DRADeploymentConfig()
+    health_check: NodeHealthCheckConfig = NodeHealthCheckConfig()
     acr: AzureContainerRegistryConfig | None = None
 
     @field_serializer("class_name")
@@ -302,6 +309,7 @@ class AzureBYOWorkloadClusterOutputs(BaseModel):
     cluster_name: str
     control_plane_name: str
     worker_machine_deployment_names: list[str]
+    machine_health_check_names: list[str] = Field(default_factory=list)
     control_plane_ready: bool
     azure_cloud_provider_chart_version: str
     azure_cloud_provider_status: Any
@@ -312,6 +320,7 @@ class AzureBYOWorkloadClusterOutputs(BaseModel):
     keda: KEDAOutputs | None
     jobset: JobSetOutputs | None = None
     dra: DRAOutputs | None = None
+    health_check: NodeHealthCheckOutputs | None = None
     prometheus_chart_version: str
     prometheus_namespace: str
     prometheus_status: Any
@@ -574,6 +583,7 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             ssh_username=parameters.ssh_username,
             ssh_authorized_keys=parameters.ssh_authorized_keys,
             node_pools=node_pools,
+            machine_health_check=parameters.machine_health_check,
             opts=pulumi.ResourceOptions(parent=self),
         )
         deployments = WorkloadClusterDeployments(
@@ -584,6 +594,7 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             slinky=config.slinky,
             jobset=config.jobset,
             dra=config.dra,
+            health_check=config.health_check,
             workload_provider=infrastructure.workload_provider,
             pin_coredns_to_controller=True,
             opts=pulumi.ResourceOptions(
@@ -606,6 +617,9 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             "control_plane_name": infrastructure.control_plane_name,
             "worker_machine_deployment_names": (
                 pulumi.Output.all(*infrastructure.worker_machine_deployment_names)
+            ),
+            "machine_health_check_names": (
+                pulumi.Output.all(*infrastructure.machine_health_check_names)
             ),
             "control_plane_ready": infrastructure.control_plane_ready,
             "azure_cloud_provider_chart_version": (
@@ -637,6 +651,11 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             "dra": (
                 deployments.dra.apply(lambda value: value.model_dump())
                 if deployments.dra is not None
+                else None
+            ),
+            "health_check": (
+                deployments.health_check.apply(lambda value: value.model_dump())
+                if deployments.health_check is not None
                 else None
             ),
             "prometheus_chart_version": _PROMETHEUS_CHART_VERSION,

@@ -22,6 +22,7 @@ from lib.config import (
 )
 from stacks.workload_cluster.workload_cluster_infrastructure import (
     COMPUTE_NODE_TYPE,
+    NODE_HEALTH_CONDITION_TYPE,
     POD_SECURITY_PRIVILEGED_LABELS,
     controller_node_affinity,
     controller_node_selector,
@@ -84,6 +85,10 @@ _DRANET_NAMESPACE = "kube-system"
 _DRA_API_VERSION = "resource.k8s.io/v1"
 _DRANET_DEVICE_CLASS_ALL = "dra.net"
 _DRANET_DEVICE_CLASS_RDMA = "rdma.dra.net"
+
+_NODE_HEALTH_NAMESPACE = "ca4s-node-health"
+_NODE_HEALTH_NAME = "ca4s-node-health"
+_NODE_HEALTH_IMAGE = "mcr.microsoft.com/azurelinux/base/python:3.12.9-9-azl3.0.20260304"
 
 
 class SlinkyImageConfig(PulumiConfigModel):
@@ -218,6 +223,27 @@ class DRAOutputs(BaseModel):
     nvidia_gpu: NvidiaGpuDRAOutputs | None = None
     amd_gpu: AmdGpuDRAOutputs | None = None
     dranet: DRANETOutputs | None = None
+
+
+class NodeHealthCheckConfig(PulumiConfigModel):
+    enabled: StrictBool = False
+    startup_grace_seconds: StrictNonNegativeInt = 300
+    interval_seconds: StrictPositiveInt = 60
+    check_slurm_gres: StrictBool | None = None
+    expected_gpus: StrictPositiveInt | None = None
+    expected_rdma_nics: StrictNonNegativeInt | None = None
+
+
+class NodeHealthCheckOutputs(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    namespace: str
+    daemonset_name: str
+    condition_type: str
+    gpu_vendor: str
+    expected_gpus: int | None
+    expected_rdma_nics: int
+    check_slurm_gres: bool
 
 
 class SlurmNodeSetSpec(PulumiConfigModel):
@@ -681,6 +707,138 @@ def _slurm_dra_gres_config(
     return gres_types, gres_conf, nodeset_gres
 
 
+def _resolve_node_health_settings(
+    config: NodeHealthCheckConfig,
+    dra: DRADeploymentConfig,
+) -> tuple[str, int | None, int, bool]:
+    if dra.nvidia_gpu.enabled and not dra.amd_gpu.enabled:
+        gpu_vendor = "nvidia"
+        default_gpus = dra.nvidia_gpu.slurm_gres_count
+    elif dra.amd_gpu.enabled and not dra.nvidia_gpu.enabled:
+        gpu_vendor = "amd"
+        default_gpus = dra.amd_gpu.slurm_gres_count
+    else:
+        gpu_vendor = "none"
+        default_gpus = None
+
+    expected_gpus = (
+        config.expected_gpus if config.expected_gpus is not None else default_gpus
+    )
+    expected_rdma_nics = (
+        config.expected_rdma_nics
+        if config.expected_rdma_nics is not None
+        else (dra.dranet.slurm_gres_count or 0 if dra.dranet.enabled else 0)
+    )
+    has_slurm_gres = any(
+        (
+            dra.nvidia_gpu.enabled and dra.nvidia_gpu.slurm_gres_count is not None,
+            dra.amd_gpu.enabled and dra.amd_gpu.slurm_gres_count is not None,
+            dra.dranet.enabled and dra.dranet.slurm_gres_count is not None,
+        )
+    )
+    check_slurm_gres = (
+        config.check_slurm_gres
+        if config.check_slurm_gres is not None
+        else has_slurm_gres
+    )
+    return gpu_vendor, expected_gpus, expected_rdma_nics, check_slurm_gres
+
+
+def _node_health_args(
+    config: NodeHealthCheckConfig,
+    dra: DRADeploymentConfig,
+) -> list[str]:
+    gpu_vendor, expected_gpus, expected_rdma_nics, check_slurm_gres = (
+        _resolve_node_health_settings(config, dra)
+    )
+    args = [
+        "/opt/ca4s/node_health.py",
+        "--node-name=$(NODE_NAME)",
+        f"--condition-type={NODE_HEALTH_CONDITION_TYPE}",
+        f"--gpu-vendor={gpu_vendor}",
+        f"--expected-rdma-nics={expected_rdma_nics}",
+        f"--startup-grace-seconds={config.startup_grace_seconds}",
+        f"--interval-seconds={config.interval_seconds}",
+    ]
+    if expected_gpus is not None:
+        args.append(f"--expected-gpus={expected_gpus}")
+    if check_slurm_gres:
+        args.append("--check-slurm-gres")
+    return args
+
+
+def _node_health_daemonset_spec(
+    *,
+    config: NodeHealthCheckConfig,
+    dra: DRADeploymentConfig,
+    script: str,
+    worker_node_type: str = COMPUTE_NODE_TYPE,
+) -> dict[str, object]:
+    args = _node_health_args(config, dra)
+    checksum = hashlib.sha256((script + json.dumps(args)).encode()).hexdigest()
+    labels = {"app.kubernetes.io/name": _NODE_HEALTH_NAME}
+    return {
+        "selector": {"matchLabels": labels},
+        "template": {
+            "metadata": {
+                "labels": labels,
+                "annotations": {"checksum/ca4s-node-health": checksum},
+            },
+            "spec": {
+                "serviceAccountName": _NODE_HEALTH_NAME,
+                "priorityClassName": "system-node-critical",
+                "affinity": node_type_affinity(worker_node_type),
+                "tolerations": [
+                    {"operator": "Exists", "effect": "NoSchedule"},
+                    _slurm_bridge_toleration(),
+                ],
+                "containers": [
+                    {
+                        "name": _NODE_HEALTH_NAME,
+                        "image": _NODE_HEALTH_IMAGE,
+                        "command": ["python3"],
+                        "args": args,
+                        "env": [
+                            {
+                                "name": "NODE_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {"fieldPath": "spec.nodeName"},
+                                },
+                            }
+                        ],
+                        "resources": {
+                            "requests": {"cpu": "10m", "memory": "32Mi"},
+                            "limits": {"cpu": "100m", "memory": "128Mi"},
+                        },
+                        "volumeMounts": [
+                            {
+                                "name": "script",
+                                "mountPath": "/opt/ca4s",
+                                "readOnly": True,
+                            },
+                            {
+                                "name": "host-dev",
+                                "mountPath": "/host/dev",
+                                "readOnly": True,
+                            },
+                            {
+                                "name": "host-sys",
+                                "mountPath": "/host/sys",
+                                "readOnly": True,
+                            },
+                        ],
+                    }
+                ],
+                "volumes": [
+                    {"name": "script", "configMap": {"name": _NODE_HEALTH_NAME}},
+                    {"name": "host-dev", "hostPath": {"path": "/dev"}},
+                    {"name": "host-sys", "hostPath": {"path": "/sys"}},
+                ],
+            },
+        },
+    }
+
+
 def _slurm_nodeset_values(
     node_set: SlurmNodeSetSpec,
     *,
@@ -991,6 +1149,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
     slurm_bridge_status: pulumi.Output[Any]
     jobset: pulumi.Output[JobSetOutputs] | None
     dra: pulumi.Output[DRAOutputs] | None
+    health_check: pulumi.Output[NodeHealthCheckOutputs] | None
     workload_cluster_ready: pulumi.Output[bool]
 
     def __init__(
@@ -1003,6 +1162,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
         slinky: SlinkyDeploymentConfig | None = None,
         jobset: JobSetDeploymentConfig | None = None,
         dra: DRADeploymentConfig | None = None,
+        health_check: NodeHealthCheckConfig | None = None,
         workload_provider: k8s.Provider,
         pin_coredns_to_controller: bool = False,
         opts: pulumi.ResourceOptions | None = None,
@@ -1016,6 +1176,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
         slinky = slinky or SlinkyDeploymentConfig()
         jobset_config = jobset or JobSetDeploymentConfig()
         dra_config = dra or DRADeploymentConfig()
+        health_check_config = health_check or NodeHealthCheckConfig()
         def child_options(
             *,
             provider: pulumi.ProviderResource | None = None,
@@ -1491,9 +1652,125 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                 ),
             ).apply(DRAOutputs.model_validate)
 
+        health_check_outputs: pulumi.Output[NodeHealthCheckOutputs] | None = None
+        health_check_ready: list[pulumi.Input[Any]] = []
+        if health_check_config.enabled:
+            script = Path(__file__).with_name("node_health.py").read_text()
+            gpu_vendor, expected_gpus, expected_rdma_nics, check_slurm_gres = (
+                _resolve_node_health_settings(health_check_config, dra_config)
+            )
+            health_namespace = k8s.core.v1.Namespace(
+                "node-health-namespace",
+                metadata={
+                    "name": _NODE_HEALTH_NAMESPACE,
+                    "labels": POD_SECURITY_PRIVILEGED_LABELS,
+                },
+                opts=child_options(
+                    provider=workload_provider,
+                    retain_on_delete=True,
+                ),
+            )
+            health_sa = k8s.core.v1.ServiceAccount(
+                "node-health-service-account",
+                metadata={
+                    "name": _NODE_HEALTH_NAME,
+                    "namespace": _NODE_HEALTH_NAMESPACE,
+                },
+                opts=child_options(
+                    provider=workload_provider,
+                    depends_on=[health_namespace],
+                    retain_on_delete=True,
+                ),
+            )
+            health_role = k8s.rbac.v1.ClusterRole(
+                "node-health-cluster-role",
+                metadata={"name": _NODE_HEALTH_NAME},
+                rules=[
+                    {
+                        "apiGroups": [""],
+                        "resources": ["nodes"],
+                        "verbs": ["get"],
+                    },
+                    {
+                        "apiGroups": [""],
+                        "resources": ["nodes/status"],
+                        "verbs": ["patch"],
+                    },
+                ],
+                opts=child_options(
+                    provider=workload_provider,
+                    retain_on_delete=True,
+                ),
+            )
+            health_binding = k8s.rbac.v1.ClusterRoleBinding(
+                "node-health-cluster-role-binding",
+                metadata={"name": _NODE_HEALTH_NAME},
+                role_ref={
+                    "apiGroup": "rbac.authorization.k8s.io",
+                    "kind": "ClusterRole",
+                    "name": _NODE_HEALTH_NAME,
+                },
+                subjects=[
+                    {
+                        "kind": "ServiceAccount",
+                        "name": _NODE_HEALTH_NAME,
+                        "namespace": _NODE_HEALTH_NAMESPACE,
+                    }
+                ],
+                opts=child_options(
+                    provider=workload_provider,
+                    depends_on=[health_sa, health_role],
+                    retain_on_delete=True,
+                ),
+            )
+            health_configmap = k8s.core.v1.ConfigMap(
+                "node-health-script",
+                metadata={
+                    "name": _NODE_HEALTH_NAME,
+                    "namespace": _NODE_HEALTH_NAMESPACE,
+                    "annotations": pulumi_patch_force(),
+                },
+                data={"node_health.py": script},
+                opts=child_options(
+                    provider=workload_provider,
+                    depends_on=[health_namespace],
+                    retain_on_delete=True,
+                ),
+            )
+            health_daemonset = k8s.apps.v1.DaemonSet(
+                "node-health-daemonset",
+                metadata={
+                    "name": _NODE_HEALTH_NAME,
+                    "namespace": _NODE_HEALTH_NAMESPACE,
+                },
+                spec=_node_health_daemonset_spec(
+                    config=health_check_config,
+                    dra=dra_config,
+                    script=script,
+                ),
+                opts=child_options(
+                    provider=workload_provider,
+                    depends_on=[health_binding, health_configmap],
+                    retain_on_delete=True,
+                ),
+            )
+            health_check_ready.append(health_daemonset.id)
+            health_check_outputs = health_daemonset.id.apply(
+                lambda _: NodeHealthCheckOutputs(
+                    namespace=_NODE_HEALTH_NAMESPACE,
+                    daemonset_name=_NODE_HEALTH_NAME,
+                    condition_type=NODE_HEALTH_CONDITION_TYPE,
+                    gpu_vendor=gpu_vendor,
+                    expected_gpus=expected_gpus,
+                    expected_rdma_nics=expected_rdma_nics,
+                    check_slurm_gres=check_slurm_gres,
+                )
+            )
+
         self.keda = keda.outputs if keda is not None else None
         self.jobset = jobset_outputs
         self.dra = dra_outputs
+        self.health_check = health_check_outputs
         self.prometheus_namespace = pulumi.Output.from_input(_PROMETHEUS_NAMESPACE)
         self.prometheus_status = prometheus.status
         self.slurm_operator_status = slurm_operator_status
@@ -1509,6 +1786,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
             slurm_bridge.status,
             *jobset_ready,
             *dra_ready,
+            *health_check_ready,
         ]
         if keda is not None:
             ready_inputs.append(keda.status)
@@ -1529,6 +1807,11 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                 "dra": (
                     self.dra.apply(lambda outputs: outputs.model_dump())
                     if self.dra is not None
+                    else None
+                ),
+                "health_check": (
+                    self.health_check.apply(lambda outputs: outputs.model_dump())
+                    if self.health_check is not None
                     else None
                 ),
                 "prometheus_chart_version": _PROMETHEUS_CHART_VERSION,

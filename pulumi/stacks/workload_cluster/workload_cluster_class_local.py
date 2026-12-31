@@ -25,6 +25,8 @@ from stacks.workload_cluster.workload_cluster_deployments import (
     JobSetOutputs,
     KEDAOutputs,
     KEDANodeSetScalerSpec,
+    NodeHealthCheckConfig,
+    NodeHealthCheckOutputs,
     SlinkyDeploymentConfig,
     SlurmNodeSetSpec,
     _PROMETHEUS_CHART_VERSION,
@@ -72,6 +74,7 @@ class LocalWorkloadClusterConfig(PulumiConfigModel):
     slinky: SlinkyDeploymentConfig = SlinkyDeploymentConfig()
     jobset: JobSetDeploymentConfig = JobSetDeploymentConfig()
     dra: DRADeploymentConfig = DRADeploymentConfig()
+    health_check: NodeHealthCheckConfig = NodeHealthCheckConfig()
 
     @field_serializer("class_name")
     def serialize_class_name(self, class_name: str) -> str:
@@ -91,6 +94,7 @@ class LocalWorkloadClusterOutputs(BaseModel):
     keda: KEDAOutputs | None
     jobset: JobSetOutputs | None = None
     dra: DRAOutputs | None = None
+    health_check: NodeHealthCheckOutputs | None = None
     prometheus_chart_version: str
     prometheus_namespace: str
     prometheus_status: Any
@@ -161,6 +165,7 @@ class LocalWorkloadClusterClass(pulumi.ComponentResource):
             slinky=config.slinky,
             jobset=config.jobset,
             dra=config.dra,
+            health_check=config.health_check,
             workload_provider=infrastructure.workload_provider,
             pin_coredns_to_controller=True,
             opts=child_options(depends_on=[infrastructure]),
@@ -193,6 +198,11 @@ class LocalWorkloadClusterClass(pulumi.ComponentResource):
             "dra": (
                 deployments.dra.apply(lambda value: value.model_dump())
                 if deployments.dra is not None
+                else None
+            ),
+            "health_check": (
+                deployments.health_check.apply(lambda value: value.model_dump())
+                if deployments.health_check is not None
                 else None
             ),
             "prometheus_chart_version": _PROMETHEUS_CHART_VERSION,

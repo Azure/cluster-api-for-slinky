@@ -748,3 +748,90 @@ def test_workload_cluster_deployments_installs_jobset_and_dra_only_when_enabled(
     assert slurm_vals["nodesets"]["compute"]["extraConfMap"] == {
         "Gres": "gpu:gpu.nvidia.com:8,nic:dranet-rdma:1",
     }
+
+
+def test_node_health_check_derives_dra_args_and_installs_only_when_enabled() -> None:
+    from stacks.workload_cluster.workload_cluster_deployments import (
+        AmdGpuDRAConfig,
+        DRADeploymentConfig,
+        DRANETConfig,
+        NodeHealthCheckConfig,
+        _node_health_args,
+    )
+
+    dra = DRADeploymentConfig(
+        amd_gpu=AmdGpuDRAConfig(enabled=True, slurm_gres_count=8),
+        dranet=DRANETConfig(enabled=True, slurm_gres_count=8),
+    )
+    args = _node_health_args(NodeHealthCheckConfig(enabled=True), dra)
+    assert "--gpu-vendor=amd" in args
+    assert "--expected-gpus=8" in args
+    assert "--expected-rdma-nics=8" in args
+    assert "--check-slurm-gres" in args
+    assert "--condition-type=CA4SNodeHealthy" in args
+
+    override_args = _node_health_args(
+        NodeHealthCheckConfig(
+            enabled=True,
+            expected_gpus=4,
+            expected_rdma_nics=0,
+            check_slurm_gres=False,
+        ),
+        dra,
+    )
+    assert "--expected-gpus=4" in override_args
+    assert "--expected-rdma-nics=0" in override_args
+    assert "--check-slurm-gres" not in override_args
+
+    def run_case(enabled: bool) -> dict[str, Any]:
+        resources: dict[str, Any] = {}
+
+        class Mocks(pulumi.runtime.Mocks):
+            def new_resource(self, args):
+                resources[args.name] = args
+                outputs = dict(args.inputs)
+                outputs.setdefault("name", args.name)
+                if args.typ == "kubernetes:helm.sh/v3:Release":
+                    outputs["status"] = {"name": args.inputs.get("name", args.name), "status": "deployed"}
+                return args.name, outputs
+
+            def call(self, args):
+                raise AssertionError(f"unexpected invoke: {args.token}")
+
+        pulumi.runtime.set_mocks(Mocks())
+
+        @pulumi.runtime.test
+        def check():
+            deployments = WorkloadClusterDeployments(
+                "deployments",
+                instance="caps-self",
+                slurm_node_sets=(SlurmNodeSetSpec(name="compute", node_type="compute", replicas=2),),
+                dra=dra,
+                health_check=NodeHealthCheckConfig(enabled=enabled),
+                workload_provider=k8s.Provider("workload", kubeconfig="{}"),
+            )
+            return deployments.workload_cluster_ready
+
+        check()
+        return resources
+
+    assert "node-health-daemonset" not in run_case(False)
+
+    enabled_res = run_case(True)
+    assert {
+        "node-health-namespace",
+        "node-health-service-account",
+        "node-health-cluster-role",
+        "node-health-cluster-role-binding",
+        "node-health-script",
+        "node-health-daemonset",
+    } <= set(enabled_res)
+    assert enabled_res["node-health-cluster-role"].inputs["rules"] == [
+        {"apiGroups": [""], "resources": ["nodes"], "verbs": ["get"]},
+        {"apiGroups": [""], "resources": ["nodes/status"], "verbs": ["patch"]},
+    ]
+    ds_spec = enabled_res["node-health-daemonset"].inputs["spec"]["template"]["spec"]
+    assert ds_spec["affinity"]["nodeAffinity"][
+        "requiredDuringSchedulingIgnoredDuringExecution"
+    ]["nodeSelectorTerms"][0]["matchExpressions"][0]["values"] == ["compute"]
+    assert _slurm_bridge_toleration() in ds_spec["tolerations"]

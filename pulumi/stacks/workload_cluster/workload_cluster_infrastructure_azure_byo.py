@@ -15,7 +15,7 @@ from typing import Literal
 import pulumi
 import pulumi_azure_native as azure_native
 import pulumi_kubernetes as k8s
-from pydantic import BaseModel, ConfigDict, StrictBool
+from pydantic import BaseModel, ConfigDict, StrictBool, field_validator
 
 from lib.config import NonEmptyStr, PulumiConfigModel, StrictPositiveInt
 from localenv import AzureHostNetwork
@@ -35,12 +35,14 @@ from stacks.workload_cluster.workload_cluster_addons import (
 from stacks.workload_cluster.workload_cluster_infrastructure import (
     AUTOSCALER_MAX_ANNOTATION,
     AUTOSCALER_MIN_ANNOTATION,
+    COMPUTE_NODE_TYPE,
     ClusterAPIAutoscaler,
     ClusterAPIAutoscalerOutputs,
     CONTROLLER_NODE_TYPE,
     NATIVE_WORKLOAD_FEATURE_GATES,
     NATIVE_WORKLOAD_RUNTIME_CONFIG,
     NATIVE_WORKLOAD_SCHEDULER_FEATURE_GATES,
+    NODE_HEALTH_CONDITION_TYPE,
     controller_taint,
     machine_deployment_labels,
     worker_labels,
@@ -89,6 +91,42 @@ _CAPI_LIFECYCLE_TIMEOUT = "60m"
 _AZURE_PROVIDER_ID_PREFIX = "azure://"
 _DNS_LABEL_MAX_LENGTH = 63
 _DNS_LABEL_INVALID_CHARS = re.compile(r"[^a-z0-9]+")
+_GO_DURATION_PATTERN = re.compile(r"^(?:[1-9]\d*[smh])+$")
+_PERCENT_PATTERN = re.compile(r"^([1-9]\d?)%$|^100%$")
+
+
+class AzureBYOMachineHealthCheckConfig(PulumiConfigModel):
+    """CAPI MachineHealthCheck policy for compute worker Machines."""
+
+    enabled: StrictBool = False
+    node_startup_timeout: NonEmptyStr = "15m"
+    unhealthy_timeout: NonEmptyStr = "5m"
+    hardware_unhealthy_timeout: NonEmptyStr = "2m"
+    max_unhealthy: StrictPositiveInt | NonEmptyStr = 1
+    node_drain_timeout: NonEmptyStr = "2m"
+
+    @field_validator(
+        "node_startup_timeout",
+        "unhealthy_timeout",
+        "hardware_unhealthy_timeout",
+        "node_drain_timeout",
+    )
+    @classmethod
+    def validate_duration(cls, value: str) -> str:
+        if not _GO_DURATION_PATTERN.match(value):
+            raise ValueError(
+                f"duration must use positive s/m/h units (e.g. '5m', '15m'), got {value!r}"
+            )
+        return value
+
+    @field_validator("max_unhealthy")
+    @classmethod
+    def validate_max_unhealthy(cls, value: int | str) -> int | str:
+        if isinstance(value, str) and not _PERCENT_PATTERN.match(value):
+            raise ValueError(
+                f"maxUnhealthy string must be a percentage between 1% and 100%, got {value!r}"
+            )
+        return value
 
 
 def _cluster_annotations() -> dict[str, str]:
@@ -575,18 +613,53 @@ def _kubeadm_control_plane_spec(
     }
 
 
+def _worker_pool_match_labels(
+    *,
+    cluster_name: str,
+    node: AzureBYONodePoolSpec,
+) -> dict[str, str]:
+    return {
+        **worker_labels(cluster_name, node.node_type),
+        f"{cluster_name}.worker": node.name,
+    }
+
+
 def _machine_deployment_spec(
     *,
     node: AzureBYONodePoolSpec,
     cluster_name: str,
     worker_name: str,
     kubernetes_version: str,
+    node_drain_timeout: str | None = None,
 ) -> dict[str, object]:
-    labels = {
-        **worker_labels(cluster_name, node.node_type),
-        f"{cluster_name}.worker": node.name,
-    }
+    labels = _worker_pool_match_labels(cluster_name=cluster_name, node=node)
     autoscaler_annotations = _autoscaler_annotations(node.autoscaler_bounds)
+    machine_spec: dict[str, object] = {
+        "clusterName": cluster_name,
+        "version": kubernetes_version,
+        **(
+            {"failureDomain": node.failure_domain}
+            if node.failure_domain is not None
+            else {}
+        ),
+        **(
+            {"nodeDrainTimeout": node_drain_timeout}
+            if node_drain_timeout is not None
+            else {}
+        ),
+        "bootstrap": {
+            "configRef": _object_ref(
+                _BOOTSTRAP_API_VERSION,
+                "KubeadmConfigTemplate",
+                worker_name,
+            )
+        },
+        "infrastructureRef": _object_ref(
+            _INFRASTRUCTURE_API_VERSION,
+            "AzureMachineTemplate",
+            worker_name,
+        ),
+    }
     return {
         "clusterName": cluster_name,
         "replicas": node.replicas,
@@ -600,28 +673,44 @@ def _machine_deployment_spec(
                     else {}
                 ),
             },
-            "spec": {
-                "clusterName": cluster_name,
-                "version": kubernetes_version,
-                **(
-                    {"failureDomain": node.failure_domain}
-                    if node.failure_domain is not None
-                    else {}
-                ),
-                "bootstrap": {
-                    "configRef": _object_ref(
-                        _BOOTSTRAP_API_VERSION,
-                        "KubeadmConfigTemplate",
-                        worker_name,
-                    )
-                },
-                "infrastructureRef": _object_ref(
-                    _INFRASTRUCTURE_API_VERSION,
-                    "AzureMachineTemplate",
-                    worker_name,
-                ),
-            },
+            "spec": machine_spec,
         },
+    }
+
+
+def _machine_health_check_spec(
+    *,
+    node: AzureBYONodePoolSpec,
+    cluster_name: str,
+    config: AzureBYOMachineHealthCheckConfig,
+) -> dict[str, object]:
+    return {
+        "clusterName": cluster_name,
+        "selector": {
+            "matchLabels": _worker_pool_match_labels(
+                cluster_name=cluster_name,
+                node=node,
+            )
+        },
+        "nodeStartupTimeout": config.node_startup_timeout,
+        "maxUnhealthy": config.max_unhealthy,
+        "unhealthyConditions": [
+            {
+                "type": "Ready",
+                "status": "False",
+                "timeout": config.unhealthy_timeout,
+            },
+            {
+                "type": "Ready",
+                "status": "Unknown",
+                "timeout": config.unhealthy_timeout,
+            },
+            {
+                "type": NODE_HEALTH_CONDITION_TYPE,
+                "status": "False",
+                "timeout": config.hardware_unhealthy_timeout,
+            },
+        ],
     }
 
 
@@ -727,6 +816,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
     cluster_name: pulumi.Output[str]
     control_plane_name: pulumi.Output[str]
     worker_machine_deployment_names: list[pulumi.Output[str]]
+    machine_health_check_names: list[pulumi.Output[str]]
     control_plane_ready: pulumi.Output[bool]
     workload_kubeconfig: pulumi.Output[str]
     workload_provider: k8s.Provider
@@ -758,6 +848,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
         ssh_username: str = "capi",
         ssh_authorized_keys: tuple[str, ...] = (),
         node_pools: tuple[AzureBYONodePoolSpec, ...],
+        machine_health_check: AzureBYOMachineHealthCheckConfig | None = None,
         provider: k8s.Provider | None = None,
         opts: pulumi.ResourceOptions | None = None,
     ) -> None:
@@ -1044,8 +1135,10 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 capi_lifecycle=True,
             ),
         )
+        mhc_config = machine_health_check or AzureBYOMachineHealthCheckConfig()
         worker_machine_deployments: list[k8s.apiextensions.CustomResource] = []
         worker_names: list[str] = []
+        machine_health_check_names: list[str] = []
         for worker_node in worker_nodes:
             worker_name = _resource_name(instance, worker_node.name)
             worker_names.append(worker_name)
@@ -1116,6 +1209,12 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                     cluster_name=cluster_name,
                     worker_name=worker_name,
                     kubernetes_version=kubernetes_version,
+                    node_drain_timeout=(
+                        mhc_config.node_drain_timeout
+                        if mhc_config.enabled
+                        and worker_node.node_type == COMPUTE_NODE_TYPE
+                        else None
+                    ),
                 ),
                 opts=child_options(
                     depends_on=[
@@ -1134,6 +1233,29 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 ),
             )
             worker_machine_deployments.append(worker_machine_deployment)
+            if mhc_config.enabled and worker_node.node_type == COMPUTE_NODE_TYPE:
+                mhc_name = f"{worker_name}-mhc"
+                k8s.apiextensions.CustomResource(
+                    f"{worker_node.name}-machine-health-check",
+                    api_version=_CAPI_API_VERSION,
+                    kind="MachineHealthCheck",
+                    metadata={
+                        "name": mhc_name,
+                        "namespace": _NAMESPACE,
+                        "annotations": background_delete_annotations(),
+                    },
+                    spec=_machine_health_check_spec(
+                        node=worker_node,
+                        cluster_name=cluster_name,
+                        config=mhc_config,
+                    ),
+                    opts=child_options(
+                        depends_on=[cluster, worker_machine_deployment],
+                        deleted_with=cluster,
+                        capi_lifecycle=True,
+                    ),
+                )
+                machine_health_check_names.append(mhc_name)
         workload_kubeconfig_secret = k8s.core.v1.Secret.get(
             "workload-kubeconfig-secret",
             id=f"{_NAMESPACE}/{cluster_name}-kubeconfig",
@@ -1247,6 +1369,10 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
         self.worker_machine_deployment_names = [
             pulumi.Output.from_input(worker_name) for worker_name in worker_names
         ]
+        self.machine_health_check_names = [
+            pulumi.Output.from_input(mhc_name)
+            for mhc_name in machine_health_check_names
+        ]
         self.control_plane_ready = cluster_control_plane_available.id.apply(
             lambda _: True
         )
@@ -1277,6 +1403,7 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
                 "worker_machine_deployment_names": (
                     self.worker_machine_deployment_names
                 ),
+                "machine_health_check_names": self.machine_health_check_names,
                 "control_plane_ready": self.control_plane_ready,
                 "azure_cloud_provider_chart_version": (
                     self.azure_cloud_provider_chart_version
