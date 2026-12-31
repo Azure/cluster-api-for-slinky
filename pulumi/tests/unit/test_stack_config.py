@@ -512,3 +512,59 @@ def test_byo_acr_pull_identity_ids_grants_all_unique_pool_identities_and_fallbac
 
     with pytest.raises(ValueError, match="Azure BYO ACR access requires"):
         _byo_acr_pull_identity_ids([partial], fallback_identity_resource_id=None)
+
+
+def test_merge_azure_build_overrides_wires_custom_aznhc_images() -> None:
+    from azure_container_registry import AzureContainerRegistryConfig
+    from stack import _merge_azure_build_overrides
+    from stacks.workload_cluster.workload_cluster_deployments import (
+        AZNHCConfig,
+        AmdGpuDRAConfig,
+        DRADeploymentConfig,
+        NodeHealthCheckConfig,
+        NvidiaGpuDRAConfig,
+    )
+
+    acr = AzureContainerRegistryConfig(
+        server="ephemeral.azurecr.io",
+        resource_id="/subscriptions/sub/resourceGroups/ephemeral-rg/providers/Microsoft.ContainerRegistry/registries/ephemeral",
+    )
+    config = InitStackConfig(
+        tenants={
+            "workloadClusters": {
+                "nv-cluster": AzureBYOWorkloadClusterConfig(
+                    parameters=AzureBYOWorkloadSpec(subscription_id=_SUBSCRIPTION_ID, location=_LOCATION),
+                    dra=DRADeploymentConfig(nvidia_gpu=NvidiaGpuDRAConfig(enabled=True)),
+                    health_check=NodeHealthCheckConfig(aznhc=AZNHCConfig(enabled=True)),
+                ),
+                "amd-cluster": AzureBYOWorkloadClusterConfig(
+                    parameters=AzureBYOWorkloadSpec(subscription_id=_SUBSCRIPTION_ID, location=_LOCATION),
+                    dra=DRADeploymentConfig(amd_gpu=AmdGpuDRAConfig(enabled=True)),
+                    health_check=NodeHealthCheckConfig(aznhc=AZNHCConfig(enabled=True)),
+                ),
+                "explicit-cluster": AzureBYOWorkloadClusterConfig(
+                    parameters=AzureBYOWorkloadSpec(subscription_id=_SUBSCRIPTION_ID, location=_LOCATION),
+                    dra=DRADeploymentConfig(nvidia_gpu=NvidiaGpuDRAConfig(enabled=True)),
+                    health_check=NodeHealthCheckConfig(
+                        aznhc=AZNHCConfig(enabled=True, image="hpcimageacr.azurecr.io/aznhc:pinned")
+                    ),
+                ),
+            }
+        }
+    )
+    merged = _merge_azure_build_overrides(
+        config=config,
+        acr=acr,
+        image_refs={
+            "aznhc-nv": {"aznhc/aznhc-nv": "ephemeral.azurecr.io/aznhc/aznhc-nv:source-111"},
+            "aznhc-rocm": {"aznhc/aznhc-rocm": "ephemeral.azurecr.io/aznhc/aznhc-rocm:source-222"},
+        },
+        chart_oci_prefix=None,
+        chart_version=None,
+        aks_identities={},
+        aks_resource_groups={},
+    )
+    workloads = merged.tenants.workload_clusters
+    assert workloads["nv-cluster"].health_check.aznhc.image == "ephemeral.azurecr.io/aznhc/aznhc-nv:source-111"
+    assert workloads["amd-cluster"].health_check.aznhc.image == "ephemeral.azurecr.io/aznhc/aznhc-rocm:source-222"
+    assert workloads["explicit-cluster"].health_check.aznhc.image == "hpcimageacr.azurecr.io/aznhc:pinned"

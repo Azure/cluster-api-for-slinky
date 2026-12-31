@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from artifacts import source
 from artifacts.destination import RegistrySession
 
@@ -17,8 +19,25 @@ def build_and_publish(worktree: str, options: dict, tags: dict[str, str], sessio
     session.push_image(reference)
 
 
+def _resolve_dockerfile(worktree: str, dockerfile: str) -> str:
+    root = Path(worktree).resolve()
+    candidate = (root / dockerfile).resolve()
+    try:
+        candidate.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(
+            f"dockerfile must stay within the build worktree, got {dockerfile!r}"
+        ) from exc
+    return str(candidate)
+
+
 def _build_image(worktree: str, reference: str, props: dict, docker_command: list[str]) -> None:
     command = [*docker_command, "build"]
+    if props.get("dockerfile") is not None:
+        command.extend([
+            "-f",
+            _resolve_dockerfile(worktree, source.required_str(props, "dockerfile")),
+        ])
     build_args = props.get("build_args")
     if build_args is None:
         build_args = {"ARCH": "amd64"}

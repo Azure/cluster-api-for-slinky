@@ -62,6 +62,8 @@ _CAPZ_PROVIDER_BUILD_KEY = "capz-provider"
 _SLINKY_CHARTS_BUILD_KEY = "slinky-charts"
 _SLINKY_OPERATOR_IMAGE_KEY = "slurm-operator"
 _SLINKY_WEBHOOK_IMAGE_KEY = "slurm-operator-webhook"
+_AZNHC_NV_IMAGE_KEY = "aznhc-nv"
+_AZNHC_ROCM_IMAGE_KEY = "aznhc-rocm"
 
 
 class GitSourceConfig(PulumiConfigModel):
@@ -79,6 +81,7 @@ class GitSourceConfig(PulumiConfigModel):
 class DockerImageBuildConfig(GitSourceConfig):
     builder: Literal["docker-image"]
     image_name: NonEmptyStr
+    dockerfile: NonEmptyStr | None = None
     target: NonEmptyStr | None = None
     build_args: Mapping[NonEmptyStr, NonEmptyStr] | None = None
 
@@ -117,6 +120,8 @@ def _validate_build_consumers(builds: Mapping[str, BuildConfig]) -> None:
         _SLINKY_OPERATOR_IMAGE_KEY: "docker-image",
         _SLINKY_WEBHOOK_IMAGE_KEY: "docker-image",
         _SLINKY_CHARTS_BUILD_KEY: "slinky-charts",
+        _AZNHC_NV_IMAGE_KEY: "docker-image",
+        _AZNHC_ROCM_IMAGE_KEY: "docker-image",
     }
     for name, builder in roles.items():
         if name in builds and builds[name].builder != builder:
@@ -217,11 +222,16 @@ def run_stack() -> None:
                     grant_name, registry=azure_registry.config,
                     identity_resource_id=identity_id,
                 ))
-    slinky_image_keys = {_SLINKY_OPERATOR_IMAGE_KEY, _SLINKY_WEBHOOK_IMAGE_KEY}
+    acr_image_keys = {
+        _SLINKY_OPERATOR_IMAGE_KEY,
+        _SLINKY_WEBHOOK_IMAGE_KEY,
+        _AZNHC_NV_IMAGE_KEY,
+        _AZNHC_ROCM_IMAGE_KEY,
+    }
     build_destinations = {
         name: (
             (["local", "acr"] if has_local_workloads else ["acr"])
-            if azure_registry is not None and name in slinky_image_keys else ["local"]
+            if azure_registry is not None and name in acr_image_keys else ["local"]
         )
         for name in builds_config
     }
@@ -248,7 +258,9 @@ def run_stack() -> None:
         for target in build_destinations[build_name]:
             builder = _BUILDERS[build_config.builder]
             build_options = (
-                build_config.model_dump(include={"image_name", "target", "build_args"})
+                build_config.model_dump(
+                    include={"image_name", "dockerfile", "target", "build_args"}
+                )
                 if isinstance(build_config, DockerImageBuildConfig) else None
             )
             publication = PublishedArtifacts(
@@ -470,7 +482,23 @@ def _merge_azure_build_overrides(
                     operator_crds_chart_version=chart_version,
                     operator_chart_version=chart_version, slurm_chart_version=chart_version,
                 )
-            workload = workload.model_copy(update={"acr": acr, "slinky": workload.slinky.model_copy(update=updates)})
+            workload_updates: dict[str, object] = {
+                "acr": acr,
+                "slinky": workload.slinky.model_copy(update=updates),
+            }
+            aznhc_cfg = workload.health_check.aznhc
+            if aznhc_cfg.enabled and aznhc_cfg.image is None:
+                aznhc_key = (
+                    _AZNHC_ROCM_IMAGE_KEY
+                    if workload.dra.amd_gpu.enabled and not workload.dra.nvidia_gpu.enabled
+                    else _AZNHC_NV_IMAGE_KEY
+                )
+                if aznhc_key in image_refs:
+                    aznhc_ref = next(iter(image_refs[aznhc_key].values()))
+                    workload_updates["health_check"] = workload.health_check.model_copy(
+                        update={"aznhc": aznhc_cfg.model_copy(update={"image": aznhc_ref})}
+                    )
+            workload = workload.model_copy(update=workload_updates)
             if isinstance(workload, AKSWorkloadClusterConfig):
                 workload = workload.model_copy(update={
                     "identities": aks_identities[name],

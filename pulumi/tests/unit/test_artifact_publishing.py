@@ -274,6 +274,36 @@ def test_image_build_honors_custom_target_and_args(monkeypatch, build_args):
     assert calls == [["docker", "build", *flags, "--target", "custom-stage", "-t", "build:tag", "/tmp/tree"]]
 
 
+def test_image_build_honors_custom_dockerfile_and_rejects_escape(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(source, "run", lambda command: calls.append(command))
+    image._build_image(
+        str(tmp_path),
+        "acr.io/aznhc/aznhc-nv:source-abc",
+        {"dockerfile": "dockerfile/azure-nvrt-nhc.dockerfile", "build_args": {}},
+        ["docker"],
+    )
+    assert calls == [
+        [
+            "docker",
+            "build",
+            "-f",
+            str((tmp_path / "dockerfile" / "azure-nvrt-nhc.dockerfile").resolve()),
+            "-t",
+            "acr.io/aznhc/aznhc-nv:source-abc",
+            str(tmp_path),
+        ]
+    ]
+
+    with pytest.raises(ValueError, match="must stay within the build worktree"):
+        image._build_image(
+            str(tmp_path),
+            "acr.io/aznhc/aznhc-nv:source-abc",
+            {"dockerfile": "../escape.dockerfile", "build_args": {}},
+            ["docker"],
+        )
+
+
 def test_capz_build_requires_generated_files(monkeypatch, tmp_path):
     monkeypatch.setattr(source, "require_binary", lambda name: name)
     monkeypatch.setattr(source, "run", lambda *args, **kwargs: None)

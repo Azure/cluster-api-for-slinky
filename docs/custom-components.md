@@ -61,7 +61,7 @@ injects planning and build functions into the generic publisher.
 
 | Builder | Options beyond the Git source | Outputs |
 | --- | --- | --- |
-| `docker-image` | Required `imageName`; optional `target` and string-valued `buildArgs` | One image |
+| `docker-image` | Required `imageName`; optional `dockerfile`, `target`, and string-valued `buildArgs` | One image |
 | `capz-bundle` | None | CAPZ provider bundle |
 | `slinky-charts` | None | Three Slinky charts |
 
