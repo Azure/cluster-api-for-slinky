@@ -22,7 +22,7 @@ The refreshed defaults use the following compatible component versions:
 | Azure CCM chart / CCM and cloud-node-manager images | `1.37.4` / `1.37.6` |
 | KEDA / kube-prometheus-stack | `2.21.2` / `96.4.0` |
 | Slurm Bridge / released Slurm chart fallback | `1.3.1` / `1.3.1` |
-| JobSet / NVIDIA GPU DRA / AMD GPU DRA / DRANET (optional addons) | `0.13.1` / `0.5.1` / `v1.1.0` / `v1.6.0` |
+| JobSet / NVIDIA GPU Operator / NVIDIA GPU DRA / AMD GPU DRA / DRANET (optional addons) | `0.13.1` / `v26.7.3` / `0.5.1` / `v1.1.0` / `v1.6.0` |
 | Workload local-path-provisioner / Alpine sidecars | `0.0.39` / `3.25.1` |
 
 Autoscaler and Azure cloud-provider **image** tags are explicit: their Helm

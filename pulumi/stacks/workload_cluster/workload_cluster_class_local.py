@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any, Literal, Mapping
 
 import pulumi
-from pydantic import BaseModel, ConfigDict, field_serializer
+from pydantic import BaseModel, ConfigDict, field_serializer, model_validator
 
 from lib.config import PulumiConfigModel
 from stacks.workload_cluster.registry_setting import (
@@ -27,9 +27,12 @@ from stacks.workload_cluster.workload_cluster_deployments import (
     KEDANodeSetScalerSpec,
     NodeHealthCheckConfig,
     NodeHealthCheckOutputs,
+    NvidiaGpuOperatorConfig,
+    NvidiaGpuOperatorOutputs,
     SlinkyDeploymentConfig,
     SlurmNodeSetSpec,
     _PROMETHEUS_CHART_VERSION,
+    _resolve_gpu_operator_device_plugin,
     WorkloadClusterDeployments,
 )
 from stacks.workload_cluster.workload_cluster_infrastructure import (
@@ -73,8 +76,18 @@ class LocalWorkloadClusterConfig(PulumiConfigModel):
     registry_routes: Mapping[RegistryName, ContainerdRegistryConfig] = {}
     slinky: SlinkyDeploymentConfig = SlinkyDeploymentConfig()
     jobset: JobSetDeploymentConfig = JobSetDeploymentConfig()
+    gpu_operator: NvidiaGpuOperatorConfig = NvidiaGpuOperatorConfig()
     dra: DRADeploymentConfig = DRADeploymentConfig()
     health_check: NodeHealthCheckConfig = NodeHealthCheckConfig()
+
+    @model_validator(mode="after")
+    def validate_nvidia_stack(self) -> LocalWorkloadClusterConfig:
+        if self.gpu_operator.enabled or self.dra.nvidia_gpu.enabled:
+            _resolve_gpu_operator_device_plugin(
+                self.gpu_operator,
+                dra_enabled=self.dra.nvidia_gpu.enabled,
+            )
+        return self
 
     @field_serializer("class_name")
     def serialize_class_name(self, class_name: str) -> str:
@@ -93,6 +106,7 @@ class LocalWorkloadClusterOutputs(BaseModel):
     cluster_autoscaler: ClusterAPIAutoscalerOutputs | None
     keda: KEDAOutputs | None
     jobset: JobSetOutputs | None = None
+    gpu_operator: NvidiaGpuOperatorOutputs | None = None
     dra: DRAOutputs | None = None
     health_check: NodeHealthCheckOutputs | None = None
     prometheus_chart_version: str
@@ -164,6 +178,7 @@ class LocalWorkloadClusterClass(pulumi.ComponentResource):
             keda_scaled_node_sets=keda_scaled_node_sets,
             slinky=config.slinky,
             jobset=config.jobset,
+            gpu_operator=config.gpu_operator,
             dra=config.dra,
             health_check=config.health_check,
             workload_provider=infrastructure.workload_provider,
@@ -193,6 +208,11 @@ class LocalWorkloadClusterClass(pulumi.ComponentResource):
             "jobset": (
                 deployments.jobset.apply(lambda value: value.model_dump())
                 if deployments.jobset is not None
+                else None
+            ),
+            "gpu_operator": (
+                deployments.gpu_operator.apply(lambda value: value.model_dump())
+                if deployments.gpu_operator is not None
                 else None
             ),
             "dra": (

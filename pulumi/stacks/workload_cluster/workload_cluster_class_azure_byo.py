@@ -41,9 +41,12 @@ from stacks.workload_cluster.workload_cluster_deployments import (
     KEDANodeSetScalerSpec,
     NodeHealthCheckConfig,
     NodeHealthCheckOutputs,
+    NvidiaGpuOperatorConfig,
+    NvidiaGpuOperatorOutputs,
     SlinkyDeploymentConfig,
     SlurmNodeSetSpec,
     _PROMETHEUS_CHART_VERSION,
+    _resolve_gpu_operator_device_plugin,
     WorkloadClusterDeployments,
 )
 from stacks.workload_cluster.workload_cluster_infrastructure import (
@@ -287,9 +290,19 @@ class AzureBYOWorkloadClusterConfig(PulumiConfigModel):
     parameters: AzureBYOWorkloadSpec
     slinky: SlinkyDeploymentConfig = SlinkyDeploymentConfig()
     jobset: JobSetDeploymentConfig = JobSetDeploymentConfig()
+    gpu_operator: NvidiaGpuOperatorConfig = NvidiaGpuOperatorConfig()
     dra: DRADeploymentConfig = DRADeploymentConfig()
     health_check: NodeHealthCheckConfig = NodeHealthCheckConfig()
     acr: AzureContainerRegistryConfig | None = None
+
+    @model_validator(mode="after")
+    def validate_nvidia_stack(self) -> AzureBYOWorkloadClusterConfig:
+        if self.gpu_operator.enabled or self.dra.nvidia_gpu.enabled:
+            _resolve_gpu_operator_device_plugin(
+                self.gpu_operator,
+                dra_enabled=self.dra.nvidia_gpu.enabled,
+            )
+        return self
 
     @field_serializer("class_name")
     def serialize_class_name(self, class_name: str) -> str:
@@ -319,6 +332,7 @@ class AzureBYOWorkloadClusterOutputs(BaseModel):
     cluster_autoscaler: ClusterAPIAutoscalerOutputs | None
     keda: KEDAOutputs | None
     jobset: JobSetOutputs | None = None
+    gpu_operator: NvidiaGpuOperatorOutputs | None = None
     dra: DRAOutputs | None = None
     health_check: NodeHealthCheckOutputs | None = None
     prometheus_chart_version: str
@@ -593,6 +607,7 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             keda_scaled_node_sets=keda_scaled_node_sets,
             slinky=config.slinky,
             jobset=config.jobset,
+            gpu_operator=config.gpu_operator,
             dra=config.dra,
             health_check=config.health_check,
             workload_provider=infrastructure.workload_provider,
@@ -646,6 +661,11 @@ class AzureBYOWorkloadClusterClass(pulumi.ComponentResource):
             "jobset": (
                 deployments.jobset.apply(lambda value: value.model_dump())
                 if deployments.jobset is not None
+                else None
+            ),
+            "gpu_operator": (
+                deployments.gpu_operator.apply(lambda value: value.model_dump())
+                if deployments.gpu_operator is not None
                 else None
             ),
             "dra": (

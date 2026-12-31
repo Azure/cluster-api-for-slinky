@@ -397,6 +397,11 @@ tenants:
       parameters: ...
       jobset:
         enabled: true
+      gpuOperator:                       # auto-enabled whenever dra.nvidiaGpu.enabled is true
+        # driverEnabled: false           # set true on images without pre-installed NVIDIA drivers
+        # toolkitEnabled: false          # set true if containerd/nvidia-container-toolkit isn't pre-baked
+        # dcgmEnabled: true              # standalone DCGM hostengine (used by NVSentinel)
+        # extraValues: {}                # arbitrary Helm values merged into nvidia/gpu-operator
       dra:
         nvidiaGpu:
           enabled: true
@@ -411,10 +416,16 @@ tenants:
           # moveIbInterfaces: false        # keep false for Azure IB-mode ConnectX VFs
 ```
 
-All four are disabled by default so CPU-only and local clusters stay lightweight.
-The NVIDIA and AMD GPU DRA drivers use the host image's existing drivers without
-overwriting host drivers or containerd configuration, and schedule their kubelet
-plugins onto `slinky.slurm.net/node-type=compute` nodes without requiring NFD.
+All addons are disabled by default so CPU-only and local clusters stay lightweight.
+Enabling `dra.nvidiaGpu` automatically installs the NVIDIA GPU Operator (providing
+NFD, GFD, DCGM, and `dcgm-exporter`) with `devicePlugin.enabled=false` so DRA owns
+GPU allocation exclusively, and adjusts `dra-driver-nvidia-gpu`'s `nvidiaDriverRoot`
+(`/` for host drivers or `gpuOperator.driverInstallDir` when `driverEnabled: true`)
+and NFD PCI affinity accordingly. Every GPU Operator knob (`driverEnabled`,
+`toolkitEnabled`, `dcgmEnabled`, `migManagerEnabled`, `extraValues`, etc.) can be
+adjusted independently of pre-baked HPC images.
+The AMD GPU DRA driver uses the host image's existing `amdgpu` driver without
+overwriting host drivers or containerd configuration.
 DRANET runs on compute nodes with `PersistentResourceSliceAttributes=true` and
 exposes `dra.net` and `rdma.dra.net` `DeviceClass`es (requiring containerd with NRI
 enabled, which containerd 2.x enables by default).

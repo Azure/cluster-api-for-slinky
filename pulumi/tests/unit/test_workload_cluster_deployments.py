@@ -515,7 +515,14 @@ def test_jobset_and_dra_configs_default_disabled_and_round_trip() -> None:
     }
     assert nvidia_vals["kubeletPlugin"]["affinity"]["nodeAffinity"][
         "requiredDuringSchedulingIgnoredDuringExecution"
-    ]["nodeSelectorTerms"][0]["matchExpressions"][0]["values"] == ["compute"]
+    ]["nodeSelectorTerms"][0]["matchExpressions"] == [
+        {"key": "slinky.slurm.net/node-type", "operator": "In", "values": ["compute"]},
+        {
+            "key": "feature.node.kubernetes.io/pci-10de.present",
+            "operator": "In",
+            "values": ["true"],
+        },
+    ]
 
     dranet_vals = _dranet_values(DRANETConfig(enabled=True))
     assert dranet_vals["args"] == {
@@ -728,10 +735,17 @@ def test_workload_cluster_deployments_installs_jobset_and_dra_only_when_enabled(
         return resources
 
     disabled_names = {r.name for r in run_case(False)}
-    assert not {"jobset", "dra-driver-nvidia-gpu", "k8s-gpu-dra-driver", "dranet"} & disabled_names
+    assert not {"jobset", "gpu-operator", "dra-driver-nvidia-gpu", "k8s-gpu-dra-driver", "dranet"} & disabled_names
 
     enabled_resources = {r.name: r for r in run_case(True)}
-    assert {"jobset", "dra-driver-nvidia-gpu", "k8s-gpu-dra-driver", "dranet"} <= set(enabled_resources)
+    assert {"jobset", "gpu-operator", "dra-driver-nvidia-gpu", "k8s-gpu-dra-driver", "dranet"} <= set(enabled_resources)
+    assert enabled_resources["gpu-operator"].inputs["version"] == "v26.7.3"
+    assert enabled_resources["gpu-operator"].inputs["values"]["devicePlugin"] == {"enabled": False}
+    assert enabled_resources["gpu-operator"].inputs["values"]["driver"] == {"enabled": False}
+    assert enabled_resources["gpu-operator"].inputs["values"]["toolkit"] == {"enabled": False}
+    assert enabled_resources["gpu-operator-namespace"].inputs["metadata"]["labels"][
+        "pod-security.kubernetes.io/enforce"
+    ] == "privileged"
     assert enabled_resources["dra-driver-nvidia-gpu"].inputs["version"] == "0.5.1"
     assert enabled_resources["k8s-gpu-dra-driver"].inputs["version"] == "v1.1.0"
     assert enabled_resources["dranet"].inputs["version"] == "v1.6.0"
@@ -835,3 +849,70 @@ def test_node_health_check_derives_dra_args_and_installs_only_when_enabled() -> 
         "requiredDuringSchedulingIgnoredDuringExecution"
     ]["nodeSelectorTerms"][0]["matchExpressions"][0]["values"] == ["compute"]
     assert _slurm_bridge_toleration() in ds_spec["tolerations"]
+
+
+def test_nvidia_gpu_operator_adjusts_dra_and_validates_device_plugin_conflict() -> None:
+    from stacks.workload_cluster.workload_cluster_deployments import (
+        NvidiaGpuDRAConfig,
+        NvidiaGpuOperatorConfig,
+        _nvidia_dra_values,
+        _nvidia_gpu_operator_values,
+    )
+
+    # Default host-driver mode with DRA disables devicePlugin and uses driver root "/".
+    op_default = _nvidia_gpu_operator_values(
+        NvidiaGpuOperatorConfig(),
+        dra_enabled=True,
+    )
+    assert op_default["driver"] == {"enabled": False}
+    assert op_default["toolkit"] == {"enabled": False}
+    assert op_default["devicePlugin"] == {"enabled": False}
+    assert op_default["dcgm"] == {"enabled": True}
+    assert op_default["gfd"] == {"enabled": True}
+    assert _slurm_bridge_toleration() in op_default["daemonsets"]["tolerations"]
+    assert _slurm_bridge_toleration() in op_default["node-feature-discovery"]["worker"]["tolerations"]
+    assert op_default["operator"]["nodeSelector"]["slinky.slurm.net/node-type"] == "controller"
+
+    # Managed-driver mode (e.g. vanilla OS image) shifts DRA nvidiaDriverRoot to driverInstallDir.
+    managed_op = NvidiaGpuOperatorConfig(
+        enabled=True,
+        driver_enabled=True,
+        toolkit_enabled=True,
+        driver_install_dir="/run/nvidia/driver",
+        extra_values={"dcgmExporter": {"enablePodLabels": True}},
+    )
+    op_managed = _nvidia_gpu_operator_values(managed_op, dra_enabled=True)
+    assert op_managed["driver"] == {"enabled": True}
+    assert op_managed["toolkit"] == {"enabled": True}
+    assert op_managed["dcgmExporter"] == {"enabled": True, "enablePodLabels": True}
+
+    dra_managed = _nvidia_dra_values(
+        NvidiaGpuDRAConfig(enabled=True),
+        gpu_operator=managed_op,
+    )
+    assert dra_managed["nvidiaDriverRoot"] == "/run/nvidia/driver"
+
+    # Explicit nvidiaDriverRoot override still wins, and disabling NFD removes PCI affinity.
+    dra_custom = _nvidia_dra_values(
+        NvidiaGpuDRAConfig(enabled=True, nvidia_driver_root="/custom/driver"),
+        gpu_operator=NvidiaGpuOperatorConfig(nfd_enabled=False, driver_enabled=True),
+    )
+    assert dra_custom["nvidiaDriverRoot"] == "/custom/driver"
+    assert dra_custom["kubeletPlugin"]["affinity"]["nodeAffinity"][
+        "requiredDuringSchedulingIgnoredDuringExecution"
+    ]["nodeSelectorTerms"][0]["matchExpressions"] == [
+        {"key": "slinky.slurm.net/node-type", "operator": "In", "values": ["compute"]},
+    ]
+
+    # Standalone GPU Operator without DRA keeps devicePlugin enabled by default.
+    assert _nvidia_gpu_operator_values(
+        NvidiaGpuOperatorConfig(enabled=True),
+        dra_enabled=False,
+    )["devicePlugin"] == {"enabled": True}
+
+    # Conflicting devicePlugin + DRA is rejected.
+    with pytest.raises(ValueError, match="devicePluginEnabled cannot be true"):
+        _nvidia_gpu_operator_values(
+            NvidiaGpuOperatorConfig(device_plugin_enabled=True),
+            dra_enabled=True,
+        )

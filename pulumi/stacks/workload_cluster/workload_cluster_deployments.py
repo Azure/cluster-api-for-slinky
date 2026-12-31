@@ -12,7 +12,7 @@ from typing import Any
 
 import pulumi
 import pulumi_kubernetes as k8s
-from pydantic import BaseModel, ConfigDict, StrictBool, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 
 from lib.config import (
     NonEmptyStr,
@@ -23,6 +23,7 @@ from lib.config import (
 from stacks.workload_cluster.workload_cluster_infrastructure import (
     COMPUTE_NODE_TYPE,
     NODE_HEALTH_CONDITION_TYPE,
+    NODE_TYPE_LABEL,
     POD_SECURITY_PRIVILEGED_LABELS,
     controller_node_affinity,
     controller_node_selector,
@@ -68,6 +69,12 @@ _SLURM_BRIDGE_TOKEN_API_VERSION = "slinky.slurm.net/v1beta1"
 _JOBSET_CHART = "oci://registry.k8s.io/jobset/charts/jobset"
 _JOBSET_CHART_VERSION = "0.13.1"
 _JOBSET_NAMESPACE = "jobset-system"
+
+_NVIDIA_GPU_OPERATOR_CHART_REPO = "https://helm.ngc.nvidia.com/nvidia"
+_NVIDIA_GPU_OPERATOR_CHART_NAME = "gpu-operator"
+_NVIDIA_GPU_OPERATOR_CHART_VERSION = "v26.7.3"
+_NVIDIA_GPU_OPERATOR_NAMESPACE = "gpu-operator"
+_NVIDIA_NFD_PCI_LABEL = "feature.node.kubernetes.io/pci-10de.present"
 
 _NVIDIA_DRA_CHART = "oci://registry.k8s.io/dra-driver-nvidia/charts/dra-driver-nvidia-gpu"
 _NVIDIA_DRA_CHART_VERSION = "0.5.1"
@@ -138,11 +145,29 @@ class JobSetDeploymentConfig(PulumiConfigModel):
     chart_version: NonEmptyStr = _JOBSET_CHART_VERSION
 
 
+class NvidiaGpuOperatorConfig(PulumiConfigModel):
+    """NVIDIA GPU Operator settings (auto-enabled whenever dra.nvidiaGpu is enabled)."""
+
+    enabled: StrictBool = False
+    chart_version: NonEmptyStr = _NVIDIA_GPU_OPERATOR_CHART_VERSION
+    driver_enabled: StrictBool = False
+    toolkit_enabled: StrictBool = False
+    device_plugin_enabled: StrictBool | None = None
+    cdi_enabled: StrictBool = True
+    dcgm_enabled: StrictBool = True
+    dcgm_exporter_enabled: StrictBool = True
+    gfd_enabled: StrictBool = True
+    mig_manager_enabled: StrictBool = False
+    nfd_enabled: StrictBool = True
+    driver_install_dir: NonEmptyStr = "/run/nvidia/driver"
+    extra_values: dict[str, Any] = Field(default_factory=dict)
+
+
 class NvidiaGpuDRAConfig(PulumiConfigModel):
     enabled: StrictBool = False
     chart_version: NonEmptyStr = _NVIDIA_DRA_CHART_VERSION
     compute_domains_enabled: StrictBool = False
-    nvidia_driver_root: NonEmptyStr = "/"
+    nvidia_driver_root: NonEmptyStr | None = None
     slurm_gres_count: StrictPositiveInt | None = None
 
     @model_validator(mode="after")
@@ -191,12 +216,24 @@ class JobSetOutputs(BaseModel):
     status: Any
 
 
+class NvidiaGpuOperatorOutputs(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    chart_version: str
+    namespace: str
+    driver_enabled: bool
+    toolkit_enabled: bool
+    device_plugin_enabled: bool
+    status: Any
+
+
 class NvidiaGpuDRAOutputs(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     chart_version: str
     namespace: str
     compute_domains_enabled: bool
+    nvidia_driver_root: str
     status: Any
 
 
@@ -527,14 +564,124 @@ def _jobset_values() -> dict[str, object]:
     }
 
 
+def _deep_merge(
+    base: dict[str, Any],
+    override: dict[str, Any],
+) -> dict[str, Any]:
+    merged = dict(base)
+    for key, value in override.items():
+        if isinstance(merged.get(key), dict) and isinstance(value, dict):
+            merged[key] = _deep_merge(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def _resolve_gpu_operator_device_plugin(
+    config: NvidiaGpuOperatorConfig,
+    *,
+    dra_enabled: bool,
+) -> bool:
+    if dra_enabled and config.device_plugin_enabled is True:
+        raise ValueError(
+            "gpuOperator.devicePluginEnabled cannot be true when dra.nvidiaGpu.enabled is true"
+        )
+    if config.device_plugin_enabled is not None:
+        return config.device_plugin_enabled
+    return not dra_enabled
+
+
+def _resolve_nvidia_driver_root(
+    dra_config: NvidiaGpuDRAConfig,
+    gpu_operator: NvidiaGpuOperatorConfig | None,
+) -> str:
+    if dra_config.nvidia_driver_root is not None:
+        return dra_config.nvidia_driver_root
+    if gpu_operator is not None and gpu_operator.driver_enabled:
+        return gpu_operator.driver_install_dir
+    return "/"
+
+
+def _nvidia_gpu_operator_values(
+    config: NvidiaGpuOperatorConfig,
+    *,
+    dra_enabled: bool,
+    worker_node_type: str = COMPUTE_NODE_TYPE,
+) -> dict[str, object]:
+    device_plugin_enabled = _resolve_gpu_operator_device_plugin(
+        config,
+        dra_enabled=dra_enabled,
+    )
+    controller_placement = {
+        "affinity": controller_node_affinity(),
+        "tolerations": controller_tolerations(),
+    }
+    worker_tolerations = [
+        {"key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule"},
+        _slurm_bridge_toleration(),
+    ]
+    values: dict[str, Any] = {
+        "hostPaths": {
+            "driverInstallDir": config.driver_install_dir,
+        },
+        "nfd": {"enabled": config.nfd_enabled},
+        "cdi": {"enabled": config.cdi_enabled},
+        "driver": {"enabled": config.driver_enabled},
+        "toolkit": {"enabled": config.toolkit_enabled},
+        "devicePlugin": {"enabled": device_plugin_enabled},
+        "dcgm": {"enabled": config.dcgm_enabled},
+        "dcgmExporter": {"enabled": config.dcgm_exporter_enabled},
+        "gfd": {"enabled": config.gfd_enabled},
+        "migManager": {"enabled": config.mig_manager_enabled},
+        "operator": {
+            # nodeSelector + tolerations are also inherited by the pre-upgrade CRD Job.
+            "nodeSelector": {
+                "kubernetes.io/os": "linux",
+                **controller_node_selector(),
+            },
+            **controller_placement,
+        },
+        "daemonsets": {
+            "tolerations": worker_tolerations,
+        },
+        "node-feature-discovery": {
+            "master": controller_placement,
+            "gc": controller_placement,
+            "worker": {
+                "affinity": node_type_affinity(worker_node_type),
+                "tolerations": worker_tolerations,
+            },
+        },
+    }
+    if config.extra_values:
+        values = _deep_merge(values, config.extra_values)
+    return values
+
+
 def _nvidia_dra_values(
     config: NvidiaGpuDRAConfig,
     *,
+    gpu_operator: NvidiaGpuOperatorConfig | None = None,
     worker_node_type: str = COMPUTE_NODE_TYPE,
 ) -> dict[str, object]:
+    match_expressions: list[dict[str, object]] = [
+        {
+            "key": NODE_TYPE_LABEL,
+            "operator": "In",
+            "values": [worker_node_type],
+        }
+    ]
+    if gpu_operator is None or gpu_operator.nfd_enabled:
+        match_expressions.append(
+            {
+                "key": _NVIDIA_NFD_PCI_LABEL,
+                "operator": "In",
+                "values": ["true"],
+            }
+        )
     return {
         "gpuResourcesEnabledOverride": True,
-        "nvidiaDriverRoot": config.nvidia_driver_root,
+        "nvidiaDriverRoot": _resolve_nvidia_driver_root(config, gpu_operator),
         "resources": {
             "gpus": {"enabled": True},
             "computeDomains": {"enabled": config.compute_domains_enabled},
@@ -543,9 +690,15 @@ def _nvidia_dra_values(
             **controller_pod_spec(),
         },
         "kubeletPlugin": {
-            # Override the chart's default NFD/GPU-Operator label affinity so the
-            # kubelet plugin schedules directly onto ca4s compute workers without NFD.
-            "affinity": node_type_affinity(worker_node_type),
+            "affinity": {
+                "nodeAffinity": {
+                    "requiredDuringSchedulingIgnoredDuringExecution": {
+                        "nodeSelectorTerms": [
+                            {"matchExpressions": match_expressions}
+                        ]
+                    }
+                }
+            },
             "tolerations": [
                 {"key": "nvidia.com/gpu", "operator": "Exists", "effect": "NoSchedule"},
                 _slurm_bridge_toleration(),
@@ -1148,6 +1301,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
     slurm_status: pulumi.Output[Any]
     slurm_bridge_status: pulumi.Output[Any]
     jobset: pulumi.Output[JobSetOutputs] | None
+    gpu_operator: pulumi.Output[NvidiaGpuOperatorOutputs] | None
     dra: pulumi.Output[DRAOutputs] | None
     health_check: pulumi.Output[NodeHealthCheckOutputs] | None
     workload_cluster_ready: pulumi.Output[bool]
@@ -1161,6 +1315,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
         keda_scaled_node_sets: tuple[KEDANodeSetScalerSpec, ...] = (),
         slinky: SlinkyDeploymentConfig | None = None,
         jobset: JobSetDeploymentConfig | None = None,
+        gpu_operator: NvidiaGpuOperatorConfig | None = None,
         dra: DRADeploymentConfig | None = None,
         health_check: NodeHealthCheckConfig | None = None,
         workload_provider: k8s.Provider,
@@ -1175,8 +1330,17 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
         )
         slinky = slinky or SlinkyDeploymentConfig()
         jobset_config = jobset or JobSetDeploymentConfig()
+        gpu_operator_config = gpu_operator or NvidiaGpuOperatorConfig()
         dra_config = dra or DRADeploymentConfig()
         health_check_config = health_check or NodeHealthCheckConfig()
+        install_gpu_operator = (
+            gpu_operator_config.enabled or dra_config.nvidia_gpu.enabled
+        )
+        if install_gpu_operator:
+            _resolve_gpu_operator_device_plugin(
+                gpu_operator_config,
+                dra_enabled=dra_config.nvidia_gpu.enabled,
+            )
         def child_options(
             *,
             provider: pulumi.ProviderResource | None = None,
@@ -1503,11 +1667,67 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                 )
             )
 
+        gpu_operator_outputs: pulumi.Output[NvidiaGpuOperatorOutputs] | None = None
+        gpu_operator_release: k8s.helm.v3.Release | None = None
+        gpu_operator_ready: list[pulumi.Input[Any]] = []
+        if install_gpu_operator:
+            gpu_operator_device_plugin = _resolve_gpu_operator_device_plugin(
+                gpu_operator_config,
+                dra_enabled=dra_config.nvidia_gpu.enabled,
+            )
+            gpu_operator_namespace = k8s.core.v1.Namespace(
+                "gpu-operator-namespace",
+                metadata={
+                    "name": _NVIDIA_GPU_OPERATOR_NAMESPACE,
+                    "labels": POD_SECURITY_PRIVILEGED_LABELS,
+                },
+                opts=child_options(
+                    provider=workload_provider,
+                    retain_on_delete=True,
+                ),
+            )
+            gpu_operator_release = k8s.helm.v3.Release(
+                "gpu-operator",
+                name="gpu-operator",
+                chart=_NVIDIA_GPU_OPERATOR_CHART_NAME,
+                repository_opts={"repo": _NVIDIA_GPU_OPERATOR_CHART_REPO},
+                version=gpu_operator_config.chart_version,
+                namespace=_NVIDIA_GPU_OPERATOR_NAMESPACE,
+                cleanup_on_fail=True,
+                atomic=True,
+                wait_for_jobs=True,
+                timeout=900,
+                values=_nvidia_gpu_operator_values(
+                    gpu_operator_config,
+                    dra_enabled=dra_config.nvidia_gpu.enabled,
+                ),
+                opts=child_options(
+                    provider=workload_provider,
+                    depends_on=[gpu_operator_namespace, prometheus],
+                    retain_on_delete=True,
+                ),
+            )
+            gpu_operator_ready.append(gpu_operator_release.status)
+            gpu_operator_outputs = gpu_operator_release.status.apply(
+                lambda status: NvidiaGpuOperatorOutputs(
+                    chart_version=gpu_operator_config.chart_version,
+                    namespace=_NVIDIA_GPU_OPERATOR_NAMESPACE,
+                    driver_enabled=gpu_operator_config.driver_enabled,
+                    toolkit_enabled=gpu_operator_config.toolkit_enabled,
+                    device_plugin_enabled=gpu_operator_device_plugin,
+                    status=status,
+                )
+            )
+
         nvidia_dra_outputs: pulumi.Output[NvidiaGpuDRAOutputs] | None = None
         amd_dra_outputs: pulumi.Output[AmdGpuDRAOutputs] | None = None
         dranet_outputs: pulumi.Output[DRANETOutputs] | None = None
         dra_ready: list[pulumi.Input[Any]] = []
         if dra_config.nvidia_gpu.enabled:
+            nvidia_driver_root = _resolve_nvidia_driver_root(
+                dra_config.nvidia_gpu,
+                gpu_operator_config,
+            )
             nvidia_dra_namespace = k8s.core.v1.Namespace(
                 "nvidia-dra-namespace",
                 metadata={
@@ -1519,6 +1739,11 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                     retain_on_delete=True,
                 ),
             )
+            nvidia_dra_deps: list[pulumi.Input[pulumi.Resource]] = [
+                nvidia_dra_namespace
+            ]
+            if gpu_operator_release is not None:
+                nvidia_dra_deps.append(gpu_operator_release)
             nvidia_dra_release = k8s.helm.v3.Release(
                 "dra-driver-nvidia-gpu",
                 name="dra-driver-nvidia-gpu",
@@ -1529,10 +1754,13 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                 atomic=True,
                 wait_for_jobs=True,
                 timeout=600,
-                values=_nvidia_dra_values(dra_config.nvidia_gpu),
+                values=_nvidia_dra_values(
+                    dra_config.nvidia_gpu,
+                    gpu_operator=gpu_operator_config,
+                ),
                 opts=child_options(
                     provider=workload_provider,
-                    depends_on=[nvidia_dra_namespace],
+                    depends_on=nvidia_dra_deps,
                     retain_on_delete=True,
                 ),
             )
@@ -1542,6 +1770,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                     chart_version=dra_config.nvidia_gpu.chart_version,
                     namespace=_NVIDIA_DRA_NAMESPACE,
                     compute_domains_enabled=dra_config.nvidia_gpu.compute_domains_enabled,
+                    nvidia_driver_root=nvidia_driver_root,
                     status=status,
                 )
             )
@@ -1769,6 +1998,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
 
         self.keda = keda.outputs if keda is not None else None
         self.jobset = jobset_outputs
+        self.gpu_operator = gpu_operator_outputs
         self.dra = dra_outputs
         self.health_check = health_check_outputs
         self.prometheus_namespace = pulumi.Output.from_input(_PROMETHEUS_NAMESPACE)
@@ -1785,6 +2015,7 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
             slurm_ready,
             slurm_bridge.status,
             *jobset_ready,
+            *gpu_operator_ready,
             *dra_ready,
             *health_check_ready,
         ]
@@ -1802,6 +2033,11 @@ class WorkloadClusterDeployments(pulumi.ComponentResource):
                 "jobset": (
                     self.jobset.apply(lambda outputs: outputs.model_dump())
                     if self.jobset is not None
+                    else None
+                ),
+                "gpu_operator": (
+                    self.gpu_operator.apply(lambda outputs: outputs.model_dump())
+                    if self.gpu_operator is not None
                     else None
                 ),
                 "dra": (
