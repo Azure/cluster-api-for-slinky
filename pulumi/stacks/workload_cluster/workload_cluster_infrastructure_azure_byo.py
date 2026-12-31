@@ -1064,6 +1064,9 @@ class AzureBYOWorkloadClusterInfrastructure(pulumi.ComponentResource):
             opts=child_options(
                 depends_on=[cluster],
                 deleted_with=cluster,
+                # CAPZ reconciles unmanaged BYO VNet cidrBlocks to the live VNet
+                # address space after initial webhook validation.
+                ignore_changes=["spec.networkSpec.vnet.cidrBlocks"],
                 capi_lifecycle=True,
             ),
         )
